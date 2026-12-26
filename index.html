@@ -1965,9 +1965,10 @@
               </div>
             </div>
 
-            <div class="flex items-center gap-1.5">
-              <input id="adminGiftCoinsInput" type="number" min="10" max="50000" value="250" class="w-24 bg-black/45 border border-white/15 rounded-xl px-2.5 py-2 text-xs font-black text-amber-300 focus:outline-none focus:border-amber-400" />
-              <button id="btnAdminGiftCoins" type="button" class="flex-1 py-2 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/50 text-amber-200 font-black text-xs transition">🎁 Gift UNO Coins</button>
+            <div id="adminCoinControlRow" class="flex items-center gap-1.5">
+              <input id="adminGiftCoinsInput" type="number" min="10" max="50000" value="250" class="w-20 bg-black/45 border border-white/15 rounded-xl px-2 py-2 text-xs font-black text-amber-300 focus:outline-none focus:border-amber-400" />
+              <button id="btnAdminGiftCoins" type="button" class="flex-1 py-2 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/50 text-amber-200 font-black text-[11px] transition">🎁 + Gift</button>
+              <button id="btnAdminDeductCoins" type="button" class="flex-1 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/45 text-rose-200 font-black text-[11px] transition">➖ Deduct</button>
             </div>
 
             <div id="adminInlineRenameRow" class="flex items-center gap-1.5">
@@ -2715,7 +2716,7 @@
     hapticsEnabled: savedData.hapticsEnabled !== undefined ? Boolean(savedData.hapticsEnabled) : true,
     pinLockEnabled: Boolean(savedData.pinLockEnabled),
     continueAfterFirst: Boolean(savedData.continueAfterFirst),
-    turnTimerSec: [0, 15, 25].includes(Number(savedData.turnTimerSec)) ? Number(savedData.turnTimerSec) : 0,
+    turnTimerSec: [0, 15, 20, 25, 30].includes(Number(savedData.turnTimerSec)) ? Number(savedData.turnTimerSec) : 20,
     theme: savedData.theme || 'emerald',
     firebaseUrl: BUILTIN_FIREBASE_URL,
     seats: []
@@ -4670,9 +4671,10 @@
       const all = await fbRequest('accounts', 'GET', null, false, 7000);
       const now = Date.now();
       const rows = Object.values(all || {})
-        .filter(a => a && a.username && !a.banned && !(a.deleteAfter && now >= a.deleteAfter))
+        .filter(a => a && a.username && a.passHash && !a.banned && !(a.deleteAfter && now >= a.deleteAfter))
         .sort((a, b) => (Number(b.wins) || 0) - (Number(a.wins) || 0) || (Number(b.points) || 0) - (Number(a.points) || 0))
-        .slice(0, 10);
+        .slice(0, 50);
+      const myKeyLb = (profile.authMode === 'account' && profile.username) ? String(profile.username).toLowerCase() : '';
 
       if (rows.length === 0) {
         loading.textContent = '🏆 No ranked players yet — play a match to claim #1!';
@@ -4691,14 +4693,16 @@
 
       podium.innerHTML = top3.map((acc, i) => {
         if (!acc) return `<div class="rounded-2xl border border-white/5 bg-white/[0.02] ${heights[i]}"></div>`;
-        const isCr = isCreatorUsername(acc.usernameKey || acc.username);
+        const accKey = String(acc.usernameKey || acc.username).toLowerCase();
+        const isCr = isCreatorUsername(accKey);
+        const isMeRow = Boolean(myKeyLb && accKey === myKeyLb);
         const rk = getRankInfo(acc.xp || 0);
         return `
-          <button data-inspect-user="${escapeHtml(acc.usernameKey || acc.username.toLowerCase())}" class="rounded-2xl border p-2.5 flex flex-col items-center justify-between text-center transition hover:scale-[1.03] active:scale-95 ${styles[i]} ${heights[i]}">
+          <button data-inspect-user="${escapeHtml(accKey)}" class="rounded-2xl border p-2.5 flex flex-col items-center justify-between text-center transition hover:scale-[1.03] active:scale-95 ${styles[i]} ${heights[i]} ${isMeRow ? 'ring-2 ring-emerald-400/80' : ''}">
             <span class="text-xl leading-none">${medals[i]}</span>
             <div class="w-11 h-11 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-2xl shadow-lg my-1 ${isCr ? 'creator-avatar-ring' : ''}">${acc.avatar || '😎'}</div>
             <div class="w-full min-w-0">
-              <div class="text-xs font-black truncate ${isCr ? 'creator-gold-name' : 'text-white'}">${escapeHtml(acc.username)}</div>
+              <div class="text-xs font-black truncate ${isCr ? 'creator-gold-name' : 'text-white'}">${escapeHtml(acc.username)}${isMeRow ? ' <span class="text-emerald-300 font-black">(You)</span>' : ''}</div>
               ${isCr ? '<div class="mt-0.5"><span class="creator-pill">👑 CREATOR</span></div>' : (acc.isVip ? '<div class="mt-0.5"><span class="vip-pill">⭐ VIP</span></div>' : `<div class="text-[9px] font-bold text-slate-300">${rk.icon} ${rk.name}</div>`)}
               <div class="text-[10px] font-extrabold text-emerald-300 mt-0.5">${Number(acc.wins) || 0}W • ${Number(acc.points) || 0}p</div>
             </div>
@@ -4711,16 +4715,18 @@
       if (rest.length > 0) {
         list.innerHTML = rest.map((acc, idx) => {
           const rankNum = idx + 4;
-          const isCr = isCreatorUsername(acc.usernameKey || acc.username);
+          const accKey = String(acc.usernameKey || acc.username).toLowerCase();
+          const isCr = isCreatorUsername(accKey);
+          const isMeRow = Boolean(myKeyLb && accKey === myKeyLb);
           const rk = getRankInfo(acc.xp || 0);
           return `
-            <button data-inspect-user="${escapeHtml(acc.usernameKey || acc.username.toLowerCase())}" class="w-full glass-soft hover:bg-white/15 rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2 text-left transition ${isCr ? 'creator-seat-frame' : ''}">
+            <button data-inspect-user="${escapeHtml(accKey)}" class="w-full glass-soft hover:bg-white/15 rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2 text-left transition ${isCr ? 'creator-seat-frame' : ''} ${isMeRow ? 'border border-emerald-400/65 bg-emerald-500/10' : ''}">
               <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-5 text-xs font-black text-slate-400 text-center">#${rankNum}</span>
+                <span class="w-6 text-xs font-black text-slate-400 text-center">#${rankNum}</span>
                 <span class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-base shrink-0 ${isCr ? 'creator-avatar-ring' : ''}">${acc.avatar || '😎'}</span>
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5">
-                    <span class="text-xs font-extrabold truncate ${isCr ? 'creator-gold-name' : 'text-white'}">${escapeHtml(acc.username)}</span>
+                    <span class="text-xs font-extrabold truncate ${isCr ? 'creator-gold-name' : 'text-white'}">${escapeHtml(acc.username)}${isMeRow ? ' <span class="text-emerald-300 font-black">(You)</span>' : ''}</span>
                     ${isCr ? '<span class="creator-pill">👑 CREATOR</span>' : (acc.isVip ? '<span class="vip-pill">⭐ VIP</span>' : '')}
                   </div>
                   <div class="text-[10px] text-slate-400 font-semibold">${rk.icon} ${rk.name} • 🔥 ${Number(acc.streak) || 0}</div>
@@ -5879,13 +5885,15 @@
       winner: null,
       finishedOrder: [],
       continueAfterFirst: Boolean(config.continueAfterFirst) && (isOnlineStart || config.mode === 'passplay') && players.length > 2,
-      turnTimerSec: isOnlineStart ? (Number(config.turnTimerSec) || 0) : 0,
-      turnDeadline: isOnlineStart && config.turnTimerSec ? (Date.now() + config.turnTimerSec * 1000) : 0,
+      turnTimerSec: isOnlineStart ? (Number(config.turnTimerSec) > 0 ? Number(config.turnTimerSec) : 20) : 0,
+      turnDeadline: isOnlineStart ? (Date.now() + (Number(config.turnTimerSec) > 0 ? Number(config.turnTimerSec) : 20) * 1000) : 0,
       awaitingPassCurtain: false,
       lastCoach: null,
       lastSound: 'reverse'
     };
 
+    isPausedForModal = false;
+    document.getElementById('globalNoticeBarWrap')?.classList.add('hidden');
     document.getElementById('lobbyView').classList.add('hidden');
     document.getElementById('gameView').classList.remove('hidden');
     document.getElementById('btnLobby').classList.remove('hidden');
@@ -6270,14 +6278,23 @@
     }
   }
 
+  function isAnyBlockingModalOpen() {
+    const ids = ['profileModal', 'settingsModal', 'rulesModal', 'matchSettingsModal', 'shopModal', 'creatorAdminModal'];
+    return ids.some(id => {
+      const el = document.getElementById(id);
+      return el && !el.classList.contains('hidden');
+    });
+  }
+
   function scheduleBotMove() {
     clearBotTimer();
-    const delay = G.players.length > 6 ? 780 : 980;
+    const delay = G.players.length > 6 ? 760 : 940;
     botTimer = setTimeout(() => {
-      if (isPausedForModal) {
+      if (isAnyBlockingModalOpen()) {
         scheduleBotMove();
         return;
       }
+      isPausedForModal = false;
       runBotTurn();
     }, delay);
   }
@@ -6290,7 +6307,7 @@
     if (!bot || !bot.isAI) return;
 
     if (G.unoVulnerablePlayer !== null && G.unoVulnerablePlayer !== idx) {
-      const catchChance = config.aiDiff === 'pro' ? 0.65 : 0.25;
+      const catchChance = config.aiDiff === 'pro' ? 0.45 : 0.22;
       if (Math.random() < catchChance) triggerCatchUno(idx);
     }
 
@@ -6327,16 +6344,22 @@
       const nextP = G.players[nextIndex(idx, 1)];
       const nonWilds = playable.filter(c => c.color !== 'wild');
       if (nonWilds.length > 0) {
-        nonWilds.sort((a, b) => {
-          const aAttack = (a.value === 'draw2' || a.value === 'skip' || a.value === 'reverse') ? (nextP.hand.length <= 2 ? 100 : 25) : 0;
-          const bAttack = (b.value === 'draw2' || b.value === 'skip' || b.value === 'reverse') ? (nextP.hand.length <= 2 ? 100 : 25) : 0;
-          return (b.points + bAttack) - (a.points + aAttack);
-        });
-        chosenCard = nonWilds[0];
+        // 25% natural human-like play so Pro AI feels exciting & winnable instead of rigged
+        const numCards = nonWilds.filter(c => !['draw2', 'skip', 'reverse'].includes(c.value));
+        if (Math.random() < 0.25 && numCards.length > 0) {
+          chosenCard = numCards[Math.floor(Math.random() * numCards.length)];
+        } else {
+          nonWilds.sort((a, b) => {
+            const aAttack = (a.value === 'draw2' || a.value === 'skip' || a.value === 'reverse') ? (nextP.hand.length <= 2 ? 60 : 12) : 0;
+            const bAttack = (b.value === 'draw2' || b.value === 'skip' || b.value === 'reverse') ? (nextP.hand.length <= 2 ? 60 : 12) : 0;
+            return (b.points + bAttack) - (a.points + aAttack);
+          });
+          chosenCard = nonWilds[0];
+        }
       } else {
         const plainWild = playable.find(c => c.value === 'wild');
         const wild4 = playable.find(c => c.value === 'wild4');
-        chosenCard = (nextP.hand.length <= 2 && wild4) ? wild4 : (plainWild || wild4);
+        chosenCard = (nextP.hand.length <= 2 && wild4 && Math.random() < 0.65) ? wild4 : (plainWild || wild4);
       }
     } else {
       chosenCard = playable[Math.floor(Math.random() * playable.length)];
@@ -7693,13 +7716,50 @@
     document.getElementById('btnSendContactMsg')?.addEventListener('click', () => { sfx.tap(); handleSendContactMsg(); });
     document.getElementById('adminPlayerSearch')?.addEventListener('input', renderAdminPlayersList);
     document.getElementById('btnAdminBackToPlayers')?.addEventListener('click', () => { sfx.tap(); closeAdminPlayerDetail(); });
-    document.getElementById('btnAdminGiftCoins')?.addEventListener('click', async () => {
-      sfx.tap();
+    let pendingAdminCoinOp = null;
+    const openAdminCoinConfirm = (mode) => {
       if (!adminSelectedUserKey || !adminCacheAccounts[adminSelectedUserKey]) return;
+      const acc = adminCacheAccounts[adminSelectedUserKey];
       const amt = Math.max(10, Math.min(50000, parseInt(document.getElementById('adminGiftCoinsInput')?.value, 10) || 250));
-      const cur = Number(adminCacheAccounts[adminSelectedUserKey].coins) || 0;
-      await fbRequest(`accounts/${adminSelectedUserKey}`, 'PATCH', { coins: cur + amt, adminUpdatedAt: Date.now(), updatedAt: Date.now() }).catch(() => {});
-      showToast('🎁', `Gifted +${amt} UNO Coins to @${adminCacheAccounts[adminSelectedUserKey].username}!`);
+      const cur = Number(acc.coins) || 0;
+      const nextVal = mode === 'deduct' ? Math.max(0, cur - amt) : (cur + amt);
+      pendingAdminCoinOp = { key: adminSelectedUserKey, username: acc.username, mode, amt, cur, nextVal };
+
+      const ico = document.getElementById('adminCoinConfirmIcon');
+      const title = document.getElementById('adminCoinConfirmTitle');
+      const desc = document.getElementById('adminCoinConfirmDesc');
+      const prev = document.getElementById('adminCoinConfirmPreview');
+      const okBtn = document.getElementById('btnOkAdminCoinConfirm');
+      if (ico) ico.textContent = mode === 'deduct' ? '➖' : '🎁';
+      if (title) title.textContent = mode === 'deduct' ? 'Confirm Coin Deduction' : 'Confirm Coin Gift';
+      if (desc) desc.textContent = mode === 'deduct'
+        ? `Deduct ${amt} UNO Coins from @${acc.username}?`
+        : `Send +${amt} UNO Coins to @${acc.username}?`;
+      if (prev) prev.textContent = `🪙 ${cur}  →  🪙 ${nextVal}`;
+      if (okBtn) okBtn.textContent = mode === 'deduct' ? '➖ Confirm Deduct' : '🎁 Confirm Send';
+      document.getElementById('adminCoinConfirmModal')?.classList.remove('hidden');
+    };
+    document.getElementById('btnAdminGiftCoins')?.addEventListener('click', () => { sfx.tap(); openAdminCoinConfirm('gift'); });
+    document.getElementById('btnAdminDeductCoins')?.addEventListener('click', () => { sfx.tap(); openAdminCoinConfirm('deduct'); });
+    document.getElementById('btnCancelAdminCoinConfirm')?.addEventListener('click', () => {
+      sfx.tap();
+      pendingAdminCoinOp = null;
+      document.getElementById('adminCoinConfirmModal')?.classList.add('hidden');
+    });
+    document.getElementById('btnOkAdminCoinConfirm')?.addEventListener('click', async () => {
+      sfx.tap();
+      const op = pendingAdminCoinOp;
+      pendingAdminCoinOp = null;
+      document.getElementById('adminCoinConfirmModal')?.classList.add('hidden');
+      if (!op) return;
+      await fbRequest(`accounts/${op.key}`, 'PATCH', {
+        coins: op.nextVal,
+        adminUpdatedAt: Date.now(),
+        updatedAt: Date.now()
+      }).catch(() => {});
+      showToast(op.mode === 'deduct' ? '➖' : '🎁', op.mode === 'deduct'
+        ? `Deducted ${op.amt} Coins from @${op.username} (Now 🪙 ${op.nextVal})`
+        : `Gifted +${op.amt} UNO Coins to @${op.username}!`);
       refreshCreatorAdminData();
     });
     document.getElementById('btnAdminToggleVip')?.addEventListener('click', async () => {
@@ -7857,11 +7917,13 @@
     };
     document.getElementById('btnSettingsOpenStore')?.addEventListener('click', () => {
       sfx.tap();
+      isPausedForModal = false;
       document.getElementById('settingsModal')?.classList.add('hidden');
       openShopModal();
     });
     document.getElementById('btnProfileOpenStore')?.addEventListener('click', () => {
       sfx.tap();
+      isPausedForModal = false;
       document.getElementById('profileModal')?.classList.add('hidden');
       openShopModal();
     });
@@ -8172,6 +8234,7 @@
     document.getElementById('headerBrandTitle').classList.remove('hidden');
     document.getElementById('liveRoomBadge').classList.add('hidden');
     document.getElementById('lobbyView').classList.remove('hidden');
+    if (liveNoticesList.length > 0) document.getElementById('globalNoticeBarWrap')?.classList.remove('hidden');
   }
 
 
@@ -8247,7 +8310,8 @@
     const lbl = document.getElementById('noticeBarPreviewLabel');
     if (!wrap) return;
 
-    if (liveNoticesList.length === 0) {
+    const inGameView = !document.getElementById('gameView')?.classList.contains('hidden');
+    if (liveNoticesList.length === 0 || inGameView) {
       wrap.classList.add('hidden');
       return;
     }
@@ -8891,7 +8955,7 @@
                 ${isCr ? '<span class="creator-pill">👑</span>' : (a.isVip ? '<span class="vip-pill">⭐ VIP</span>' : '')}
                 ${a.banned ? '<span class="px-1.5 py-0.2 rounded-full bg-rose-500/30 text-rose-200 text-[9px] font-black">BANNED</span>' : ''}
               </div>
-              <div class="text-[10px] text-slate-400">${Number(a.wins) || 0}W • 🪙 ${Number(a.coins) || 0}</div>
+              <div class="text-[10px] text-slate-400">${Number(a.wins) || 0}W • 🪙 ${isCr ? '∞' : (Number(a.coins) || 0)}</div>
             </div>
           </div>
           <span class="text-[10px] text-amber-300 font-bold shrink-0">Manage ›</span>
@@ -8928,7 +8992,9 @@
     const nameEl = document.getElementById('adminSelName');
     nameEl.textContent = `@${acc.username}`;
     nameEl.className = `text-sm font-black truncate ${isCr ? 'creator-gold-name' : 'text-white'}`;
-    document.getElementById('adminSelMeta').textContent = `${Number(acc.wins) || 0}W • ${Number(acc.points) || 0} pts • 🪙 ${Number(acc.coins) || 0}`;
+    document.getElementById('adminSelMeta').textContent = `${Number(acc.wins) || 0}W • ${Number(acc.points) || 0} pts • 🪙 ${isCr ? '∞' : (Number(acc.coins) || 0)}`;
+    const coinRow = document.getElementById('adminCoinControlRow');
+    if (coinRow) coinRow.classList.toggle('hidden', isCr);
     const pill = document.getElementById('adminSelStatusPill');
     if (isCr) {
       pill.textContent = '👑 CREATOR';
@@ -9022,20 +9088,45 @@
         if (!acc || !acc.passHash) {
           // Check if Creator renamed this account!
           const redir = await fbRequest(`renamedAccounts/${profile.username}`, 'GET', null, false, 5000).catch(() => null);
+          let recoveredAcc = null;
+          let recoveredKey = '';
           if (redir && redir.to) {
             const newKey = String(redir.to).toLowerCase();
             const newAcc = await fbRequest(`accounts/${newKey}`, 'GET', null, false, 5000).catch(() => null);
             if (newAcc && newAcc.passHash) {
-              profile.username = newKey;
-              profile.displayUsername = newAcc.username || redir.toDisplay || newKey;
-              profile.name = profile.displayUsername;
-              profile.lastUsernameChangeAt = Number(newAcc.lastUsernameChangeAt) || 0;
-              persistAll();
-              updateProfileUI();
-              if (online.active) syncProfileToOnlineRoom();
-              showToast('✏️', `Your username was updated to @${profile.displayUsername}!`);
-              acc = newAcc;
+              recoveredAcc = newAcc;
+              recoveredKey = newKey;
             }
+          }
+          // Fallback for accounts renamed BEFORE v16: match by preserved authSaltKey!
+          if (!recoveredAcc) {
+            const allAccs = await fbRequest('accounts', 'GET', null, false, 6000).catch(() => null);
+            if (allAccs && typeof allAccs === 'object') {
+              const oldKeyLower = String(profile.username).toLowerCase();
+              for (const [k, a] of Object.entries(allAccs)) {
+                if (a && a.passHash && String(a.authSaltKey || '').toLowerCase() === oldKeyLower) {
+                  recoveredAcc = a;
+                  recoveredKey = String(a.usernameKey || k).toLowerCase();
+                  break;
+                }
+              }
+            }
+          }
+          if (recoveredAcc && recoveredKey) {
+            const oldKeyClean = String(profile.username).toLowerCase();
+            profile.username = recoveredKey;
+            profile.displayUsername = recoveredAcc.username || recoveredKey;
+            profile.name = profile.displayUsername;
+            profile.lastUsernameChangeAt = Number(recoveredAcc.lastUsernameChangeAt) || 0;
+            persistAll();
+            updateProfileUI();
+            if (online.active) syncProfileToOnlineRoom();
+            // Clean up any leftover ghost node at oldKey
+            if (oldKeyClean && oldKeyClean !== recoveredKey) {
+              fbRequest(`accounts/${oldKeyClean}`, 'DELETE').catch(() => {});
+            }
+            showToast('✏️', `Your username synced to @${profile.displayUsername}!`);
+            acc = recoveredAcc;
           }
         }
         if (acc && acc.passHash) {
@@ -9332,6 +9423,33 @@
       openAuthModal('welcome');
     }
     purgeExpiredScheduledAccounts();
+    if (isMeCreator() && !isDeviceOffline()) {
+      (async () => {
+        try {
+          const [allAccs, allRedirs] = await Promise.all([
+            fbRequest('accounts', 'GET', null, false, 7000).catch(() => null),
+            fbRequest('renamedAccounts', 'GET', null, false, 7000).catch(() => null)
+          ]);
+          const nowClean = Date.now();
+          if (allAccs && typeof allAccs === 'object') {
+            for (const [k, a] of Object.entries(allAccs)) {
+              const isGhost = !a || !a.username || !a.passHash;
+              const isExp = a && a.deleteAfter && nowClean >= a.deleteAfter;
+              if (isGhost || isExp) {
+                await fbRequest(`accounts/${k}`, 'DELETE').catch(() => {});
+              }
+            }
+          }
+          if (allRedirs && typeof allRedirs === 'object') {
+            for (const [rk, rv] of Object.entries(allRedirs)) {
+              if (!rv || !rv.to || (rv.at && nowClean - Number(rv.at) > 14 * 24 * 60 * 60 * 1000)) {
+                await fbRequest(`renamedAccounts/${rk}`, 'DELETE').catch(() => {});
+              }
+            }
+          }
+        } catch (_) {}
+      })();
+    }
     // v17 listeners
     syncStartingCardsUI();
     document.querySelectorAll('[data-start-cards]').forEach(btn => {
@@ -9468,6 +9586,22 @@
         <button id="btnCloseNoticeBoard" type="button" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm flex items-center justify-center transition">✕</button>
       </div>
       <div id="noticeBoardList" class="space-y-2.5 max-h-[62vh] overflow-y-auto modal-scroll pr-0.5"></div>
+    </div>
+  </div>
+
+  <!-- ADMIN COIN GIFT/DEDUCT CONFIRM MODAL -->
+  <div id="adminCoinConfirmModal" class="hidden fixed inset-0 z-[82] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-xs w-full p-5 text-center space-y-3.5 border border-amber-400/45 shadow-2xl">
+      <div id="adminCoinConfirmIcon" class="w-12 h-12 mx-auto rounded-2xl bg-amber-500/20 border border-amber-400/45 flex items-center justify-center text-2xl">🎁</div>
+      <div class="space-y-1">
+        <h3 id="adminCoinConfirmTitle" class="text-base font-black text-white" style="font-family:'Outfit',sans-serif;">Confirm Coin Transfer</h3>
+        <p id="adminCoinConfirmDesc" class="text-xs text-slate-300 leading-relaxed"></p>
+        <div id="adminCoinConfirmPreview" class="mt-2 py-1.5 px-3 rounded-xl bg-black/40 border border-white/10 text-xs font-black text-amber-300"></div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button id="btnCancelAdminCoinConfirm" type="button" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 font-bold text-xs transition">Cancel</button>
+        <button id="btnOkAdminCoinConfirm" type="button" class="py-2.5 rounded-xl theme-accent-btn hover:brightness-110 font-black text-xs shadow transition">✅ Confirm</button>
+      </div>
     </div>
   </div>
 

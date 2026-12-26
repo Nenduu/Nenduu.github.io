@@ -880,14 +880,30 @@
       </div>
     </header>
 
-    <!-- GLOBAL LIVE ANNOUNCEMENT BANNER -->
-    <div id="globalAnnouncementBanner" class="hidden w-full px-3 sm:px-5 pt-1 z-20">
-      <div id="globalAnnouncementBox" class="max-w-2xl mx-auto rounded-2xl px-3.5 py-2 border flex items-center justify-between gap-2 shadow-lg backdrop-blur-[3px] bg-amber-500/20 border-amber-400/50 text-amber-100">
-        <div class="flex items-center gap-2 min-w-0 text-xs font-extrabold">
-          <span id="globalAnnouncementIcon" class="shrink-0">📢</span>
-          <span id="globalAnnouncementText" class="truncate sm:whitespace-normal"></span>
+    <!-- GLOBAL LIVE ANNOUNCEMENT BANNER + REOPEN PILL -->
+    <div id="globalAnnouncementBanner" class="hidden w-full px-3 sm:px-5 pt-1.5 z-20">
+      <div id="globalAnnouncementBox" class="max-w-2xl mx-auto rounded-2xl px-3.5 py-2.5 border shadow-lg backdrop-blur-[3px] transition">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="flex items-center gap-1.5">
+              <span id="globalAnnouncementTag" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border">
+                <span id="globalAnnouncementIcon">🎉</span>
+                <span id="globalAnnouncementTypeLabel">EVENT</span>
+              </span>
+            </div>
+            <div id="globalAnnouncementText" class="text-xs sm:text-[13px] font-extrabold leading-snug break-words"></div>
+          </div>
+          <button id="btnDismissAnnouncement" type="button" class="w-6 h-6 rounded-lg bg-black/30 hover:bg-black/50 text-white/85 text-[11px] font-bold flex items-center justify-center shrink-0 transition" title="Dismiss">✕</button>
         </div>
-        <button id="btnDismissAnnouncement" type="button" class="w-6 h-6 rounded-lg bg-black/25 hover:bg-black/45 text-white/80 text-[11px] font-bold flex items-center justify-center shrink-0 transition" title="Dismiss">✕</button>
+      </div>
+    </div>
+    <div id="globalAnnouncementPillWrap" class="hidden w-full px-3 sm:px-5 pt-1 z-20">
+      <div class="max-w-2xl mx-auto flex justify-start">
+        <button id="btnReopenAnnouncement" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-black shadow-md transition active:scale-95">
+          <span id="reopenAnnounceIcon">🎉</span>
+          <span id="reopenAnnounceLabel">Event Notice</span>
+          <span class="opacity-75 text-[10px]">▾</span>
+        </button>
       </div>
     </div>
     <div id="creatorMaintPill" class="hidden w-full px-3 sm:px-5 pt-1 z-20">
@@ -7536,9 +7552,17 @@
 
     document.getElementById('btnDismissAnnouncement')?.addEventListener('click', () => {
       sfx.tap();
-      const txt = document.getElementById('globalAnnouncementText')?.textContent || '1';
-      dismissedAnnounceKey = txt;
-      document.getElementById('globalAnnouncementBanner')?.classList.add('hidden');
+      if (currentAnnounceKey) {
+        dismissedAnnounceKey = currentAnnounceKey;
+        try { localStorage.setItem(DISMISSED_ANNOUNCE_STORAGE, dismissedAnnounceKey); } catch (_) {}
+      }
+      renderGlobalAnnouncementUI(currentAnnounceData);
+    });
+    document.getElementById('btnReopenAnnouncement')?.addEventListener('click', () => {
+      sfx.tap();
+      dismissedAnnounceKey = '';
+      try { localStorage.removeItem(DISMISSED_ANNOUNCE_STORAGE); } catch (_) {}
+      renderGlobalAnnouncementUI(currentAnnounceData);
     });
     document.getElementById('btnRetryMaint')?.addEventListener('click', () => { sfx.tap(); fetchGlobalSystemState(); });
 
@@ -7711,6 +7735,7 @@
       await fbRequest('admin/announcement', 'PUT', { text, style: adminAnnounceStyle, updatedAt: Date.now() }).catch(() => {});
       adminAnnounceDirty = false;
       dismissedAnnounceKey = '';
+      try { localStorage.removeItem(DISMISSED_ANNOUNCE_STORAGE); } catch (_) {}
       fetchGlobalSystemState();
       showToast('📢', 'Live Announcement published to all players!');
     });
@@ -8145,7 +8170,78 @@
   let adminMaintDirty = false;
   let adminAnnounceDirty = false;
   let adminAnnounceStyle = 'event';
+  const DISMISSED_ANNOUNCE_STORAGE = 'uno_dismissed_announce_key';
   let dismissedAnnounceKey = '';
+  try { dismissedAnnounceKey = localStorage.getItem(DISMISSED_ANNOUNCE_STORAGE) || ''; } catch (_) {}
+  let currentAnnounceKey = '';
+  let currentAnnounceData = null;
+
+  function renderGlobalAnnouncementUI(ann) {
+    const banner = document.getElementById('globalAnnouncementBanner');
+    const pillWrap = document.getElementById('globalAnnouncementPillWrap');
+    const box = document.getElementById('globalAnnouncementBox');
+    const tag = document.getElementById('globalAnnouncementTag');
+    const ico = document.getElementById('globalAnnouncementIcon');
+    const typeLbl = document.getElementById('globalAnnouncementTypeLabel');
+    const txt = document.getElementById('globalAnnouncementText');
+    const reopenBtn = document.getElementById('btnReopenAnnouncement');
+    const reopenIco = document.getElementById('reopenAnnounceIcon');
+    const reopenLbl = document.getElementById('reopenAnnounceLabel');
+    if (!banner || !box || !txt) return;
+
+    if (!ann || !ann.text) {
+      currentAnnounceKey = '';
+      currentAnnounceData = null;
+      banner.classList.add('hidden');
+      pillWrap?.classList.add('hidden');
+      return;
+    }
+
+    currentAnnounceData = ann;
+    currentAnnounceKey = String(ann.updatedAt || ann.text);
+    const st = ann.style || 'event';
+
+    const themeMap = {
+      alert: {
+        icon: '⚠️',
+        tagText: 'ALERT',
+        pillText: 'Alert Notice',
+        boxCls: 'max-w-2xl mx-auto rounded-2xl px-3.5 py-2.5 border shadow-lg backdrop-blur-[3px] bg-gradient-to-r from-rose-950/90 via-red-900/80 to-rose-950/90 border-rose-400/65 text-rose-50 shadow-rose-950/40 transition',
+        tagCls: 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border bg-rose-500/30 border-rose-300/60 text-rose-100',
+        pillCls: 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-black shadow-md transition active:scale-95 bg-rose-500/20 hover:bg-rose-500/35 border-rose-400/55 text-rose-100'
+      },
+      info: {
+        icon: '📣',
+        tagText: 'INFO',
+        pillText: 'Notice',
+        boxCls: 'max-w-2xl mx-auto rounded-2xl px-3.5 py-2.5 border shadow-lg backdrop-blur-[3px] bg-gradient-to-r from-sky-950/90 via-cyan-900/80 to-sky-950/90 border-sky-400/60 text-sky-50 shadow-sky-950/40 transition',
+        tagCls: 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border bg-sky-500/30 border-sky-300/60 text-sky-100',
+        pillCls: 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-black shadow-md transition active:scale-95 bg-sky-500/20 hover:bg-sky-500/35 border-sky-400/55 text-sky-100'
+      },
+      event: {
+        icon: '🎉',
+        tagText: 'EVENT',
+        pillText: 'Event Notice',
+        boxCls: 'max-w-2xl mx-auto rounded-2xl px-3.5 py-2.5 border shadow-lg backdrop-blur-[3px] bg-gradient-to-r from-amber-950/90 via-orange-900/75 to-amber-950/90 border-amber-400/65 text-amber-50 shadow-amber-950/40 transition',
+        tagCls: 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border bg-amber-400/25 border-amber-300/65 text-amber-100',
+        pillCls: 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-black shadow-md transition active:scale-95 bg-amber-500/20 hover:bg-amber-500/35 border-amber-400/55 text-amber-100'
+      }
+    };
+    const cfg = themeMap[st] || themeMap.event;
+
+    txt.textContent = ann.text;
+    if (ico) ico.textContent = cfg.icon;
+    if (typeLbl) typeLbl.textContent = cfg.tagText;
+    box.className = cfg.boxCls;
+    if (tag) tag.className = cfg.tagCls;
+    if (reopenBtn) reopenBtn.className = cfg.pillCls;
+    if (reopenIco) reopenIco.textContent = cfg.icon;
+    if (reopenLbl) reopenLbl.textContent = cfg.pillText;
+
+    const isDismissed = Boolean(dismissedAnnounceKey && dismissedAnnounceKey === currentAnnounceKey);
+    banner.classList.toggle('hidden', isDismissed);
+    pillWrap?.classList.toggle('hidden', !isDismissed);
+  }
 
   function getUsernameCooldownDaysLeft() {
     if (isMeCreator()) return 0;
@@ -8747,26 +8843,7 @@
       ]);
       if (adminNode) {
         // 1. Live Global Announcement
-        const ann = adminNode.announcement;
-        const banner = document.getElementById('globalAnnouncementBanner');
-        const box = document.getElementById('globalAnnouncementBox');
-        const txt = document.getElementById('globalAnnouncementText');
-        const ico = document.getElementById('globalAnnouncementIcon');
-        if (banner && box && txt && ico) {
-          if (ann && ann.text && String(ann.updatedAt || ann.text) !== dismissedAnnounceKey) {
-            txt.textContent = ann.text;
-            const st = ann.style || 'event';
-            ico.textContent = st === 'alert' ? '⚠️' : (st === 'info' ? '📣' : '🎉');
-            box.className = st === 'alert'
-              ? 'max-w-2xl mx-auto rounded-2xl px-3.5 py-2 border flex items-center justify-between gap-2 shadow-lg backdrop-blur-[3px] bg-rose-500/25 border-rose-400/55 text-rose-100'
-              : (st === 'info'
-                ? 'max-w-2xl mx-auto rounded-2xl px-3.5 py-2 border flex items-center justify-between gap-2 shadow-lg backdrop-blur-[3px] bg-sky-500/20 border-sky-400/50 text-sky-100'
-                : 'max-w-2xl mx-auto rounded-2xl px-3.5 py-2 border flex items-center justify-between gap-2 shadow-lg backdrop-blur-[3px] bg-amber-500/20 border-amber-400/50 text-amber-100');
-            banner.classList.remove('hidden');
-          } else {
-            banner.classList.add('hidden');
-          }
-        }
+        renderGlobalAnnouncementUI(adminNode.announcement);
 
         // 2. Maintenance Mode
         const maint = adminNode.maintenance;

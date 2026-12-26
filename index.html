@@ -563,6 +563,30 @@
     animation: goldShimmer 3.2s linear infinite;
     font-weight: 900 !important;
   }
+  .vip-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    background: linear-gradient(135deg, #c084fc, #f59e0b);
+    color: #0f172a;
+    box-shadow: 0 0 10px rgba(192, 132, 252, 0.45);
+  }
+  .admin-tab-btn {
+    background: rgba(255,255,255,0.06);
+    color: #cbd5e1;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .admin-tab-btn.active {
+    background: linear-gradient(135deg, rgba(251,191,36,0.28), rgba(245,158,11,0.18));
+    color: #fde68a;
+    border-color: rgba(251,191,36,0.6);
+    box-shadow: 0 0 14px rgba(251,191,36,0.2);
+  }
   .creator-pill {
     display: inline-flex;
     align-items: center;
@@ -752,6 +776,22 @@
         </button>
       </div>
     </header>
+
+    <!-- GLOBAL LIVE ANNOUNCEMENT BANNER -->
+    <div id="globalAnnouncementBanner" class="hidden w-full px-3 sm:px-5 pt-1 z-20">
+      <div id="globalAnnouncementBox" class="max-w-2xl mx-auto rounded-2xl px-3.5 py-2 border flex items-center justify-between gap-2 shadow-lg backdrop-blur-md bg-amber-500/20 border-amber-400/50 text-amber-100">
+        <div class="flex items-center gap-2 min-w-0 text-xs font-extrabold">
+          <span id="globalAnnouncementIcon" class="shrink-0">📢</span>
+          <span id="globalAnnouncementText" class="truncate sm:whitespace-normal"></span>
+        </div>
+        <button id="btnDismissAnnouncement" type="button" class="w-6 h-6 rounded-lg bg-black/25 hover:bg-black/45 text-white/80 text-[11px] font-bold flex items-center justify-center shrink-0 transition" title="Dismiss">✕</button>
+      </div>
+    </div>
+    <div id="creatorMaintPill" class="hidden w-full px-3 sm:px-5 pt-1 z-20">
+      <div class="max-w-2xl mx-auto rounded-xl px-3 py-1 bg-rose-500/20 border border-rose-400/45 text-rose-200 text-[11px] font-extrabold text-center">
+        🔧 Maintenance Mode is ON — Players see the update screen (Creator Bypass Active)
+      </div>
+    </div>
 
     <!-- LOBBY VIEW -->
     <main id="lobbyView" class="flex-1 overflow-y-auto modal-scroll px-3 sm:px-6 py-3 flex items-center justify-center">
@@ -1253,9 +1293,23 @@
           </div>
         </div>
 
-        <div>
-          <label id="lblProfileName" class="text-xs font-bold uppercase tracking-wider text-slate-300 block mb-1.5">Your Name</label>
+        <div id="guestNameWrap">
+          <label id="lblProfileName" class="text-xs font-bold uppercase tracking-wider text-slate-300 block mb-1.5">Guest Name</label>
           <input id="profileNameInput" type="text" maxlength="16" placeholder="Enter your name" class="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-amber-400" />
+        </div>
+        <div id="accountIdentityBox" class="hidden glass-soft rounded-2xl p-3 flex items-center justify-between gap-2 border border-white/10">
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Username (In-Game Name)</div>
+            <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+              <span id="profileIdentityUsername" class="text-sm font-black text-white truncate">@player</span>
+              <span id="profileIdentityVipBadge" class="hidden vip-pill">⭐ VIP</span>
+              <span id="profileIdentityCreatorBadge" class="hidden creator-pill">👑 CREATOR</span>
+            </div>
+            <div id="profileUsernameCooldownText" class="text-[10px] text-slate-400 mt-0.5">Can be changed once every 30 days</div>
+          </div>
+          <button id="btnOpenChangeUsername" type="button" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-amber-200 font-extrabold text-xs shrink-0 transition">
+            ✏️ Change
+          </button>
         </div>
         <div>
           <label id="lblProfileAvatar" class="text-xs font-bold uppercase tracking-wider text-slate-300 block mb-1.5">Choose Avatar</label>
@@ -1291,6 +1345,10 @@
           <div id="profileHistoryList" class="space-y-1.5 text-[11px]"></div>
         </div>
 
+        <button id="btnOpenCreatorAdmin" type="button" class="hidden w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500/30 via-yellow-400/25 to-amber-500/30 hover:brightness-115 border border-amber-400/60 text-amber-200 font-black text-sm shadow-lg transition flex items-center justify-center gap-2">
+          <span>👑 Creator Admin Panel</span>
+          <span id="adminReqCountBadge" class="hidden px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-black">0</span>
+        </button>
         <button id="btnSaveProfile" class="w-full py-3 rounded-2xl theme-accent-btn hover:brightness-110 font-black text-sm shadow-lg transition">
           💾 Save Profile
         </button>
@@ -1598,6 +1656,183 @@
 
   <!-- GAME OVER / WINNER MODAL -->
   <!-- GLOBAL LEADERBOARD MODAL (Top 1-3 Unique Podium + #4-#10 Clickable) -->
+  <!-- CHANGE USERNAME MODAL (30-Day Cooldown + Request Creator) -->
+  <div id="changeUsernameModal" class="hidden fixed inset-0 z-[70] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-sm w-full p-5 border border-white/20 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-black text-white" style="font-family:'Outfit',sans-serif;">✏️ Change Username</h3>
+          <p id="cuCurrentLabel" class="text-[11px] text-slate-300 mt-0.5">Current: @player</p>
+        </div>
+        <button id="btnCloseChangeUsername" type="button" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center transition">✕</button>
+      </div>
+
+      <div id="cuCooldownNotice" class="hidden rounded-2xl p-3 bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs font-bold"></div>
+
+      <div>
+        <label class="text-[11px] font-bold uppercase tracking-wider text-slate-300 block mb-1">New Username</label>
+        <div class="relative">
+          <input id="cuNewUsername" type="text" maxlength="18" placeholder="e.g. uno_pro_99" class="w-full bg-black/45 border border-white/15 rounded-xl pl-3.5 pr-10 py-2.5 text-sm font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400" />
+          <span id="cuUserBadge" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-xs font-black"></span>
+        </div>
+        <p id="cuUserStatus" class="text-[10px] text-slate-400 mt-0.5">3–18 characters (letters, numbers, underscore)</p>
+      </div>
+
+      <div id="cuRequestReasonWrap" class="hidden">
+        <label class="text-[11px] font-bold uppercase tracking-wider text-slate-300 block mb-1">Short Note for Creator @Nenduu (Optional)</label>
+        <input id="cuRequestReason" type="text" maxlength="60" placeholder="e.g. Made a typo while signing up" class="w-full bg-black/45 border border-white/15 rounded-xl px-3.5 py-2 text-xs font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400" />
+      </div>
+
+      <div id="cuErrorBox" class="hidden text-xs font-bold text-rose-300 bg-rose-500/15 border border-rose-400/30 rounded-xl px-3 py-2"></div>
+
+      <button id="btnSubmitChangeUsername" type="button" class="w-full py-3 rounded-2xl theme-accent-btn hover:brightness-110 font-black text-sm shadow-lg transition">
+        ✨ Update Username
+      </button>
+      <button id="btnSubmitRenameRequest" type="button" class="hidden w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 text-slate-950 font-black text-sm shadow-lg transition">
+        📩 Request Creator @Nenduu
+      </button>
+    </div>
+  </div>
+
+  <!-- CREATOR ADMIN PANEL MODAL (Exclusive to @Nenduu) -->
+  <div id="creatorAdminModal" class="hidden fixed inset-0 z-[75] bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+    <div class="glass creator-profile-card rounded-3xl max-w-lg w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-amber-400/30 bg-gradient-to-r from-amber-500/20 via-yellow-400/10 to-transparent flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base sm:text-lg font-black creator-gold-name" style="font-family:'Outfit',sans-serif;">👑 Creator Admin Panel</h3>
+          <p class="text-[11px] text-amber-200/80 font-semibold">Exclusive Control Center for @Nenduu</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="btnAdminRefresh" type="button" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 text-sm font-bold flex items-center justify-center transition" title="Refresh Live Data">🔄</button>
+          <button id="btnCloseCreatorAdmin" type="button" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center transition">✕</button>
+        </div>
+      </div>
+
+      <!-- 4 Clean Tabs -->
+      <div class="px-4 pt-3 pb-2 grid grid-cols-4 gap-1.5 shrink-0 border-b border-white/10">
+        <button data-admin-tab="live" class="admin-tab-btn active py-2 rounded-xl text-[11px] font-black transition">📊 Live</button>
+        <button data-admin-tab="rename" class="admin-tab-btn py-2 rounded-xl text-[11px] font-black transition relative">📩 Rename<span id="adminTabReqDot" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[9px]">0</span></button>
+        <button data-admin-tab="players" class="admin-tab-btn py-2 rounded-xl text-[11px] font-black transition">🛡️ Players</button>
+        <button data-admin-tab="broadcast" class="admin-tab-btn py-2 rounded-xl text-[11px] font-black transition">📢 Notice</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto modal-scroll flex-1 space-y-3.5">
+        <!-- TAB 1: LIVE DASHBOARD & MAINTENANCE -->
+        <div id="adminPaneLive" class="space-y-3.5">
+          <div class="grid grid-cols-3 gap-2">
+            <div class="glass-soft rounded-2xl p-2.5 text-center">
+              <div id="adminStatPlayers" class="text-lg font-black text-white" style="font-family:'Outfit',sans-serif;">--</div>
+              <div class="text-[10px] font-bold uppercase text-slate-400">Players</div>
+            </div>
+            <div class="glass-soft rounded-2xl p-2.5 text-center">
+              <div id="adminStatRooms" class="text-lg font-black text-emerald-300" style="font-family:'Outfit',sans-serif;">--</div>
+              <div class="text-[10px] font-bold uppercase text-slate-400">Live Rooms</div>
+            </div>
+            <div class="glass-soft rounded-2xl p-2.5 text-center">
+              <div id="adminStatReqs" class="text-lg font-black text-amber-300" style="font-family:'Outfit',sans-serif;">--</div>
+              <div class="text-[10px] font-bold uppercase text-slate-400">Requests</div>
+            </div>
+          </div>
+
+          <div class="glass-soft rounded-2xl p-3.5 space-y-2.5 border border-white/10">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-black text-white">🔧 Maintenance Mode</div>
+                <div class="text-[10px] text-slate-400">Only @Nenduu can enter while ON</div>
+              </div>
+              <button id="btnToggleMaint" type="button" class="px-3.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-black text-slate-200 transition">OFF</button>
+            </div>
+            <input id="adminMaintMessage" type="text" maxlength="100" placeholder="Custom message (e.g. Updating UNO — back in 5 mins!)" class="w-full bg-black/45 border border-white/15 rounded-xl px-3 py-2 text-xs font-semibold text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400" />
+            <button id="btnSaveMaint" type="button" class="w-full py-2 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/50 text-amber-200 font-black text-xs transition">💾 Save Maintenance Settings</button>
+          </div>
+
+          <div class="glass-soft rounded-2xl p-3.5 space-y-2 border border-white/10">
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-black text-white">🎮 Active Online Rooms</div>
+              <button id="btnAdminClearStaleRooms" type="button" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/35 text-rose-200 text-[10px] font-black transition">🧹 Clear Old</button>
+            </div>
+            <div id="adminRoomsList" class="space-y-1.5 max-h-44 overflow-y-auto modal-scroll text-xs text-slate-400">Loading rooms...</div>
+          </div>
+        </div>
+
+        <!-- TAB 2: RENAME REQUESTS + DIRECT FORCE RENAME -->
+        <div id="adminPaneRename" class="hidden space-y-3.5">
+          <div class="glass-soft rounded-2xl p-3.5 space-y-2 border border-white/10">
+            <div class="text-xs font-black text-amber-200">📩 Pending Username Change Requests</div>
+            <div id="adminRequestsList" class="space-y-2 text-xs text-slate-400">No pending requests.</div>
+          </div>
+
+          <div class="glass-soft rounded-2xl p-3.5 space-y-2.5 border border-amber-400/30">
+            <div class="text-xs font-black text-white">⚡ Direct Force Rename (Bypasses 30-Day Rule)</div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="adminForceOldUser" type="text" maxlength="18" placeholder="Current username" class="bg-black/45 border border-white/15 rounded-xl px-3 py-2 text-xs font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400" />
+              <input id="adminForceNewUser" type="text" maxlength="18" placeholder="New username" class="bg-black/45 border border-white/15 rounded-xl px-3 py-2 text-xs font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400" />
+            </div>
+            <button id="btnAdminForceRename" type="button" class="w-full py-2.5 rounded-xl theme-accent-btn hover:brightness-110 font-black text-xs shadow transition">⚡ Rename Player Now</button>
+          </div>
+        </div>
+
+        <!-- TAB 3: PLAYERS (GIFT COINS, VIP BADGE, BAN/UNBAN, RESET STATS) -->
+        <div id="adminPanePlayers" class="hidden space-y-3">
+          <div class="flex gap-2">
+            <input id="adminPlayerSearch" type="text" placeholder="Search username..." class="flex-1 bg-black/45 border border-white/15 rounded-xl px-3 py-2 text-xs font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400" />
+          </div>
+          <div id="adminPlayersList" class="space-y-1.5 max-h-44 overflow-y-auto modal-scroll text-xs text-slate-400">Loading players...</div>
+
+          <div id="adminSelectedPlayerBox" class="hidden glass-soft rounded-2xl p-3.5 space-y-2.5 border border-amber-400/40">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div id="adminSelName" class="text-sm font-black text-white truncate">@player</div>
+                <div id="adminSelMeta" class="text-[10px] text-slate-300">0W • 0 pts • 🪙 0</div>
+              </div>
+              <span id="adminSelStatusPill" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300">Active</span>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <input id="adminGiftCoinsInput" type="number" min="10" max="50000" value="250" class="w-24 bg-black/45 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs font-black text-amber-300 focus:outline-none focus:border-amber-400" />
+              <button id="btnAdminGiftCoins" type="button" class="flex-1 py-1.5 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/50 text-amber-200 font-black text-xs transition">🎁 Gift UNO Coins</button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5">
+              <button id="btnAdminToggleVip" type="button" class="py-2 rounded-xl bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/45 text-purple-200 font-black text-[11px] transition">⭐ Toggle VIP</button>
+              <button id="btnAdminResetStats" type="button" class="py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 font-black text-[11px] transition">🔄 Reset Stats</button>
+              <button id="btnAdminToggleBan" type="button" class="py-2 rounded-xl bg-rose-500/25 hover:bg-rose-500/40 border border-rose-400/50 text-rose-200 font-black text-[11px] transition">🚫 Ban</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: GLOBAL ANNOUNCEMENT BROADCAST -->
+        <div id="adminPaneBroadcast" class="hidden space-y-3">
+          <div class="glass-soft rounded-2xl p-3.5 space-y-2.5 border border-white/10">
+            <div class="text-xs font-black text-white">📢 Global Live Announcement Banner</div>
+            <p class="text-[11px] text-slate-300">Appears live at the top of every player's Lobby.</p>
+            <textarea id="adminAnnounceText" rows="2" maxlength="160" placeholder="e.g. 🎉 Sunday Night UNO Tournament at 9 PM! Top 3 win 500 Coins!" class="w-full bg-black/45 border border-white/15 rounded-xl px-3 py-2 text-xs font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400 resize-none"></textarea>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-ann-style="event" class="ann-style-btn py-1.5 rounded-xl bg-amber-500/25 border border-amber-400 text-amber-200 text-[11px] font-black">🎉 Event</button>
+              <button type="button" data-ann-style="info" class="ann-style-btn py-1.5 rounded-xl bg-white/5 border border-white/15 text-sky-200 text-[11px] font-black">📣 Info</button>
+              <button type="button" data-ann-style="alert" class="ann-style-btn py-1.5 rounded-xl bg-white/5 border border-white/15 text-rose-200 text-[11px] font-black">⚠️ Alert</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button id="btnAdminPublishAnnounce" type="button" class="py-2.5 rounded-xl theme-accent-btn hover:brightness-110 font-black text-xs shadow transition">📢 Publish Live</button>
+              <button id="btnAdminClearAnnounce" type="button" class="py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 font-black text-xs transition">🗑️ Clear Banner</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAINTENANCE MODE FULL-SCREEN OVERLAY (Hidden for Creator @Nenduu) -->
+  <div id="maintenanceOverlay" class="hidden fixed inset-0 z-[95] bg-slate-950/95 backdrop-blur-xl flex items-center justify-center p-5">
+    <div class="glass rounded-3xl max-w-sm w-full p-7 border border-amber-400/40 text-center space-y-4 shadow-2xl">
+      <div class="text-5xl">🛠️</div>
+      <h2 class="text-xl font-black text-amber-200" style="font-family:'Outfit',sans-serif;">Game Update in Progress</h2>
+      <p id="maintenanceOverlayMsg" class="text-xs sm:text-sm text-slate-300 font-semibold leading-relaxed">We're upgrading UNO Grand Master with fresh features. Please check back in a few minutes!</p>
+      <button id="btnRetryMaint" type="button" class="w-full py-3 rounded-2xl theme-accent-btn hover:brightness-110 font-black text-sm shadow-lg transition">🔄 Check Again</button>
+      <div class="text-[10px] text-slate-400 font-semibold">Made with ❤️ from <span class="text-amber-300 font-bold">Nenduu</span></div>
+    </div>
+  </div>
+
   <div id="leaderboardModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
     <div class="glass rounded-3xl max-w-md w-full max-h-[90vh] flex flex-col overflow-hidden border border-amber-400/30">
       <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between shrink-0">
@@ -3009,7 +3244,7 @@
         return;
       }
       // STRICT password verification against Firebase stored passHash!
-      if (acc.passHash !== hashAccountPassword(unameKey, pass)) {
+      if (acc.passHash !== hashAccountPassword(acc.authSaltKey || unameKey, pass)) {
         sfx.invalid();
         errEl.textContent = lang === 'bn'
           ? 'ভুল পাসওয়ার্ড! অ্যাকাউন্ট ডিলিট করা হয়নি।'
@@ -3148,7 +3383,7 @@
     btn.textContent = '⏳ Updating...';
     try {
       await fbRequest(`accounts/${unameKey}`, 'PATCH', {
-        passHash: hashAccountPassword(unameKey, newPass),
+        passHash: hashAccountPassword(forgotTargetAccount?.authSaltKey || unameKey, newPass),
         updatedAt: Date.now()
       });
       showToast('✅', lang === 'bn' ? 'পাসওয়ার্ড রিসেট হয়েছে! এখন লগইন করো।' : 'Password reset! You can log in now.');
@@ -3422,9 +3657,17 @@
         return;
       }
 
-      if (acc.passHash !== hashAccountPassword(unameKey, pass)) {
+      if (acc.passHash !== hashAccountPassword(acc.authSaltKey || unameKey, pass)) {
         sfx.invalid();
         errEl.textContent = lang === 'bn' ? 'ভুল পাসওয়ার্ড! আবার চেষ্টা করো।' : 'Incorrect password. Please try again.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (acc.banned && !isCreatorUsername(unameKey)) {
+        sfx.invalid();
+        errEl.textContent = lang === 'bn'
+          ? `🚫 এই অ্যাকাউন্টটি সাসপেন্ড করা হয়েছে${acc.banReason ? ': ' + acc.banReason : '।'}`
+          : `🚫 This account has been suspended${acc.banReason ? ': ' + acc.banReason : '.'}`;
         errEl.classList.remove('hidden');
         return;
       }
@@ -3443,7 +3686,10 @@
       profile.authMode = 'account';
       profile.username = unameKey;
       profile.displayUsername = acc.username || rawUser;
-      profile.name = acc.displayName || acc.username || rawUser;
+      profile.name = acc.username || rawUser;
+      profile.lastUsernameChangeAt = Number(acc.lastUsernameChangeAt) || 0;
+      profile.isVip = Boolean(acc.isVip);
+      if (typeof acc.coins === 'number') profile.coins = acc.coins;
       profile.avatar = acc.avatar || '😎';
       profile.games = Number(acc.games) || 0;
       profile.wins = Number(acc.wins) || 0;
@@ -3973,7 +4219,7 @@
       const all = await fbRequest('accounts', 'GET', null, false, 7000);
       const now = Date.now();
       const rows = Object.values(all || {})
-        .filter(a => a && a.username && !(a.deleteAfter && now >= a.deleteAfter))
+        .filter(a => a && a.username && !a.banned && !(a.deleteAfter && now >= a.deleteAfter))
         .sort((a, b) => (Number(b.wins) || 0) - (Number(a.wins) || 0) || (Number(b.points) || 0) - (Number(a.points) || 0))
         .slice(0, 10);
 
@@ -4001,8 +4247,8 @@
             <span class="text-xl leading-none">${medals[i]}</span>
             <div class="w-11 h-11 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-2xl shadow-lg my-1 ${isCr ? 'creator-avatar-ring' : ''}">${acc.avatar || '😎'}</div>
             <div class="w-full min-w-0">
-              <div class="text-xs font-black truncate ${isCr ? 'creator-gold-name' : 'text-white'}">${escapeHtml(acc.displayName || acc.username)}</div>
-              ${isCr ? '<div class="mt-0.5"><span class="creator-pill">👑 CREATOR</span></div>' : `<div class="text-[9px] font-bold text-slate-300">${rk.icon} ${rk.name}</div>`}
+              <div class="text-xs font-black truncate ${isCr ? 'creator-gold-name' : 'text-white'}">${escapeHtml(acc.username)}</div>
+              ${isCr ? '<div class="mt-0.5"><span class="creator-pill">👑 CREATOR</span></div>' : (acc.isVip ? '<div class="mt-0.5"><span class="vip-pill">⭐ VIP</span></div>' : `<div class="text-[9px] font-bold text-slate-300">${rk.icon} ${rk.name}</div>`)}
               <div class="text-[10px] font-extrabold text-emerald-300 mt-0.5">${Number(acc.wins) || 0}W • ${Number(acc.points) || 0}p</div>
             </div>
           </button>
@@ -4023,8 +4269,8 @@
                 <span class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-base shrink-0 ${isCr ? 'creator-avatar-ring' : ''}">${acc.avatar || '😎'}</span>
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5">
-                    <span class="text-xs font-extrabold truncate ${isCr ? 'creator-gold-name' : 'text-white'}">${escapeHtml(acc.displayName || acc.username)}</span>
-                    ${isCr ? '<span class="creator-pill">👑 CREATOR</span>' : ''}
+                    <span class="text-xs font-extrabold truncate ${isCr ? 'creator-gold-name' : 'text-white'}">${escapeHtml(acc.username)}</span>
+                    ${isCr ? '<span class="creator-pill">👑 CREATOR</span>' : (acc.isVip ? '<span class="vip-pill">⭐ VIP</span>' : '')}
                   </div>
                   <div class="text-[10px] text-slate-400 font-semibold">${rk.icon} ${rk.name} • 🔥 ${Number(acc.streak) || 0}</div>
                 </div>
@@ -6101,9 +6347,36 @@
   }
 
   function updateProfileUI() {
+    if (profile.authMode === 'account' && profile.username) {
+      profile.name = profile.displayUsername || profile.username;
+    }
     document.getElementById('topProfileAvatar').textContent = profile.avatar;
     document.getElementById('topProfileName').textContent = profile.name;
     document.getElementById('profileNameInput').value = profile.name;
+    const isAcc = profile.authMode === 'account' && !!profile.username;
+    document.getElementById('guestNameWrap')?.classList.toggle('hidden', isAcc);
+    document.getElementById('accountIdentityBox')?.classList.toggle('hidden', !isAcc);
+    if (isAcc) {
+      const idEl = document.getElementById('profileIdentityUsername');
+      if (idEl) {
+        idEl.textContent = `@${profile.displayUsername || profile.username}`;
+        idEl.className = `text-sm font-black truncate ${isMeCreator() ? 'creator-gold-name' : 'text-white'}`;
+      }
+      document.getElementById('profileIdentityCreatorBadge')?.classList.toggle('hidden', !isMeCreator());
+      document.getElementById('profileIdentityVipBadge')?.classList.toggle('hidden', isMeCreator() || !profile.isVip);
+      const cdEl = document.getElementById('profileUsernameCooldownText');
+      if (cdEl) {
+        if (isMeCreator()) {
+          cdEl.textContent = '👑 Creator Account — Unlimited control';
+        } else {
+          const remDays = getUsernameCooldownDaysLeft();
+          cdEl.textContent = remDays > 0
+            ? `⏳ Next self-change in ${remDays} day${remDays > 1 ? 's' : ''} (or request @Nenduu)`
+            : '✅ Username change available (once every 30 days)';
+        }
+      }
+    }
+    document.getElementById('btnOpenCreatorAdmin')?.classList.toggle('hidden', !isMeCreator());
     document.getElementById('statGames').textContent = profile.games;
     document.getElementById('statWins').textContent = profile.wins;
     document.getElementById('statPoints').textContent = profile.points;
@@ -6718,10 +6991,137 @@
     };
     document.getElementById('btnProfile').addEventListener('click', openProfile);
     document.getElementById('btnCloseProfile').addEventListener('click', closeProfile);
+    document.getElementById('btnOpenChangeUsername')?.addEventListener('click', () => { sfx.tap(); openChangeUsernameModal(); });
+    document.getElementById('btnCloseChangeUsername')?.addEventListener('click', () => { sfx.tap(); document.getElementById('changeUsernameModal').classList.add('hidden'); });
+    document.getElementById('cuNewUsername')?.addEventListener('input', scheduleChangeUsernameCheck);
+    document.getElementById('btnSubmitChangeUsername')?.addEventListener('click', () => { sfx.tap(); handleSelfChangeUsername(); });
+    document.getElementById('btnSubmitRenameRequest')?.addEventListener('click', () => { sfx.tap(); handleSendRenameRequest(); });
+
+    document.getElementById('btnDismissAnnouncement')?.addEventListener('click', () => {
+      sfx.tap();
+      const txt = document.getElementById('globalAnnouncementText')?.textContent || '1';
+      dismissedAnnounceKey = txt;
+      document.getElementById('globalAnnouncementBanner')?.classList.add('hidden');
+    });
+    document.getElementById('btnRetryMaint')?.addEventListener('click', () => { sfx.tap(); fetchGlobalSystemState(); });
+
+    // Creator Admin Panel Listeners
+    document.getElementById('btnOpenCreatorAdmin')?.addEventListener('click', () => { sfx.tap(); openCreatorAdminModal(); });
+    document.getElementById('btnCloseCreatorAdmin')?.addEventListener('click', () => { sfx.tap(); document.getElementById('creatorAdminModal').classList.add('hidden'); });
+    document.getElementById('btnAdminRefresh')?.addEventListener('click', () => { sfx.tap(); refreshCreatorAdminData(); showToast('🔄', 'Live data refreshed!'); });
+    document.querySelectorAll('[data-admin-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => { sfx.tap(); switchAdminTab(btn.getAttribute('data-admin-tab')); });
+    });
+    document.getElementById('btnToggleMaint')?.addEventListener('click', () => {
+      sfx.tap();
+      adminMaintEnabled = !adminMaintEnabled;
+      updateAdminMaintBtnUI();
+    });
+    document.getElementById('btnSaveMaint')?.addEventListener('click', async () => {
+      sfx.tap();
+      const msg = document.getElementById('adminMaintMessage')?.value.trim() || "We're upgrading UNO Grand Master. Back soon!";
+      await fbRequest('admin/maintenance', 'PUT', { enabled: adminMaintEnabled, message: msg, updatedAt: Date.now() }).catch(() => {});
+      fetchGlobalSystemState();
+      showToast('🔧', adminMaintEnabled ? 'Maintenance Mode ON!' : 'Maintenance Mode OFF!');
+    });
+    document.getElementById('btnAdminClearStaleRooms')?.addEventListener('click', async () => {
+      sfx.tap();
+      const now = Date.now();
+      let cleared = 0;
+      for (const [code, r] of Object.entries(adminCacheRooms || {})) {
+        const age = now - (Number(r?.updatedAt || r?.createdAt) || 0);
+        if (age > 2 * 60 * 60 * 1000 || !r?.players) {
+          await fbRequest(`rooms/${code}`, 'DELETE').catch(() => {});
+          cleared++;
+        }
+      }
+      showToast('🧹', cleared ? `Cleared ${cleared} old room(s)!` : 'No stale rooms found.');
+      refreshCreatorAdminData();
+    });
+    document.getElementById('btnAdminForceRename')?.addEventListener('click', async () => {
+      sfx.tap();
+      const oldU = document.getElementById('adminForceOldUser')?.value.trim();
+      const newU = document.getElementById('adminForceNewUser')?.value.trim();
+      try {
+        await migrateAccountUsername(oldU, newU, true);
+        document.getElementById('adminForceOldUser').value = '';
+        document.getElementById('adminForceNewUser').value = '';
+        showToast('⚡', `Renamed @${oldU} → @${newU}!`);
+        refreshCreatorAdminData();
+      } catch (err) {
+        sfx.invalid();
+        showToast('⚠️', err.message || 'Rename failed.');
+      }
+    });
+    document.getElementById('adminPlayerSearch')?.addEventListener('input', renderAdminPlayersList);
+    document.getElementById('btnAdminGiftCoins')?.addEventListener('click', async () => {
+      sfx.tap();
+      if (!adminSelectedUserKey || !adminCacheAccounts[adminSelectedUserKey]) return;
+      const amt = Math.max(10, Math.min(50000, parseInt(document.getElementById('adminGiftCoinsInput')?.value, 10) || 250));
+      const cur = Number(adminCacheAccounts[adminSelectedUserKey].coins) || 0;
+      await fbRequest(`accounts/${adminSelectedUserKey}`, 'PATCH', { coins: cur + amt, updatedAt: Date.now() }).catch(() => {});
+      showToast('🎁', `Gifted +${amt} UNO Coins to @${adminCacheAccounts[adminSelectedUserKey].username}!`);
+      refreshCreatorAdminData();
+    });
+    document.getElementById('btnAdminToggleVip')?.addEventListener('click', async () => {
+      sfx.tap();
+      if (!adminSelectedUserKey || !adminCacheAccounts[adminSelectedUserKey]) return;
+      const nextVip = !Boolean(adminCacheAccounts[adminSelectedUserKey].isVip);
+      await fbRequest(`accounts/${adminSelectedUserKey}`, 'PATCH', { isVip: nextVip, updatedAt: Date.now() }).catch(() => {});
+      showToast('⭐', nextVip ? `VIP Badge granted to @${adminCacheAccounts[adminSelectedUserKey].username}!` : 'VIP Badge revoked.');
+      refreshCreatorAdminData();
+    });
+    document.getElementById('btnAdminResetStats')?.addEventListener('click', async () => {
+      sfx.tap();
+      if (!adminSelectedUserKey || !adminCacheAccounts[adminSelectedUserKey]) return;
+      await fbRequest(`accounts/${adminSelectedUserKey}`, 'PATCH', { games: 0, wins: 0, points: 0, xp: 0, streak: 0, bestStreak: 0, updatedAt: Date.now() }).catch(() => {});
+      showToast('🔄', `Stats reset for @${adminCacheAccounts[adminSelectedUserKey].username}.`);
+      refreshCreatorAdminData();
+    });
+    document.getElementById('btnAdminToggleBan')?.addEventListener('click', async () => {
+      sfx.tap();
+      if (!adminSelectedUserKey || !adminCacheAccounts[adminSelectedUserKey]) return;
+      if (isCreatorUsername(adminSelectedUserKey)) {
+        sfx.invalid();
+        showToast('👑', 'Creator account cannot be banned!');
+        return;
+      }
+      const nextBan = !Boolean(adminCacheAccounts[adminSelectedUserKey].banned);
+      await fbRequest(`accounts/${adminSelectedUserKey}`, 'PATCH', {
+        banned: nextBan,
+        banReason: nextBan ? 'Suspended by Game Creator' : null,
+        updatedAt: Date.now()
+      }).catch(() => {});
+      showToast(nextBan ? '🚫' : '✅', nextBan ? `Banned @${adminCacheAccounts[adminSelectedUserKey].username}` : `Unbanned @${adminCacheAccounts[adminSelectedUserKey].username}`);
+      refreshCreatorAdminData();
+    });
+    document.querySelectorAll('.ann-style-btn').forEach((btn) => {
+      btn.addEventListener('click', () => { sfx.tap(); setAdminAnnounceStyle(btn.getAttribute('data-ann-style')); });
+    });
+    document.getElementById('btnAdminPublishAnnounce')?.addEventListener('click', async () => {
+      sfx.tap();
+      const text = document.getElementById('adminAnnounceText')?.value.trim();
+      if (!text) { sfx.invalid(); showToast('⚠️', 'Write an announcement message first!'); return; }
+      await fbRequest('admin/announcement', 'PUT', { text, style: adminAnnounceStyle, updatedAt: Date.now() }).catch(() => {});
+      dismissedAnnounceKey = '';
+      fetchGlobalSystemState();
+      showToast('📢', 'Live Announcement published to all players!');
+    });
+    document.getElementById('btnAdminClearAnnounce')?.addEventListener('click', async () => {
+      sfx.tap();
+      await fbRequest('admin/announcement', 'DELETE').catch(() => {});
+      document.getElementById('adminAnnounceText').value = '';
+      fetchGlobalSystemState();
+      showToast('🗑️', 'Global Announcement cleared.');
+    });
     document.getElementById('btnSaveProfile').addEventListener('click', () => {
       sfx.tap();
-      const raw = document.getElementById('profileNameInput').value.trim();
-      profile.name = raw || 'You';
+      if (profile.authMode === 'account' && profile.username) {
+        profile.name = profile.displayUsername || profile.username;
+      } else {
+        const raw = document.getElementById('profileNameInput').value.trim();
+        profile.name = raw || 'You';
+      }
       persistAll();
       updateProfileUI();
       syncAccountToCloud();
@@ -7113,6 +7513,567 @@
     document.getElementById('lobbyView').classList.remove('hidden');
   }
 
+
+  // =========================================================================
+  // USERNAME MIGRATION (30-DAY RULE) + CREATOR ADMIN PANEL + LIVE SYSTEM STATE
+  // =========================================================================
+  const USERNAME_COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000;
+  let cuCheckTimer = null;
+  let cuCheckSeq = 0;
+  let adminCacheAccounts = {};
+  let adminCacheRooms = {};
+  let adminCacheRequests = {};
+  let adminSelectedUserKey = null;
+  let adminMaintEnabled = false;
+  let adminAnnounceStyle = 'event';
+  let dismissedAnnounceKey = '';
+
+  function getUsernameCooldownDaysLeft() {
+    if (isMeCreator()) return 0;
+    const last = Number(profile.lastUsernameChangeAt) || 0;
+    if (!last) return 0;
+    const diff = (last + USERNAME_COOLDOWN_MS) - Date.now();
+    return diff > 0 ? Math.ceil(diff / (24 * 60 * 60 * 1000)) : 0;
+  }
+
+  async function migrateAccountUsername(oldRawKey, newRawUsername, isCreatorForce = false) {
+    const oldKey = String(oldRawKey || '').trim().toLowerCase();
+    const cleanNew = String(newRawUsername || '').trim();
+    const newKey = cleanNew.toLowerCase();
+
+    if (!oldKey || !/^[a-zA-Z0-9_]{3,18}$/.test(cleanNew)) {
+      throw new Error('Username must be 3–18 characters (letters, numbers, or _ only).');
+    }
+    if (oldKey === newKey) {
+      throw new Error('New username must be different from current username.');
+    }
+    if (isCreatorUsername(newKey) && !isCreatorUsername(oldKey)) {
+      throw new Error('This username is reserved for the Game Creator.');
+    }
+    if (isCreatorUsername(oldKey) && !isCreatorForce) {
+      throw new Error('Creator username cannot be changed here.');
+    }
+
+    const [oldAcc, targetAcc] = await Promise.all([
+      fbRequest(`accounts/${oldKey}`, 'GET'),
+      fbRequest(`accounts/${newKey}`, 'GET')
+    ]);
+    if (!oldAcc || !oldAcc.passHash) {
+      throw new Error(`Account @${oldKey} not found.`);
+    }
+    if (targetAcc && !(targetAcc.deleteAfter && Date.now() >= targetAcc.deleteAfter)) {
+      throw new Error(`Username @${cleanNew} is already taken!`);
+    }
+
+    const migrated = {
+      ...oldAcc,
+      username: cleanNew,
+      usernameKey: newKey,
+      displayName: cleanNew,
+      authSaltKey: oldAcc.authSaltKey || oldKey,
+      lastUsernameChangeAt: isCreatorForce ? (Number(oldAcc.lastUsernameChangeAt) || 0) : Date.now(),
+      updatedAt: Date.now()
+    };
+
+    await fbRequest(`accounts/${newKey}`, 'PUT', migrated);
+    await fbRequest(`accounts/${oldKey}`, 'DELETE').catch(() => {});
+    await fbRequest(`admin/renameRequests/${oldKey}`, 'DELETE').catch(() => {});
+
+    // If migrating currently logged-in user, update local profile immediately!
+    if (profile.authMode === 'account' && profile.username === oldKey) {
+      profile.username = newKey;
+      profile.displayUsername = cleanNew;
+      profile.name = cleanNew;
+      profile.lastUsernameChangeAt = migrated.lastUsernameChangeAt;
+      persistAll();
+      updateProfileUI();
+    }
+    return migrated;
+  }
+
+  function openChangeUsernameModal() {
+    if (profile.authMode !== 'account' || !profile.username) return;
+    if (isDeviceOffline()) {
+      sfx.invalid();
+      showToast('📡', t('netOffline'));
+      return;
+    }
+    const remDays = getUsernameCooldownDaysLeft();
+    document.getElementById('cuCurrentLabel').textContent = `Current: @${profile.displayUsername || profile.username}`;
+    document.getElementById('cuNewUsername').value = '';
+    document.getElementById('cuRequestReason').value = '';
+    document.getElementById('cuUserBadge').classList.add('hidden');
+    document.getElementById('cuUserStatus').className = 'text-[10px] text-slate-400 mt-0.5';
+    document.getElementById('cuUserStatus').textContent = '3–18 characters (letters, numbers, underscore)';
+    document.getElementById('cuErrorBox').classList.add('hidden');
+
+    const cdBox = document.getElementById('cuCooldownNotice');
+    const reqWrap = document.getElementById('cuRequestReasonWrap');
+    const btnSelf = document.getElementById('btnSubmitChangeUsername');
+    const btnReq = document.getElementById('btnSubmitRenameRequest');
+
+    if (remDays > 0 && !isMeCreator()) {
+      cdBox.textContent = `⏳ You already changed your username recently. Next self-change opens in ${remDays} day${remDays > 1 ? 's' : ''}. Need an urgent change? Send a request to Creator @Nenduu below!`;
+      cdBox.classList.remove('hidden');
+      reqWrap.classList.remove('hidden');
+      btnSelf.classList.add('hidden');
+      btnReq.classList.remove('hidden');
+    } else {
+      cdBox.classList.add('hidden');
+      reqWrap.classList.add('hidden');
+      btnSelf.classList.remove('hidden');
+      btnReq.classList.add('hidden');
+    }
+    document.getElementById('changeUsernameModal').classList.remove('hidden');
+  }
+
+  function scheduleChangeUsernameCheck() {
+    const input = document.getElementById('cuNewUsername');
+    const badge = document.getElementById('cuUserBadge');
+    const status = document.getElementById('cuUserStatus');
+    if (!input || !badge || !status) return;
+    const raw = input.value.trim();
+    if (cuCheckTimer) clearTimeout(cuCheckTimer);
+    cuCheckSeq += 1;
+    const mySeq = cuCheckSeq;
+
+    if (!raw) {
+      badge.classList.add('hidden');
+      status.className = 'text-[10px] text-slate-400 mt-0.5';
+      status.textContent = '3–18 characters (letters, numbers, underscore)';
+      return;
+    }
+    if (!/^[a-zA-Z0-9_]{3,18}$/.test(raw) || isCreatorUsername(raw)) {
+      badge.className = 'absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-xs font-black bg-rose-500/25 border border-rose-400 text-rose-300';
+      badge.textContent = '✕';
+      status.className = 'text-[10px] text-rose-300 font-bold mt-0.5';
+      status.textContent = isCreatorUsername(raw) ? 'Reserved for Game Creator' : '3–18 chars: letters, numbers, or _ only';
+      return;
+    }
+    badge.className = 'absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black bg-amber-500/20 border border-amber-400/50 text-amber-300';
+    badge.textContent = '…';
+    status.className = 'text-[10px] text-amber-300 font-semibold mt-0.5';
+    status.textContent = 'Checking availability...';
+
+    cuCheckTimer = setTimeout(async () => {
+      try {
+        const existing = await fbRequest(`accounts/${raw.toLowerCase()}`, 'GET', null, false, 4000);
+        if (mySeq !== cuCheckSeq) return;
+        const taken = existing && !(existing.deleteAfter && Date.now() >= existing.deleteAfter);
+        if (taken) {
+          badge.className = 'absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-xs font-black bg-rose-500/25 border border-rose-400 text-rose-300';
+          badge.textContent = '✕';
+          status.className = 'text-[10px] text-rose-300 font-bold mt-0.5';
+          status.textContent = 'Already taken — try another';
+        } else {
+          badge.className = 'absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-xs font-black bg-emerald-500/25 border border-emerald-400 text-emerald-300';
+          badge.textContent = '✓';
+          status.className = 'text-[10px] text-emerald-300 font-bold mt-0.5';
+          status.textContent = 'Username available!';
+        }
+      } catch (_) {}
+    }, 350);
+  }
+
+  async function handleSelfChangeUsername() {
+    const errBox = document.getElementById('cuErrorBox');
+    const btn = document.getElementById('btnSubmitChangeUsername');
+    errBox.classList.add('hidden');
+    const newRaw = document.getElementById('cuNewUsername').value.trim();
+    btn.disabled = true;
+    const orig = btn.textContent;
+    btn.textContent = '⏳ Updating...';
+    try {
+      await migrateAccountUsername(profile.username, newRaw, isMeCreator());
+      document.getElementById('changeUsernameModal').classList.add('hidden');
+      sfx.win();
+      showToast('✨', `Username updated to @${profile.displayUsername}!`);
+    } catch (err) {
+      sfx.invalid();
+      errBox.textContent = err.message || 'Could not update username.';
+      errBox.classList.remove('hidden');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = orig;
+    }
+  }
+
+  async function handleSendRenameRequest() {
+    const errBox = document.getElementById('cuErrorBox');
+    const btn = document.getElementById('btnSubmitRenameRequest');
+    errBox.classList.add('hidden');
+    const newRaw = document.getElementById('cuNewUsername').value.trim();
+    const reason = document.getElementById('cuRequestReason').value.trim();
+    if (!/^[a-zA-Z0-9_]{3,18}$/.test(newRaw) || isCreatorUsername(newRaw)) {
+      sfx.invalid();
+      errBox.textContent = 'Please enter a valid available username (3–18 chars).';
+      errBox.classList.remove('hidden');
+      return;
+    }
+    btn.disabled = true;
+    const orig = btn.textContent;
+    btn.textContent = '⏳ Sending...';
+    try {
+      const existing = await fbRequest(`accounts/${newRaw.toLowerCase()}`, 'GET');
+      if (existing && !(existing.deleteAfter && Date.now() >= existing.deleteAfter)) {
+        throw new Error(`@${newRaw} is already taken!`);
+      }
+      await fbRequest(`admin/renameRequests/${profile.username}`, 'PUT', {
+        currentKey: profile.username,
+        currentDisplay: profile.displayUsername || profile.username,
+        requestedUsername: newRaw,
+        reason: reason || 'Requested early username change',
+        createdAt: Date.now()
+      });
+      document.getElementById('changeUsernameModal').classList.add('hidden');
+      showToast('📩', 'Request sent to Creator @Nenduu!');
+    } catch (err) {
+      sfx.invalid();
+      errBox.textContent = err.message || 'Failed to send request.';
+      errBox.classList.remove('hidden');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = orig;
+    }
+  }
+
+  // ---- CREATOR ADMIN PANEL ----
+  function switchAdminTab(tab) {
+    ['live', 'rename', 'players', 'broadcast'].forEach((tName) => {
+      const pane = document.getElementById('adminPane' + tName.charAt(0).toUpperCase() + tName.slice(1));
+      if (pane) pane.classList.toggle('hidden', tName !== tab);
+    });
+    document.querySelectorAll('[data-admin-tab]').forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-admin-tab') === tab);
+    });
+  }
+
+  async function openCreatorAdminModal() {
+    if (!isMeCreator()) return;
+    if (isDeviceOffline()) {
+      sfx.invalid();
+      showToast('📡', t('netOffline'));
+      return;
+    }
+    document.getElementById('profileModal').classList.add('hidden');
+    document.getElementById('creatorAdminModal').classList.remove('hidden');
+    switchAdminTab('live');
+    await refreshCreatorAdminData();
+  }
+
+  async function refreshCreatorAdminData() {
+    if (!isMeCreator() || isDeviceOffline()) return;
+    try {
+      const [accounts, rooms, adminNode] = await Promise.all([
+        fbRequest('accounts', 'GET', null, false, 7000).catch(() => ({})),
+        fbRequest('rooms', 'GET', null, false, 7000).catch(() => ({})),
+        fbRequest('admin', 'GET', null, false, 7000).catch(() => ({}))
+      ]);
+      adminCacheAccounts = accounts || {};
+      adminCacheRooms = rooms || {};
+      adminCacheRequests = (adminNode && adminNode.renameRequests) ? adminNode.renameRequests : {};
+
+      const accList = Object.values(adminCacheAccounts).filter(a => a && a.username);
+      const roomKeys = Object.keys(adminCacheRooms || {});
+      const reqList = Object.values(adminCacheRequests || {}).filter(r => r && r.currentKey);
+
+      document.getElementById('adminStatPlayers').textContent = accList.length;
+      document.getElementById('adminStatRooms').textContent = roomKeys.length;
+      document.getElementById('adminStatReqs').textContent = reqList.length;
+
+      const dot = document.getElementById('adminTabReqDot');
+      const badge = document.getElementById('adminReqCountBadge');
+      if (dot) {
+        dot.textContent = reqList.length;
+        dot.classList.toggle('hidden', reqList.length === 0);
+      }
+      if (badge) {
+        badge.textContent = reqList.length;
+        badge.classList.toggle('hidden', reqList.length === 0);
+      }
+
+      // Maintenance UI
+      const maint = (adminNode && adminNode.maintenance) || {};
+      adminMaintEnabled = Boolean(maint.enabled);
+      updateAdminMaintBtnUI();
+      const mInput = document.getElementById('adminMaintMessage');
+      if (mInput && maint.message) mInput.value = maint.message;
+
+      // Announcement UI
+      const ann = (adminNode && adminNode.announcement) || {};
+      const aInput = document.getElementById('adminAnnounceText');
+      if (aInput) aInput.value = ann.text || '';
+      if (ann.style) setAdminAnnounceStyle(ann.style);
+
+      renderAdminRoomsList();
+      renderAdminRequestsList();
+      renderAdminPlayersList();
+    } catch (_) {
+      showToast('⚠️', 'Could not load live server data.');
+    }
+  }
+
+  function updateAdminMaintBtnUI() {
+    const btn = document.getElementById('btnToggleMaint');
+    if (!btn) return;
+    if (adminMaintEnabled) {
+      btn.textContent = 'ON 🔧';
+      btn.className = 'px-3.5 py-1.5 rounded-xl bg-rose-500/35 border border-rose-400 text-rose-100 text-xs font-black transition';
+    } else {
+      btn.textContent = 'OFF';
+      btn.className = 'px-3.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-slate-300 text-xs font-black transition';
+    }
+  }
+
+  function setAdminAnnounceStyle(style) {
+    adminAnnounceStyle = style;
+    document.querySelectorAll('.ann-style-btn').forEach((b) => {
+      const active = b.getAttribute('data-ann-style') === style;
+      b.classList.toggle('ring-2', active);
+      b.classList.toggle('ring-amber-400', active);
+      b.classList.toggle('bg-white/15', active);
+    });
+  }
+
+  function renderAdminRoomsList() {
+    const el = document.getElementById('adminRoomsList');
+    if (!el) return;
+    const entries = Object.entries(adminCacheRooms || {});
+    if (entries.length === 0) {
+      el.innerHTML = '<div class="text-[11px] text-slate-400 text-center py-2">No active rooms right now.</div>';
+      return;
+    }
+    el.innerHTML = entries.map(([code, r]) => {
+      const pCount = r && r.players ? Object.keys(r.players).length : 0;
+      const status = (r && r.status) || 'waiting';
+      return `
+        <div class="rounded-xl bg-black/35 border border-white/10 px-2.5 py-2 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <span class="font-black text-amber-300 tracking-wider">${escapeHtml(code)}</span>
+            <span class="text-[10px] text-slate-300 ml-1.5">${pCount}P • ${escapeHtml(status)}</span>
+          </div>
+          <button type="button" data-del-room="${escapeHtml(code)}" class="px-2 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/40 text-rose-200 text-[10px] font-black transition">🧹 Clear</button>
+        </div>`;
+    }).join('');
+    el.querySelectorAll('[data-del-room]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        sfx.tap();
+        const code = btn.getAttribute('data-del-room');
+        await fbRequest(`rooms/${code}`, 'DELETE').catch(() => {});
+        showToast('🧹', `Room ${code} cleared.`);
+        refreshCreatorAdminData();
+      });
+    });
+  }
+
+  function renderAdminRequestsList() {
+    const el = document.getElementById('adminRequestsList');
+    if (!el) return;
+    const reqs = Object.values(adminCacheRequests || {}).filter(r => r && r.currentKey);
+    if (reqs.length === 0) {
+      el.innerHTML = '<div class="text-[11px] text-slate-400 text-center py-2">✨ No pending username change requests.</div>';
+      return;
+    }
+    el.innerHTML = reqs.map((r) => `
+      <div class="rounded-xl bg-black/40 border border-amber-400/25 p-2.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-black text-white">@${escapeHtml(r.currentDisplay || r.currentKey)} → <span class="text-emerald-300">@${escapeHtml(r.requestedUsername)}</span></div>
+        </div>
+        <div class="text-[10px] text-slate-300">${escapeHtml(r.reason || '')}</div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" data-approve-req="${escapeHtml(r.currentKey)}" data-req-new="${escapeHtml(r.requestedUsername)}" class="py-1.5 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-400/45 text-emerald-200 font-black text-[11px] transition">✅ Approve</button>
+          <button type="button" data-reject-req="${escapeHtml(r.currentKey)}" class="py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 font-black text-[11px] transition">❌ Reject</button>
+        </div>
+      </div>`).join('');
+
+    el.querySelectorAll('[data-approve-req]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        sfx.tap();
+        const oldK = btn.getAttribute('data-approve-req');
+        const newU = btn.getAttribute('data-req-new');
+        btn.disabled = true;
+        try {
+          await migrateAccountUsername(oldK, newU, true);
+          showToast('✅', `Approved: @${oldK} → @${newU}`);
+          refreshCreatorAdminData();
+        } catch (err) {
+          sfx.invalid();
+          showToast('⚠️', err.message || 'Could not approve.');
+          btn.disabled = false;
+        }
+      });
+    });
+    el.querySelectorAll('[data-reject-req]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        sfx.tap();
+        const oldK = btn.getAttribute('data-reject-req');
+        await fbRequest(`admin/renameRequests/${oldK}`, 'DELETE').catch(() => {});
+        showToast('❌', `Rejected request from @${oldK}`);
+        refreshCreatorAdminData();
+      });
+    });
+  }
+
+  function renderAdminPlayersList() {
+    const el = document.getElementById('adminPlayersList');
+    if (!el) return;
+    const q = (document.getElementById('adminPlayerSearch')?.value || '').trim().toLowerCase();
+    const list = Object.entries(adminCacheAccounts || {})
+      .filter(([k, a]) => a && a.username && (!q || k.includes(q) || a.username.toLowerCase().includes(q)))
+      .sort((a, b) => (Number(b[1].wins) || 0) - (Number(a[1].wins) || 0))
+      .slice(0, 30);
+
+    if (list.length === 0) {
+      el.innerHTML = '<div class="text-[11px] text-slate-400 text-center py-2">No matching players found.</div>';
+      return;
+    }
+    el.innerHTML = list.map(([key, a]) => {
+      const isCr = isCreatorUsername(key);
+      const selected = adminSelectedUserKey === key;
+      return `
+        <button type="button" data-select-player="${escapeHtml(key)}" class="w-full rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 text-left border transition ${selected ? 'bg-amber-500/20 border-amber-400/60' : 'bg-black/35 border-white/10 hover:bg-white/10'}">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-base">${a.avatar || '😎'}</span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1">
+                <span class="text-xs font-extrabold truncate ${isCr ? 'creator-gold-name' : 'text-white'}">@${escapeHtml(a.username)}</span>
+                ${isCr ? '<span class="creator-pill">👑</span>' : (a.isVip ? '<span class="vip-pill">⭐ VIP</span>' : '')}
+                ${a.banned ? '<span class="px-1.5 py-0.2 rounded-full bg-rose-500/30 text-rose-200 text-[9px] font-black">BANNED</span>' : ''}
+              </div>
+              <div class="text-[10px] text-slate-400">${Number(a.wins) || 0}W • 🪙 ${Number(a.coins) || 0}</div>
+            </div>
+          </div>
+          <span class="text-[10px] text-amber-300 font-bold shrink-0">Manage ›</span>
+        </button>`;
+    }).join('');
+
+    el.querySelectorAll('[data-select-player]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sfx.tap();
+        adminSelectedUserKey = btn.getAttribute('data-select-player');
+        renderAdminPlayersList();
+        renderAdminSelectedPlayer();
+      });
+    });
+    if (adminSelectedUserKey && adminCacheAccounts[adminSelectedUserKey]) {
+      renderAdminSelectedPlayer();
+    }
+  }
+
+  function renderAdminSelectedPlayer() {
+    const box = document.getElementById('adminSelectedPlayerBox');
+    const acc = adminSelectedUserKey ? adminCacheAccounts[adminSelectedUserKey] : null;
+    if (!box || !acc) {
+      if (box) box.classList.add('hidden');
+      return;
+    }
+    box.classList.remove('hidden');
+    document.getElementById('adminSelName').textContent = `@${acc.username}`;
+    document.getElementById('adminSelMeta').textContent = `${Number(acc.wins) || 0}W • ${Number(acc.points) || 0} pts • 🪙 ${Number(acc.coins) || 0}`;
+    const pill = document.getElementById('adminSelStatusPill');
+    if (acc.banned) {
+      pill.textContent = '🚫 Banned';
+      pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500/25 text-rose-200';
+    } else if (acc.isVip) {
+      pill.textContent = '⭐ VIP';
+      pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-black bg-purple-500/30 text-purple-200';
+    } else {
+      pill.textContent = '✅ Active';
+      pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300';
+    }
+    document.getElementById('btnAdminToggleVip').textContent = acc.isVip ? '✖ Revoke VIP' : '⭐ Give VIP';
+    document.getElementById('btnAdminToggleBan').textContent = acc.banned ? '✅ Unban' : '🚫 Ban';
+  }
+
+  async function fetchGlobalSystemState() {
+    if (isDeviceOffline()) return;
+    try {
+      const adminNode = await fbRequest('admin', 'GET', null, false, 5000).catch(() => null);
+      if (adminNode) {
+        // 1. Live Global Announcement
+        const ann = adminNode.announcement;
+        const banner = document.getElementById('globalAnnouncementBanner');
+        const box = document.getElementById('globalAnnouncementBox');
+        const txt = document.getElementById('globalAnnouncementText');
+        const ico = document.getElementById('globalAnnouncementIcon');
+        if (banner && box && txt && ico) {
+          if (ann && ann.text && String(ann.updatedAt || ann.text) !== dismissedAnnounceKey) {
+            txt.textContent = ann.text;
+            const st = ann.style || 'event';
+            ico.textContent = st === 'alert' ? '⚠️' : (st === 'info' ? '📣' : '🎉');
+            box.className = st === 'alert'
+              ? 'max-w-2xl mx-auto rounded-2xl px-3.5 py-2 border flex items-center justify-between gap-2 shadow-lg backdrop-blur-md bg-rose-500/25 border-rose-400/55 text-rose-100'
+              : (st === 'info'
+                ? 'max-w-2xl mx-auto rounded-2xl px-3.5 py-2 border flex items-center justify-between gap-2 shadow-lg backdrop-blur-md bg-sky-500/20 border-sky-400/50 text-sky-100'
+                : 'max-w-2xl mx-auto rounded-2xl px-3.5 py-2 border flex items-center justify-between gap-2 shadow-lg backdrop-blur-md bg-amber-500/20 border-amber-400/50 text-amber-100');
+            banner.classList.remove('hidden');
+          } else {
+            banner.classList.add('hidden');
+          }
+        }
+
+        // 2. Maintenance Mode
+        const maint = adminNode.maintenance;
+        const overlay = document.getElementById('maintenanceOverlay');
+        const crPill = document.getElementById('creatorMaintPill');
+        if (maint && maint.enabled) {
+          if (isMeCreator()) {
+            overlay?.classList.add('hidden');
+            crPill?.classList.remove('hidden');
+          } else {
+            const msgEl = document.getElementById('maintenanceOverlayMsg');
+            if (msgEl && maint.message) msgEl.textContent = maint.message;
+            overlay?.classList.remove('hidden');
+            crPill?.classList.add('hidden');
+          }
+        } else {
+          overlay?.classList.add('hidden');
+          crPill?.classList.add('hidden');
+        }
+
+        // 3. Creator Pending Requests Badge
+        if (isMeCreator()) {
+          const reqCount = adminNode.renameRequests ? Object.keys(adminNode.renameRequests).length : 0;
+          const badge = document.getElementById('adminReqCountBadge');
+          if (badge) {
+            badge.textContent = reqCount;
+            badge.classList.toggle('hidden', reqCount === 0);
+          }
+        }
+      }
+
+      // 4. Live Pull for Logged-In Account (Ban enforcement, Gifted Coins, VIP Badge)
+      if (profile.authMode === 'account' && profile.username) {
+        const acc = await fbRequest(`accounts/${profile.username}`, 'GET', null, false, 5000).catch(() => null);
+        if (acc) {
+          if (acc.banned && !isMeCreator()) {
+            handleAccountLogout();
+            showToast('🚫', `Account suspended${acc.banReason ? ': ' + acc.banReason : '.'}`);
+            return;
+          }
+          let changed = false;
+          if (typeof acc.coins === 'number' && acc.coins > (profile.coins || 0)) {
+            profile.coins = acc.coins;
+            changed = true;
+          }
+          if (Boolean(acc.isVip) !== Boolean(profile.isVip)) {
+            profile.isVip = Boolean(acc.isVip);
+            changed = true;
+          }
+          if (Number(acc.lastUsernameChangeAt) && Number(acc.lastUsernameChangeAt) !== Number(profile.lastUsernameChangeAt || 0)) {
+            profile.lastUsernameChangeAt = Number(acc.lastUsernameChangeAt);
+            changed = true;
+          }
+          if (changed) {
+            persistAll();
+            updateProfileUI();
+            if (typeof updateDailyAndCoinPills === 'function') updateDailyAndCoinPills();
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
   window.onload = () => {
     wireEvents();
     updateProfileUI();
@@ -7124,6 +8085,8 @@
       syncAccountToCloud();
     }
     purgeExpiredScheduledAccounts();
+    fetchGlobalSystemState();
+    setInterval(fetchGlobalSystemState, 45000);
   };
 })();
 </script>

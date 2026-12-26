@@ -538,7 +538,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="UNO Master" />
+  <meta name="apple-mobile-web-app-title" content="UNO Grand Master" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
@@ -895,6 +895,7 @@
         <button id="btnPlayGuest" class="w-full py-3 rounded-2xl bg-black/35 hover:bg-black/50 border border-white/10 text-slate-200 font-bold text-sm transition">
           🎮 Play as Guest
         </button>
+        <div id="authWelcomeError" class="hidden text-xs font-bold text-rose-300 bg-rose-500/15 border border-rose-400/30 rounded-xl px-3 py-2 text-center"></div>
       </div>
 
       <!-- Pane 2: Create Account Form -->
@@ -1162,7 +1163,31 @@
           </div>
         </div>
 
+        <div class="glass-soft rounded-2xl p-3.5 border border-rose-500/25 flex items-center justify-between gap-3">
+          <div>
+            <div id="setLblClearData" class="text-xs sm:text-sm font-bold text-rose-200">🧹 Clear App Data</div>
+            <div id="setSubClearData" class="text-[11px] text-slate-400">Reset local login, guest stats &amp; app settings</div>
+          </div>
+          <button id="btnOpenClearData" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 font-extrabold text-xs whitespace-nowrap transition">Clear Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
+  <!-- CONFIRM CLEAR APP DATA MODAL -->
+  <div id="confirmClearDataModal" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-sm w-full p-5 space-y-4 border border-rose-500/30">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-rose-500/20 border border-rose-400/30 flex items-center justify-center text-xl">🧹</div>
+        <div>
+          <h3 id="clearDataModalTitle" class="text-base font-black text-white" style="font-family:'Outfit',sans-serif;">Clear App Data?</h3>
+          <p id="clearDataModalSub" class="text-[11px] text-rose-300 font-semibold">Fresh reset on this device</p>
+        </div>
+      </div>
+      <p id="clearDataModalDesc" class="text-xs text-slate-300 leading-relaxed">This will clear your local login session, guest stats, and settings on this phone. Your online cloud account stays safe and you can log back in anytime.</p>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="btnCancelClearData" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition">Cancel</button>
+        <button id="btnConfirmClearData" class="py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-black text-xs shadow-lg transition">Yes, Clear Data</button>
       </div>
     </div>
   </div>
@@ -1674,9 +1699,11 @@
       this.bgmTimer = null;
       this.bgmStep = 0;
       this.unlocked = false;
+      this.bgPaused = false;
     }
 
     init() {
+      if (document.hidden || this.bgPaused) return;
       if (!this.ctx) {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (AC) this.ctx = new AC();
@@ -1687,11 +1714,13 @@
       if (!this.unlocked) {
         this.unlocked = true;
         if (config.bgmEnabled) this.startBgm();
+      } else if (config.bgmEnabled && !this.bgmTimer) {
+        this.startBgm();
       }
     }
 
     tone(freq, dur, type = 'sine', vol = 0.12, delay = 0) {
-      if (!config.sfxEnabled) return;
+      if (!config.sfxEnabled || document.hidden || this.bgPaused) return;
       this.init();
       if (!this.ctx) return;
       const now = this.ctx.currentTime + delay;
@@ -1766,7 +1795,7 @@
     }
 
     bgmNote(freq, dur, vol = 0.032, type = 'sine') {
-      if (!config.bgmEnabled || !this.ctx || this.ctx.state !== 'running') return;
+      if (!config.bgmEnabled || document.hidden || this.bgPaused || !this.ctx || this.ctx.state !== 'running') return;
       const now = this.ctx.currentTime;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
@@ -1787,7 +1816,7 @@
 
     startBgm() {
       this.stopBgm();
-      if (!config.bgmEnabled) return;
+      if (!config.bgmEnabled || document.hidden || this.bgPaused) return;
       const chords = [
         [261.63, 329.63, 392.00, 493.88],
         [220.00, 261.63, 329.63, 392.00],
@@ -1797,7 +1826,7 @@
       const melody = [523.25, 0, 659.25, 587.33, 493.88, 0, 440.00, 392.00, 523.25, 0, 587.33, 659.25, 587.33, 0, 493.88, 392.00];
 
       const tick = () => {
-        if (!config.bgmEnabled) return;
+        if (!config.bgmEnabled || document.hidden || this.bgPaused) return;
         const step = this.bgmStep % 16;
         if (step % 4 === 0) {
           const chord = chords[Math.floor(step / 4)];
@@ -1817,8 +1846,39 @@
         this.bgmTimer = null;
       }
     }
+
+    pauseForBackground() {
+      this.bgPaused = true;
+      this.stopBgm();
+      if (this.ctx && this.ctx.state === 'running') {
+        this.ctx.suspend().catch(() => {});
+      }
+    }
+
+    resumeFromBackground() {
+      if (document.hidden) return;
+      this.bgPaused = false;
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().then(() => {
+          if (!document.hidden && !this.bgPaused && this.unlocked && config.bgmEnabled && !this.bgmTimer) {
+            this.startBgm();
+          }
+        }).catch(() => {});
+      } else if (this.unlocked && config.bgmEnabled && !this.bgmTimer) {
+        this.startBgm();
+      }
+    }
   }
   const sfx = new AudioManager();
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) sfx.pauseForBackground();
+    else sfx.resumeFromBackground();
+  });
+  window.addEventListener('pagehide', () => sfx.pauseForBackground());
+  window.addEventListener('blur', () => sfx.pauseForBackground());
+  window.addEventListener('focus', () => sfx.resumeFromBackground());
+  window.addEventListener('pageshow', () => sfx.resumeFromBackground());
 
   let toastTimer = null;
   function showToast(icon, msg) {
@@ -1982,6 +2042,23 @@
   }
 
   function openAuthModal(pane = 'welcome', prefillUser = '') {
+    const welcomeErr = document.getElementById('authWelcomeError');
+    if ((pane === 'signup' || pane === 'login' || pane === 'forgot') && isDeviceOffline()) {
+      document.getElementById('authWelcomePane').classList.remove('hidden');
+      document.getElementById('authSignupPane').classList.add('hidden');
+      document.getElementById('authLoginPane').classList.add('hidden');
+      document.getElementById('authForgotPane').classList.add('hidden');
+      if (welcomeErr) {
+        welcomeErr.textContent = `📡 ${t('netOffline')}`;
+        welcomeErr.classList.remove('hidden');
+      }
+      document.getElementById('btnCloseAuthModal').classList.toggle('hidden', !profile.authMode);
+      document.getElementById('authModal').classList.remove('hidden');
+      sfx.invalid();
+      showToast('📡', t('netOffline'));
+      return false;
+    }
+    if (welcomeErr) welcomeErr.classList.add('hidden');
     document.getElementById('authWelcomePane').classList.toggle('hidden', pane !== 'welcome');
     document.getElementById('authSignupPane').classList.toggle('hidden', pane !== 'signup');
     document.getElementById('authLoginPane').classList.toggle('hidden', pane !== 'login');
@@ -2493,6 +2570,54 @@
     document.getElementById('profileModal').classList.add('hidden');
     isPausedForModal = false;
     openAuthModal('welcome');
+  }
+
+  function handleClearAppData() {
+    if (online.active) leaveOnlineRoom();
+    returnToLobby();
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem('uno_grand_master_v2');
+      localStorage.clear();
+    } catch (_) {}
+    try {
+      sessionStorage.clear();
+    } catch (_) {}
+
+    profile.clientId = 'u_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    profile.authMode = null;
+    profile.username = null;
+    profile.displayUsername = null;
+    profile.name = 'You';
+    profile.avatar = '😎';
+    profile.games = 0;
+    profile.wins = 0;
+    profile.points = 0;
+
+    lang = 'en';
+    config.playerCount = 4;
+    config.mode = isDeviceOffline() ? 'solo' : 'online';
+    config.stacking = false;
+    config.aiDiff = 'pro';
+    config.coachEnabled = true;
+    config.sfxEnabled = true;
+    config.bgmEnabled = true;
+    config.pinLockEnabled = false;
+    config.theme = 'emerald';
+
+    ['confirmClearDataModal', 'settingsModal', 'gameSettingsModal', 'profileModal', 'rulesModal', 'deleteAccountModal', 'playerLeftModal'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    });
+    isPausedForModal = false;
+
+    updateProfileUI();
+    applyLanguageToStaticUI();
+    updateSettingsUI();
+    setModeUI(config.mode);
+    if (sfx.unlocked && config.bgmEnabled && !document.hidden) sfx.startBgm();
+    openAuthModal('welcome');
+    showToast('🧹', 'App data cleared!');
   }
 
   function stopOnlinePolling() {
@@ -4582,6 +4707,21 @@
 
     document.getElementById('settingsModalTitle').textContent = t('settingsTitle');
     document.getElementById('settingsModalSub').textContent = t('settingsSub');
+    const lblClear = document.getElementById('setLblClearData');
+    if (lblClear) {
+      lblClear.textContent = lang === 'bn' ? '🧹 অ্যাপ ডেটা ক্লিয়ার করো' : '🧹 Clear App Data';
+      document.getElementById('setSubClearData').textContent = lang === 'bn'
+        ? 'এই ফোনের লগইন, গেস্ট স্ট্যাটস ও সেটিংস রিসেট করো'
+        : 'Reset local login, guest stats & app settings';
+      document.getElementById('btnOpenClearData').textContent = lang === 'bn' ? 'ক্লিয়ার ডেটা' : 'Clear Data';
+      document.getElementById('clearDataModalTitle').textContent = lang === 'bn' ? 'অ্যাপ ডেটা ক্লিয়ার করবে?' : 'Clear App Data?';
+      document.getElementById('clearDataModalSub').textContent = lang === 'bn' ? 'এই ডিভাইসে ফ্রেশ রিসেট' : 'Fresh reset on this device';
+      document.getElementById('clearDataModalDesc').textContent = lang === 'bn'
+        ? 'এতে এই ফোনের লোকাল লগইন, গেস্ট স্ট্যাটস ও সেটিংস মুছে যাবে। তোমার অনলাইন অ্যাকাউন্ট সুরক্ষিত থাকবে, পরে আবার লগইন করতে পারবে।'
+        : 'This will clear your local login session, guest stats, and settings on this phone. Your online cloud account stays safe and you can log back in anytime.';
+      document.getElementById('btnCancelClearData').textContent = lang === 'bn' ? 'বাতিল' : 'Cancel';
+      document.getElementById('btnConfirmClearData').textContent = lang === 'bn' ? 'হ্যাঁ, ক্লিয়ার করো' : 'Yes, Clear Data';
+    }
     document.getElementById('setLblLang').textContent = t('setLblLang');
     document.getElementById('setSubLang').textContent = t('setSubLang');
     document.getElementById('setLblBgm').textContent = t('setLblBgm');
@@ -4723,11 +4863,16 @@
     document.getElementById('btnForgotFromDelete').addEventListener('click', () => {
       sfx.tap();
       closeDeleteAccountModal();
-      openAuthModal('forgot', profile.displayUsername || profile.username || '');
-      handleForgotLookup();
+      if (openAuthModal('forgot', profile.displayUsername || profile.username || '') !== false) {
+        handleForgotLookup();
+      }
     });
 
-    window.addEventListener('online', () => { syncAccountToCloud(); });
+    window.addEventListener('online', () => {
+      const welcomeErr = document.getElementById('authWelcomeError');
+      if (welcomeErr) welcomeErr.classList.add('hidden');
+      syncAccountToCloud();
+    });
 
     document.getElementById('btnCreateRoom').addEventListener('click', () => { sfx.tap(); createOnlineRoom(); });
     document.getElementById('btnJoinRoom').addEventListener('click', () => { sfx.tap(); joinOnlineRoom(); });
@@ -4795,6 +4940,18 @@
     };
     document.getElementById('btnSettings').addEventListener('click', openSystemSettings);
     document.getElementById('btnCloseSettings').addEventListener('click', closeSystemSettings);
+    document.getElementById('btnOpenClearData').addEventListener('click', () => {
+      sfx.tap();
+      document.getElementById('confirmClearDataModal').classList.remove('hidden');
+    });
+    document.getElementById('btnCancelClearData').addEventListener('click', () => {
+      sfx.tap();
+      document.getElementById('confirmClearDataModal').classList.add('hidden');
+    });
+    document.getElementById('btnConfirmClearData').addEventListener('click', () => {
+      sfx.tap();
+      handleClearAppData();
+    });
 
     // Match / Game Settings Modal (Lobby 🎮 & Summary Pills)
     const openGameSettings = () => {

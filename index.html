@@ -7519,6 +7519,7 @@
       isPausedForModal = true;
       updateProfileUI();
       document.getElementById('profileModal').classList.remove('hidden');
+      fetchGlobalSystemState(false);
     };
     const closeProfile = () => {
       sfx.tap();
@@ -8725,11 +8726,17 @@
     if (renInp) renInp.value = '';
   }
 
+  let globalSyncInFlight = false;
+  let lastGlobalSyncAt = 0;
+
   async function fetchGlobalSystemState(isManual = false) {
     if (isDeviceOffline()) {
       if (isManual) showToast('📡', t('netOffline'));
       return;
     }
+    if (globalSyncInFlight) return;
+    if (!isManual && Date.now() - lastGlobalSyncAt < 2500) return;
+    globalSyncInFlight = true;
     const syncIcon = document.getElementById('syncServerIcon');
     if (isManual && syncIcon) syncIcon.classList.add('spin-sync');
     try {
@@ -8878,6 +8885,8 @@
     } catch (_) {
       if (isManual) showToast('⚠️', 'Could not reach server. Try again.');
     } finally {
+      globalSyncInFlight = false;
+      lastGlobalSyncAt = Date.now();
       if (syncIcon) syncIcon.classList.remove('spin-sync');
     }
   }
@@ -9143,8 +9152,70 @@
       renderActiveDevicesList();
     });
 
+    // v19: Smart Foreground Auto-Sync (8s in lobby, 25s in-match, paused when app hidden)
+    let smartSyncTimer = null;
+    let swRegistrationRef = null;
+    let swReloading = false;
+    let pendingAppUpdateReload = false;
+
+    const scheduleSmartAutoSync = () => {
+      if (smartSyncTimer) clearTimeout(smartSyncTimer);
+      if (document.visibilityState !== 'visible') return;
+      const inActiveMatch = Boolean(G && G.winner === null);
+      const delayMs = inActiveMatch ? 25000 : 8000;
+      smartSyncTimer = setTimeout(async () => {
+        if (document.visibilityState === 'visible' && !isDeviceOffline()) {
+          await fetchGlobalSystemState(false);
+          if (pendingAppUpdateReload && (!G || G.winner !== null) && !swReloading) {
+            swReloading = true;
+            location.reload();
+            return;
+          }
+        }
+        scheduleSmartAutoSync();
+      }, delayMs);
+    };
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        if (!isDeviceOffline()) {
+          fetchGlobalSystemState(false);
+          if (swRegistrationRef && typeof swRegistrationRef.update === 'function') {
+            swRegistrationRef.update().catch(() => {});
+          }
+        }
+        scheduleSmartAutoSync();
+      } else if (smartSyncTimer) {
+        clearTimeout(smartSyncTimer);
+        smartSyncTimer = null;
+      }
+    });
+
+    window.addEventListener('online', () => {
+      fetchGlobalSystemState(false);
+      scheduleSmartAutoSync();
+    });
+
+    // Safe PWA Service Worker auto-update (reloads cleanly only when not mid-match)
+    if ('serviceWorker' in navigator && /^https?:/i.test(location.protocol)) {
+      navigator.serviceWorker.register('./sw.js').then((reg) => {
+        swRegistrationRef = reg;
+        reg.update().catch(() => {});
+      }).catch(() => {});
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (swReloading) return;
+        if (!G || G.winner !== null) {
+          swReloading = true;
+          showToast('✨', 'New update applied!');
+          setTimeout(() => location.reload(), 450);
+        } else {
+          pendingAppUpdateReload = true;
+        }
+      });
+    }
+
     fetchGlobalSystemState(false);
-    setInterval(fetchGlobalSystemState, 45000);
+    scheduleSmartAutoSync();
   };
 })();
 </script>

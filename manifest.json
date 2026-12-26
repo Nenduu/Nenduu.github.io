@@ -1,7 +1,7 @@
 {
   "id": "./",
   "name": "UNO Grand Master",
-  "short_name": "UNO Master",
+  "short_name": "UNO Grand Master",
   "description": "Official 2 to 10 player UNO card game with Online Room Code multiplayer, Accounts, Live Reactions, Smart AI, and Rule Coach.",
   "start_url": "./index.html",
   "scope": "./",

@@ -1116,8 +1116,19 @@
         </div>
         <div>
           <label class="text-[11px] font-bold uppercase tracking-wider text-slate-300 block mb-1">Password</label>
-          <input id="signupPassword" type="password" maxlength="32" autocomplete="new-password" placeholder="e.g. UnoKing24" class="w-full bg-black/45 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400" />
+          <div class="relative">
+            <input id="signupPassword" type="password" maxlength="32" autocomplete="new-password" placeholder="e.g. UnoKing24" class="w-full bg-black/45 border border-white/15 rounded-xl pl-3.5 pr-11 py-2.5 text-sm font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400" />
+            <button type="button" data-pw-toggle="signupPassword" aria-label="Show password" class="pw-eye-btn absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition"><svg class="eye-open w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-closed hidden w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
+          </div>
           <p class="text-[10px] text-slate-400 mt-0.5">Min 8 characters, letters &amp; numbers required (alphanumeric)</p>
+        </div>
+        <div>
+          <label class="text-[11px] font-bold uppercase tracking-wider text-slate-300 block mb-1">Confirm Password</label>
+          <div class="relative">
+            <input id="signupConfirmPassword" type="password" maxlength="32" autocomplete="new-password" placeholder="Re-enter your password" class="w-full bg-black/45 border border-white/15 rounded-xl pl-3.5 pr-11 py-2.5 text-sm font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400" />
+            <button type="button" data-pw-toggle="signupConfirmPassword" aria-label="Show password" class="pw-eye-btn absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition"><svg class="eye-open w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-closed hidden w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
+          </div>
+          <p id="signupConfirmStatus" class="hidden text-[10px] font-bold mt-0.5"></p>
         </div>
         <div>
           <label class="text-[11px] font-bold uppercase tracking-wider text-slate-300 block mb-1">Security Question (For Password Recovery)</label>
@@ -1154,7 +1165,10 @@
             <label class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Password</label>
             <button id="btnForgotFromLogin" class="text-[11px] font-bold text-sky-300 hover:text-sky-200 transition">Forgot Password?</button>
           </div>
-          <input id="loginPassword" type="password" maxlength="32" autocomplete="current-password" placeholder="Enter your password" class="w-full bg-black/45 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400" />
+          <div class="relative">
+            <input id="loginPassword" type="password" maxlength="32" autocomplete="current-password" placeholder="Enter your password" class="w-full bg-black/45 border border-white/15 rounded-xl pl-3.5 pr-11 py-2.5 text-sm font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400" />
+            <button type="button" data-pw-toggle="loginPassword" aria-label="Show password" class="pw-eye-btn absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition"><svg class="eye-open w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-closed hidden w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
+          </div>
         </div>
         <div id="loginError" class="hidden text-xs font-bold text-rose-300 bg-rose-500/15 border border-rose-400/30 rounded-xl px-3 py-2"></div>
         <button id="btnSubmitLogin" class="w-full py-3 rounded-2xl theme-accent-btn hover:brightness-110 font-black text-sm shadow-lg transition">
@@ -1186,7 +1200,10 @@
           </div>
           <div>
             <label class="text-[11px] font-bold uppercase tracking-wider text-slate-300 block mb-1">New Password</label>
-            <input id="forgotNewPassword" type="password" maxlength="32" placeholder="e.g. UnoKing24" class="w-full bg-black/45 border border-white/15 rounded-xl px-3.5 py-2 text-sm font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400" />
+            <div class="relative">
+              <input id="forgotNewPassword" type="password" maxlength="32" placeholder="e.g. UnoKing24" class="w-full bg-black/45 border border-white/15 rounded-xl pl-3.5 pr-11 py-2 text-sm font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400" />
+              <button type="button" data-pw-toggle="forgotNewPassword" aria-label="Show password" class="pw-eye-btn absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition"><svg class="eye-open w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-closed hidden w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
+            </div>
             <p class="text-[10px] text-slate-400 mt-0.5">Min 8 characters, letters &amp; numbers required (alphanumeric)</p>
           </div>
           <button id="btnSubmitForgotReset" class="w-full py-3 rounded-2xl theme-accent-btn hover:brightness-110 font-black text-sm shadow-lg transition">
@@ -2810,6 +2827,37 @@
     return sha256Hex(`uno_sec_v1:${unameKey}:${clean}`);
   }
 
+
+  function resetAllPasswordVisibility() {
+    document.querySelectorAll('.pw-eye-btn').forEach((btn) => {
+      const targetId = btn.getAttribute('data-pw-toggle');
+      const inp = targetId ? document.getElementById(targetId) : null;
+      if (inp) inp.type = 'password';
+      btn.querySelector('.eye-open')?.classList.remove('hidden');
+      btn.querySelector('.eye-closed')?.classList.add('hidden');
+      btn.setAttribute('aria-label', 'Show password');
+    });
+  }
+
+  function updateConfirmPasswordHint() {
+    const p1 = document.getElementById('signupPassword')?.value || '';
+    const p2 = document.getElementById('signupConfirmPassword')?.value || '';
+    const st = document.getElementById('signupConfirmStatus');
+    if (!st) return;
+    if (!p2) {
+      st.classList.add('hidden');
+      return;
+    }
+    st.classList.remove('hidden');
+    if (p1 === p2) {
+      st.className = 'text-[10px] font-bold mt-0.5 text-emerald-300';
+      st.textContent = lang === 'bn' ? '✓ পাসওয়ার্ড মিলেছে' : '✓ Passwords match';
+    } else {
+      st.className = 'text-[10px] font-bold mt-0.5 text-rose-300';
+      st.textContent = lang === 'bn' ? '✕ পাসওয়ার্ড মেলেনি' : '✕ Passwords do not match';
+    }
+  }
+
   function openAuthModal(pane = 'welcome', prefillUser = '') {
     const welcomeErr = document.getElementById('authWelcomeError');
     if ((pane === 'signup' || pane === 'login' || pane === 'forgot') && isDeviceOffline()) {
@@ -2835,6 +2883,13 @@
     document.getElementById('signupError').classList.add('hidden');
     document.getElementById('loginError').classList.add('hidden');
     document.getElementById('forgotError').classList.add('hidden');
+    resetAllPasswordVisibility();
+    if (pane === 'signup') {
+      const cf = document.getElementById('signupConfirmPassword');
+      const cfs = document.getElementById('signupConfirmStatus');
+      if (cf) cf.value = '';
+      if (cfs) cfs.classList.add('hidden');
+    }
     if (pane === 'forgot') {
       forgotTargetAccount = null;
       document.getElementById('forgotStep2').classList.add('hidden');
@@ -3232,6 +3287,16 @@
         ? 'পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে (ইংরেজি অক্ষর ও সংখ্যা দুটোই থাকতে হবে, যেমন: UnoKing24)।'
         : 'Password must be at least 8 characters with both letters & numbers (e.g. UnoKing24).';
       errEl.classList.remove('hidden');
+      return;
+    }
+    const confirmPass = (document.getElementById('signupConfirmPassword')?.value || '');
+    if (!confirmPass || pass !== confirmPass) {
+      sfx.invalid();
+      errEl.textContent = lang === 'bn'
+        ? 'পাসওয়ার্ড দুটো মেলেনি! Confirm Password বক্সে ঠিক একই পাসওয়ার্ড লেখো।'
+        : 'Passwords do not match! Please re-enter the exact same password.';
+      errEl.classList.remove('hidden');
+      document.getElementById('signupConfirmPassword')?.focus();
       return;
     }
     if (secA.length < 2) {
@@ -6477,6 +6542,22 @@
       closeAuthModal();
     });
     document.getElementById('btnSubmitSignup').addEventListener('click', () => { sfx.tap(); handleAccountSignup(); });
+    document.querySelectorAll('.pw-eye-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        sfx.tap();
+        const targetId = btn.getAttribute('data-pw-toggle');
+        const inp = targetId ? document.getElementById(targetId) : null;
+        if (!inp) return;
+        const showing = inp.type === 'text';
+        inp.type = showing ? 'password' : 'text';
+        btn.querySelector('.eye-open')?.classList.toggle('hidden', !showing);
+        btn.querySelector('.eye-closed')?.classList.toggle('hidden', showing);
+        btn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+      });
+    });
+    document.getElementById('signupPassword')?.addEventListener('input', updateConfirmPasswordHint);
+    document.getElementById('signupConfirmPassword')?.addEventListener('input', updateConfirmPasswordHint);
     document.getElementById('btnSubmitLogin').addEventListener('click', () => { sfx.tap(); handleAccountLogin(); });
     document.getElementById('signupPassword').addEventListener('keydown', (e) => { if (e.key === 'Enter') handleAccountSignup(); });
     document.getElementById('loginPassword').addEventListener('keydown', (e) => { if (e.key === 'Enter') handleAccountLogin(); });

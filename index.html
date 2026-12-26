@@ -1772,29 +1772,40 @@
           </div>
         </div>
 
-        <!-- TAB 3: PLAYERS (GIFT COINS, VIP BADGE, BAN/UNBAN, RESET STATS) -->
+        <!-- TAB 3: PLAYERS (LIST VIEW + DRILL-DOWN MANAGE VIEW) -->
         <div id="adminPanePlayers" class="hidden space-y-3">
-          <div class="flex gap-2">
-            <input id="adminPlayerSearch" type="text" placeholder="Search username..." class="flex-1 bg-black/45 border border-white/15 rounded-xl px-3 py-2 text-xs font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400" />
-          </div>
-          <div id="adminPlayersList" class="space-y-1.5 max-h-44 overflow-y-auto modal-scroll text-xs text-slate-400">Loading players...</div>
-
-          <div id="adminSelectedPlayerBox" class="hidden glass-soft rounded-2xl p-3.5 space-y-2.5 border border-amber-400/40">
+          <div id="adminPlayersListView" class="space-y-2.5">
             <div class="flex items-center justify-between gap-2">
+              <span id="adminPlayersCountLabel" class="text-[11px] font-black text-amber-200">Total Players: 0</span>
+              <span class="text-[10px] text-slate-400 font-semibold">Tap any player to manage</span>
+            </div>
+            <input id="adminPlayerSearch" type="text" placeholder="Search username..." class="w-full bg-black/45 border border-white/15 rounded-xl px-3 py-2 text-xs font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400" />
+            <div id="adminPlayersList" class="space-y-1.5 max-h-60 overflow-y-auto modal-scroll text-xs text-slate-400">Loading players...</div>
+          </div>
+
+          <div id="adminSelectedPlayerBox" class="hidden glass-soft rounded-2xl p-3.5 space-y-3 border border-amber-400/40">
+            <div class="flex items-center justify-between pb-2 border-b border-white/10">
+              <button id="btnAdminBackToPlayers" type="button" class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-extrabold text-amber-200 transition flex items-center gap-1">
+                ← Back to Players
+              </button>
+              <span id="adminSelStatusPill" class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300">Active</span>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+              <div id="adminSelAvatar" class="w-11 h-11 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-2xl shrink-0">😎</div>
               <div class="min-w-0">
                 <div id="adminSelName" class="text-sm font-black text-white truncate">@player</div>
-                <div id="adminSelMeta" class="text-[10px] text-slate-300">0W • 0 pts • 🪙 0</div>
+                <div id="adminSelMeta" class="text-[11px] text-slate-300 font-semibold">0W • 0 pts • 🪙 0</div>
               </div>
-              <span id="adminSelStatusPill" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300">Active</span>
             </div>
 
             <div class="flex items-center gap-1.5">
-              <input id="adminGiftCoinsInput" type="number" min="10" max="50000" value="250" class="w-24 bg-black/45 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs font-black text-amber-300 focus:outline-none focus:border-amber-400" />
-              <button id="btnAdminGiftCoins" type="button" class="flex-1 py-1.5 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/50 text-amber-200 font-black text-xs transition">🎁 Gift UNO Coins</button>
+              <input id="adminGiftCoinsInput" type="number" min="10" max="50000" value="250" class="w-24 bg-black/45 border border-white/15 rounded-xl px-2.5 py-2 text-xs font-black text-amber-300 focus:outline-none focus:border-amber-400" />
+              <button id="btnAdminGiftCoins" type="button" class="flex-1 py-2 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/50 text-amber-200 font-black text-xs transition">🎁 Gift UNO Coins</button>
             </div>
 
-            <div class="grid grid-cols-3 gap-1.5">
-              <button id="btnAdminToggleVip" type="button" class="py-2 rounded-xl bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/45 text-purple-200 font-black text-[11px] transition">⭐ Toggle VIP</button>
+            <div id="adminSelModButtons" class="grid grid-cols-3 gap-1.5">
+              <button id="btnAdminToggleVip" type="button" class="py-2 rounded-xl bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/45 text-purple-200 font-black text-[11px] transition">⭐ Give VIP</button>
               <button id="btnAdminResetStats" type="button" class="py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 font-black text-[11px] transition">🔄 Reset Stats</button>
               <button id="btnAdminToggleBan" type="button" class="py-2 rounded-xl bg-rose-500/25 hover:bg-rose-500/40 border border-rose-400/50 text-rose-200 font-black text-[11px] transition">🚫 Ban</button>
             </div>
@@ -7054,6 +7065,7 @@
       }
     });
     document.getElementById('adminPlayerSearch')?.addEventListener('input', renderAdminPlayersList);
+    document.getElementById('btnAdminBackToPlayers')?.addEventListener('click', () => { sfx.tap(); closeAdminPlayerDetail(); });
     document.getElementById('btnAdminGiftCoins')?.addEventListener('click', async () => {
       sfx.tap();
       if (!adminSelectedUserKey || !adminCacheAccounts[adminSelectedUserKey]) return;
@@ -7746,6 +7758,15 @@
     document.querySelectorAll('[data-admin-tab]').forEach((b) => {
       b.classList.toggle('active', b.getAttribute('data-admin-tab') === tab);
     });
+    if (tab === 'players') {
+      closeAdminPlayerDetail();
+    }
+  }
+
+  function closeAdminPlayerDetail() {
+    adminSelectedUserKey = null;
+    document.getElementById('adminSelectedPlayerBox')?.classList.add('hidden');
+    document.getElementById('adminPlayersListView')?.classList.remove('hidden');
   }
 
   async function openCreatorAdminModal() {
@@ -7917,11 +7938,14 @@
   function renderAdminPlayersList() {
     const el = document.getElementById('adminPlayersList');
     if (!el) return;
+    const totalAll = Object.values(adminCacheAccounts || {}).filter(a => a && a.username).length;
+    const cntLbl = document.getElementById('adminPlayersCountLabel');
+    if (cntLbl) cntLbl.textContent = `Total Players: ${totalAll}`;
     const q = (document.getElementById('adminPlayerSearch')?.value || '').trim().toLowerCase();
     const list = Object.entries(adminCacheAccounts || {})
       .filter(([k, a]) => a && a.username && (!q || k.includes(q) || a.username.toLowerCase().includes(q)))
       .sort((a, b) => (Number(b[1].wins) || 0) - (Number(a[1].wins) || 0))
-      .slice(0, 30);
+      .slice(0, 50);
 
     if (list.length === 0) {
       el.innerHTML = '<div class="text-[11px] text-slate-400 text-center py-2">No matching players found.</div>';
@@ -7962,27 +7986,50 @@
 
   function renderAdminSelectedPlayer() {
     const box = document.getElementById('adminSelectedPlayerBox');
+    const listView = document.getElementById('adminPlayersListView');
     const acc = adminSelectedUserKey ? adminCacheAccounts[adminSelectedUserKey] : null;
     if (!box || !acc) {
       if (box) box.classList.add('hidden');
+      if (listView) listView.classList.remove('hidden');
       return;
     }
+    if (listView) listView.classList.add('hidden');
     box.classList.remove('hidden');
-    document.getElementById('adminSelName').textContent = `@${acc.username}`;
+    const isCr = isCreatorUsername(adminSelectedUserKey);
+    const avEl = document.getElementById('adminSelAvatar');
+    if (avEl) avEl.textContent = acc.avatar || '😎';
+    const nameEl = document.getElementById('adminSelName');
+    nameEl.textContent = `@${acc.username}`;
+    nameEl.className = `text-sm font-black truncate ${isCr ? 'creator-gold-name' : 'text-white'}`;
     document.getElementById('adminSelMeta').textContent = `${Number(acc.wins) || 0}W • ${Number(acc.points) || 0} pts • 🪙 ${Number(acc.coins) || 0}`;
     const pill = document.getElementById('adminSelStatusPill');
-    if (acc.banned) {
+    if (isCr) {
+      pill.textContent = '👑 CREATOR';
+      pill.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-400/25 text-amber-200 border border-amber-400/50';
+    } else if (acc.banned) {
       pill.textContent = '🚫 Banned';
-      pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500/25 text-rose-200';
+      pill.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black bg-rose-500/25 text-rose-200';
     } else if (acc.isVip) {
       pill.textContent = '⭐ VIP';
-      pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-black bg-purple-500/30 text-purple-200';
+      pill.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black bg-purple-500/30 text-purple-200';
     } else {
       pill.textContent = '✅ Active';
-      pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300';
+      pill.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300';
     }
-    document.getElementById('btnAdminToggleVip').textContent = acc.isVip ? '✖ Revoke VIP' : '⭐ Give VIP';
-    document.getElementById('btnAdminToggleBan').textContent = acc.banned ? '✅ Unban' : '🚫 Ban';
+    const vipBtn = document.getElementById('btnAdminToggleVip');
+    const banBtn = document.getElementById('btnAdminToggleBan');
+    const modGrid = document.getElementById('adminSelModButtons');
+    if (vipBtn) {
+      vipBtn.textContent = acc.isVip ? '✖ Revoke VIP' : '⭐ Give VIP';
+      vipBtn.classList.toggle('hidden', isCr);
+    }
+    if (banBtn) {
+      banBtn.textContent = acc.banned ? '✅ Unban' : '🚫 Ban';
+      banBtn.classList.toggle('hidden', isCr);
+    }
+    if (modGrid) {
+      modGrid.className = isCr ? 'grid grid-cols-1 gap-1.5' : 'grid grid-cols-3 gap-1.5';
+    }
   }
 
   async function fetchGlobalSystemState() {

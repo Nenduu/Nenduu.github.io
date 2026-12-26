@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.nenduu.twa",
+        "sha256_cert_fingerprints": ["F5:58:09:7F:25:38:CD:C3:16:9E:6B:60:62:FB:A4:E0:94:83:DA:CE:7C:DF:FD:BD:EA:4A:02:CD:2C:DA:D9:9B"]
+      }
+    }]

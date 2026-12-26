@@ -670,15 +670,49 @@
     opacity: 0.48 !important;
     filter: grayscale(0.85);
   }
+
+  /* === AAA PREMIUM POLISH: VFX SPLASH, SHAKE, SHOP THEMES & AVATAR FRAMES === */
+  @keyframes actionSplashPop {
+    0% { transform: translate(-50%, -50%) scale(0.45); opacity: 0; }
+    22% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+    78% { transform: translate(-50%, -50%) scale(1.0); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(1.22); opacity: 0; }
+  }
+  @keyframes tableShake {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-5px, 3px); }
+    40% { transform: translate(5px, -3px); }
+    60% { transform: translate(-4px, -2px); }
+    80% { transform: translate(4px, 2px); }
+  }
+  .action-splash-overlay {
+    position: fixed;
+    top: 44%;
+    left: 50%;
+    z-index: 92;
+    pointer-events: none;
+    padding: 14px 26px;
+    border-radius: 26px;
+    background: rgba(8, 12, 24, 0.92);
+    border: 2px solid var(--splash-color, #fbbf24);
+    box-shadow: 0 0 42px var(--splash-color, rgba(251, 191, 36, 0.65));
+    text-align: center;
+    animation: actionSplashPop 0.82s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .table-shake { animation: tableShake 0.32s ease; }
+  .theme-vegas_neon {
+    background: radial-gradient(circle at 50% 40%, #2e1065 0%, #0f0728 58%, #04020d 100%) !important;
+  }
+  .theme-royal_marble {
+    background: radial-gradient(circle at 50% 38%, #334155 0%, #1e293b 55%, #090d16 100%) !important;
+  }
+  .frame-emerald_glow { box-shadow: 0 0 0 2px #34d399, 0 0 12px rgba(52, 211, 153, 0.7) !important; }
+  .frame-cyber_ring { box-shadow: 0 0 0 2px #22d3ee, 0 0 14px rgba(34, 211, 238, 0.75) !important; }
+  .frame-fire_aura { box-shadow: 0 0 0 2px #f97316, 0 0 14px rgba(249, 115, 22, 0.8) !important; }
 </style>
-  <meta name="theme-color" content="#061414" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="UNO Grand Master" />
   <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#071712" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
 </head>
 <body>
@@ -697,9 +731,7 @@
     <!-- ULTRA-CLEAN TOP BAR -->
     <header class="w-full px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 z-30">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-500 via-amber-400 to-emerald-500 p-[2px] shadow-lg shrink-0">
-          <div class="w-full h-full rounded-[10px] bg-slate-950 flex items-center justify-center font-black text-xs tracking-tighter text-amber-300" style="font-family:'Outfit',sans-serif;">UNO</div>
-        </div>
+        <div class="w-9 h-9 rounded-xl shadow-lg shrink-0 overflow-hidden bg-[#071712] flex items-center justify-center"><svg viewBox="0 0 192 192" class="w-full h-full block" aria-label="UNO Grand Master Logo" role="img"><rect x="6" y="6" width="180" height="180" rx="42" fill="#0f3a2c" stroke="#ffda2a" stroke-width="10"/><ellipse cx="96" cy="96" rx="70" ry="45" transform="rotate(-24 96 96)" fill="#dc1f2b" stroke="#ffda2a" stroke-width="7"/><text x="99" y="116" text-anchor="middle" font-family="Outfit, Inter, system-ui, sans-serif" font-weight="900" font-size="62" letter-spacing="-2" fill="#232931">UNO</text><text x="95" y="112" text-anchor="middle" font-family="Outfit, Inter, system-ui, sans-serif" font-weight="900" font-size="62" letter-spacing="-2" fill="#ffda2a">UNO</text></svg></div>
         <h1 id="headerBrandTitle" class="text-xs sm:text-sm font-black tracking-tight text-white leading-[1.15]" style="font-family:'Outfit',sans-serif;">UNO<br class="sm:hidden" /> GRAND MASTER</h1>
         <button id="liveRoomBadge" class="hidden shrink-0 px-2.5 py-1 rounded-xl theme-accent-pill border text-xs font-black tracking-wider whitespace-nowrap transition hover:brightness-110" title="Tap to copy Room Code">🔑 ------</button>
       </div>
@@ -733,6 +765,8 @@
               <button id="pillAiSummary" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/15 text-[11px] font-semibold text-sky-200 transition">🧠 Pro AI</button>
               <button id="pillCoachSummary" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/15 text-[11px] font-semibold text-emerald-200 transition">💡 Coach: ON</button>
               <button id="btnOpenLeaderboard" class="px-2.5 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-[11px] font-extrabold text-amber-200 transition">🏆 Leaderboard</button>
+              <button id="btnOpenDaily" class="relative px-2.5 py-1 rounded-full bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/45 text-[11px] font-extrabold text-rose-200 transition">🎁 Daily<span id="dailyAlertDot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span></button>
+              <button id="btnOpenShop" class="px-2.5 py-1 rounded-full bg-yellow-500/20 hover:bg-yellow-500/35 border border-yellow-400/45 text-[11px] font-extrabold text-yellow-200 transition">🪙 <span id="lobbyCoinsVal">100</span></button>
             </div>
           </div>
           <div class="hidden sm:flex items-center -space-x-6 pr-2 shrink-0" style="--card-w:54px; --card-h:78px;">
@@ -990,6 +1024,7 @@
           </div>
           <div class="flex items-center gap-2 text-xs text-slate-300 font-semibold">
             <span id="playableCountHint" class="hidden sm:inline text-amber-300/90"></span>
+            <button id="btnSortHand" class="bg-white/10 hover:bg-white/20 active:scale-95 px-2.5 py-0.5 rounded-full border border-white/15 text-[11px] font-extrabold text-sky-200 transition" title="Sort Hand">↕️ Color</button>
             <span id="handCardCount" class="bg-black/40 px-2.5 py-0.5 rounded-full border border-white/10">7 cards</span>
           </div>
         </div>
@@ -1045,9 +1080,7 @@
     <div class="glass rounded-3xl max-w-sm w-full p-6 border border-white/20 shadow-2xl space-y-5 relative">
       <button id="btnCloseAuthModal" class="hidden absolute top-4 right-4 w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center transition" title="Close">✕</button>
       <div class="text-center space-y-2">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-red-500 via-amber-400 to-emerald-500 p-[2px] shadow-xl">
-          <div class="w-full h-full rounded-[14px] bg-slate-950 flex items-center justify-center font-black text-base tracking-tight text-amber-300" style="font-family:'Outfit',sans-serif;">UNO</div>
-        </div>
+        <div class="w-14 h-14 mx-auto rounded-2xl shadow-xl shadow-lg shrink-0 overflow-hidden bg-[#071712] flex items-center justify-center"><svg viewBox="0 0 192 192" class="w-full h-full block" aria-label="UNO Grand Master Logo" role="img"><rect x="6" y="6" width="180" height="180" rx="42" fill="#0f3a2c" stroke="#ffda2a" stroke-width="10"/><ellipse cx="96" cy="96" rx="70" ry="45" transform="rotate(-24 96 96)" fill="#dc1f2b" stroke="#ffda2a" stroke-width="7"/><text x="99" y="116" text-anchor="middle" font-family="Outfit, Inter, system-ui, sans-serif" font-weight="900" font-size="62" letter-spacing="-2" fill="#232931">UNO</text><text x="95" y="112" text-anchor="middle" font-family="Outfit, Inter, system-ui, sans-serif" font-weight="900" font-size="62" letter-spacing="-2" fill="#ffda2a">UNO</text></svg></div>
         <h2 id="authTitle" class="text-xl font-black text-white" style="font-family:'Outfit',sans-serif;">UNO GRAND MASTER</h2>
         <p id="authSubtitle" class="text-xs text-slate-300">Save your profile &amp; wins across devices, or play offline as Guest.</p>
       </div>
@@ -1236,6 +1269,11 @@
           <div id="profileAchievementsGrid" class="flex flex-wrap gap-1.5"></div>
         </div>
 
+        <div class="glass-soft rounded-2xl p-3">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-2">📜 Recent Matches</div>
+          <div id="profileHistoryList" class="space-y-1.5 text-[11px]"></div>
+        </div>
+
         <button id="btnSaveProfile" class="w-full py-3 rounded-2xl theme-accent-btn hover:brightness-110 font-black text-sm shadow-lg transition">
           💾 Save Profile
         </button>
@@ -1360,6 +1398,13 @@
               <div id="setSubSfx" class="text-[11px] text-slate-400">Card flicks, lobby taps, UNO alerts</div>
             </div>
             <button id="toggleSfx" class="toggle-pill active" aria-label="Toggle Sound Effects"></button>
+          </div>
+          <div class="border-t border-white/10 pt-3 flex items-center justify-between gap-3">
+            <div>
+              <div id="setLblHaptics" class="text-xs sm:text-sm font-bold text-white">📳 Vibration / Haptics</div>
+              <div id="setSubHaptics" class="text-[11px] text-slate-400">Tactile feedback on cards, UNO &amp; wins</div>
+            </div>
+            <button id="toggleHaptics" class="toggle-pill active" aria-label="Toggle Vibration"></button>
           </div>
         </div>
 
@@ -1642,6 +1687,55 @@
     </div>
   </div>
 
+  <!-- DAILY BONUS CHEST MODAL (7-Day Streak) -->
+  <div id="dailyBonusModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-md w-full overflow-hidden border border-amber-400/35">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-black text-white" style="font-family:'Outfit',sans-serif;">🎁 7-Day Daily Bonus</h3>
+          <p id="dailyModalSub" class="text-xs text-amber-300">Come back daily for free UNO Coins &amp; XP!</p>
+        </div>
+        <button id="btnCloseDaily" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center transition">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div id="dailyGrid" class="grid grid-cols-4 gap-2"></div>
+        <button id="btnClaimDaily" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 hover:brightness-110 text-slate-950 font-black text-sm shadow-lg transition">
+          🎁 Claim Today's Bonus
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FREE IN-GAME COIN SHOP MODAL -->
+  <div id="shopModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-md w-full max-h-[88vh] flex flex-col overflow-hidden border border-yellow-400/35">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-lg font-black text-white" style="font-family:'Outfit',sans-serif;">🪙 UNO Coin Shop</h3>
+          <p id="shopCoinHeader" class="text-xs text-yellow-300 font-bold">Your Balance: 🪙 100 Coins</p>
+        </div>
+        <button id="btnCloseShop" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center transition">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto modal-scroll space-y-4">
+        <div id="shopCreatorPass" class="hidden rounded-2xl p-2.5 bg-amber-500/20 border border-amber-400/50 text-center text-xs font-black text-amber-200">
+          👑 Creator Free Pass Active — All Premium Shop Items Unlocked!
+        </div>
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-2">🎨 Premium Table Themes</div>
+          <div id="shopThemesGrid" class="grid grid-cols-2 gap-2"></div>
+        </div>
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-2">✨ Avatar Frames</div>
+          <div id="shopFramesGrid" class="grid grid-cols-2 gap-2"></div>
+        </div>
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-2">🎴 Card Back Skins</div>
+          <div id="shopSkinsGrid" class="grid grid-cols-2 gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="winnerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-6 max-w-lg w-full text-center border-amber-400/40">
       <div class="text-5xl mb-2">🏆</div>
@@ -1710,7 +1804,14 @@
     bestStreak: Number(savedData.bestStreak) || 0,
     unoCatches: Number(savedData.unoCatches) || 0,
     achievements: Array.isArray(savedData.achievements) ? savedData.achievements : [],
-    cardSkin: savedData.cardSkin || 'classic'
+    cardSkin: savedData.cardSkin || 'classic',
+    coins: savedData.coins !== undefined ? Number(savedData.coins) : 100,
+    dailyStreak: Number(savedData.dailyStreak) || 0,
+    lastDailyClaim: savedData.lastDailyClaim || '',
+    ownedThemes: Array.isArray(savedData.ownedThemes) ? savedData.ownedThemes : ['emerald', 'midnight', 'crimson'],
+    ownedFrames: Array.isArray(savedData.ownedFrames) ? savedData.ownedFrames : ['none'],
+    activeFrame: savedData.activeFrame || 'none',
+    matchHistory: Array.isArray(savedData.matchHistory) ? savedData.matchHistory : []
   };
 
   function isCreatorUsername(u) {
@@ -1757,7 +1858,8 @@
     { id: 'galaxy', label: '🌌 Galaxy', minWins: 10 }
   ];
   function isSkinUnlocked(skin) {
-    if (skin.creatorFree && isMeCreator()) return true;
+    if (isMeCreator()) return true;
+    if ((profile.ownedThemes || []).includes('skin_' + skin.id)) return true;
     return (profile.wins || 0) >= skin.minWins;
   }
   function applyCardSkin() {
@@ -1782,6 +1884,224 @@
     setTimeout(() => div.remove(), 2900);
   }
 
+  let handSortMode = 'color'; // 'color' | 'playable'
+
+  function haptic(pattern = 18) {
+    if (!config.hapticsEnabled) return;
+    try {
+      if (navigator && typeof navigator.vibrate === 'function') navigator.vibrate(pattern);
+    } catch (_) {}
+  }
+
+  function showActionSplash(icon, label, colorHex = '#fbbf24', shake = false) {
+    const old = document.querySelector('.action-splash-overlay');
+    if (old) old.remove();
+    const div = document.createElement('div');
+    div.className = 'action-splash-overlay';
+    div.style.setProperty('--splash-color', colorHex);
+    div.innerHTML = `<div class="text-3xl leading-none">${icon}</div><div class="text-sm sm:text-base font-black tracking-wider text-white mt-1" style="font-family:'Outfit',sans-serif;">${escapeHtml(label)}</div>`;
+    document.body.appendChild(div);
+    setTimeout(() => div.remove(), 840);
+    if (shake) {
+      const gv = document.getElementById('gameView');
+      if (gv) {
+        gv.classList.remove('table-shake');
+        void gv.offsetWidth;
+        gv.classList.add('table-shake');
+        setTimeout(() => gv.classList.remove('table-shake'), 350);
+      }
+    }
+  }
+
+  function playDealAnimation() {
+    const deckEl = document.getElementById('drawPileBtn');
+    const handEl = document.getElementById('playerHand');
+    if (!deckEl || !handEl) return;
+    const sRect = deckEl.getBoundingClientRect();
+    const tRect = handEl.getBoundingClientRect();
+    for (let i = 0; i < 6; i++) {
+      setTimeout(() => {
+        sfx.drawCard();
+        haptic(10);
+        const card = document.createElement('div');
+        card.className = 'flying-card';
+        card.style.left = `${sRect.left}px`;
+        card.style.top = `${sRect.top}px`;
+        card.style.transform = 'scale(0.65) rotate(-12deg)';
+        card.innerHTML = '<div class="uno-card card-back"><div class="uno-card-inner"><div class="uno-oval"></div><div class="uno-back-logo">UNO</div></div></div>';
+        document.body.appendChild(card);
+        requestAnimationFrame(() => {
+          card.style.left = `${tRect.left + tRect.width * 0.25 + i * 26}px`;
+          card.style.top = `${tRect.top + 18}px`;
+          card.style.transform = `scale(0.85) rotate(${(i - 2.5) * 6}deg)`;
+        });
+        setTimeout(() => card.remove(), 360);
+      }, i * 55);
+    }
+  }
+
+  function getTodayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+  const DAILY_REWARDS = [
+    { day: 1, coins: 50, xp: 15 },
+    { day: 2, coins: 75, xp: 20 },
+    { day: 3, coins: 100, xp: 25 },
+    { day: 4, coins: 125, xp: 30 },
+    { day: 5, coins: 150, xp: 40 },
+    { day: 6, coins: 200, xp: 50 },
+    { day: 7, coins: 350, xp: 100 }
+  ];
+  function canClaimDailyToday() {
+    return profile.lastDailyClaim !== getTodayKey();
+  }
+  function updateDailyAndCoinPills() {
+    const cEl = document.getElementById('lobbyCoinsVal');
+    if (cEl) cEl.textContent = isMeCreator() ? '∞' : (profile.coins || 0);
+    const dot = document.getElementById('dailyAlertDot');
+    if (dot) dot.classList.toggle('hidden', !canClaimDailyToday());
+  }
+  function openDailyBonusModal() {
+    const grid = document.getElementById('dailyGrid');
+    const claimedToday = !canClaimDailyToday();
+    const nextDay = claimedToday ? (profile.dailyStreak || 1) : ((profile.dailyStreak || 0) % 7) + 1;
+    grid.innerHTML = DAILY_REWARDS.map(r => {
+      const done = r.day < nextDay || (claimedToday && r.day <= nextDay);
+      const isToday = !claimedToday && r.day === nextDay;
+      return `<div class="rounded-2xl p-2 text-center border ${r.day === 7 ? 'col-span-2' : ''} ${isToday ? 'bg-amber-400/25 border-amber-400 shadow-lg scale-[1.03]' : done ? 'bg-emerald-500/15 border-emerald-400/40 opacity-75' : 'bg-white/5 border-white/10'}">
+        <div class="text-[10px] font-extrabold text-slate-300">Day ${r.day}</div>
+        <div class="text-sm font-black text-amber-300 mt-0.5">🪙 ${r.coins}</div>
+        <div class="text-[9px] font-bold ${done ? 'text-emerald-300' : 'text-slate-400'}">${done ? '✓ Claimed' : `+${r.xp} XP`}</div>
+      </div>`;
+    }).join('');
+    const btn = document.getElementById('btnClaimDaily');
+    btn.disabled = claimedToday;
+    btn.textContent = claimedToday ? '✅ Claimed Today — Come Back Tomorrow!' : `🎁 Claim Day ${nextDay} Bonus (+${DAILY_REWARDS[nextDay - 1].coins} 🪙)`;
+    btn.className = claimedToday
+      ? 'w-full py-3 rounded-2xl bg-white/10 text-slate-400 font-bold text-xs cursor-not-allowed'
+      : 'w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 hover:brightness-110 text-slate-950 font-black text-sm shadow-lg transition';
+    document.getElementById('dailyBonusModal').classList.remove('hidden');
+  }
+  function claimDailyBonus() {
+    if (!canClaimDailyToday()) return;
+    const nextDay = ((profile.dailyStreak || 0) % 7) + 1;
+    const rw = DAILY_REWARDS[nextDay - 1];
+    profile.dailyStreak = nextDay;
+    profile.lastDailyClaim = getTodayKey();
+    profile.coins = (profile.coins || 0) + rw.coins;
+    profile.xp = (profile.xp || 0) + rw.xp;
+    persistAll();
+    updateProfileUI();
+    syncAccountToCloud();
+    sfx.win();
+    haptic([40, 30, 60]);
+    spawnConfetti();
+    showToast('🎁', `Day ${nextDay} Bonus: +${rw.coins} Coins & +${rw.xp} XP!`);
+    openDailyBonusModal();
+  }
+
+  const SHOP_THEMES = [
+    { id: 'vegas_neon', label: '💜 Vegas Neon', cost: 150 },
+    { id: 'royal_marble', label: '🤍 Royal Marble', cost: 250 }
+  ];
+  const SHOP_FRAMES = [
+    { id: 'none', label: '⚪ None', cost: 0 },
+    { id: 'emerald_glow', label: '💚 Emerald Glow', cost: 100 },
+    { id: 'cyber_ring', label: '💙 Cyber Ring', cost: 200 },
+    { id: 'fire_aura', label: '🔥 Fire Aura', cost: 300 }
+  ];
+  const SHOP_SKINS_COST = { royal_gold: 150, cyber_neon: 200, galaxy: 300 };
+
+  function openShopModal() {
+    const isCr = isMeCreator();
+    document.getElementById('shopCoinHeader').textContent = isCr ? '👑 Creator Balance: Unlimited Coins' : `Your Balance: 🪙 ${profile.coins || 0} Coins`;
+    document.getElementById('shopCreatorPass').classList.toggle('hidden', !isCr);
+
+    const thGrid = document.getElementById('shopThemesGrid');
+    thGrid.innerHTML = SHOP_THEMES.map(item => {
+      const owned = isCr || (profile.ownedThemes || []).includes(item.id);
+      const active = config.theme === item.id;
+      return `<button data-shop-theme="${item.id}" class="p-2.5 rounded-xl border text-left transition ${active ? 'bg-emerald-500/25 border-emerald-400 text-white' : 'bg-white/5 border-white/15 text-slate-200 hover:bg-white/15'}">
+        <div class="text-xs font-extrabold">${item.label}</div>
+        <div class="text-[10px] font-bold mt-1 ${active ? 'text-emerald-300' : owned ? 'text-sky-300' : 'text-amber-300'}">${active ? '✓ Equipped' : owned ? 'Equip' : `🪙 ${item.cost}`}</div>
+      </button>`;
+    }).join('');
+    thGrid.querySelectorAll('[data-shop-theme]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-shop-theme');
+        const item = SHOP_THEMES.find(x => x.id === id);
+        const owned = isCr || (profile.ownedThemes || []).includes(id);
+        if (!owned) {
+          if ((profile.coins || 0) < item.cost) { sfx.invalid(); haptic([25, 25]); showToast('🪙', 'Not enough coins yet!'); return; }
+          profile.coins -= item.cost;
+          profile.ownedThemes.push(id);
+          showToast('🎉', `${item.label} unlocked!`);
+        }
+        config.theme = id;
+        sfx.tap(); haptic(18);
+        persistAll(); updateSettingsUI(); updateProfileUI(); syncAccountToCloud(); openShopModal();
+      });
+    });
+
+    const frGrid = document.getElementById('shopFramesGrid');
+    frGrid.innerHTML = SHOP_FRAMES.map(item => {
+      const owned = item.cost === 0 || isCr || (profile.ownedFrames || []).includes(item.id);
+      const active = (profile.activeFrame || 'none') === item.id;
+      return `<button data-shop-frame="${item.id}" class="p-2.5 rounded-xl border text-left transition ${active ? 'bg-emerald-500/25 border-emerald-400 text-white' : 'bg-white/5 border-white/15 text-slate-200 hover:bg-white/15'}">
+        <div class="text-xs font-extrabold">${item.label}</div>
+        <div class="text-[10px] font-bold mt-1 ${active ? 'text-emerald-300' : owned ? 'text-sky-300' : 'text-amber-300'}">${active ? '✓ Equipped' : owned ? 'Equip' : `🪙 ${item.cost}`}</div>
+      </button>`;
+    }).join('');
+    frGrid.querySelectorAll('[data-shop-frame]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-shop-frame');
+        const item = SHOP_FRAMES.find(x => x.id === id);
+        const owned = item.cost === 0 || isCr || (profile.ownedFrames || []).includes(id);
+        if (!owned) {
+          if ((profile.coins || 0) < item.cost) { sfx.invalid(); haptic([25, 25]); showToast('🪙', 'Not enough coins yet!'); return; }
+          profile.coins -= item.cost;
+          profile.ownedFrames.push(id);
+          showToast('✨', `${item.label} unlocked!`);
+        }
+        profile.activeFrame = id;
+        sfx.tap(); haptic(18);
+        persistAll(); updateProfileUI(); syncAccountToCloud(); openShopModal();
+      });
+    });
+
+    const skGrid = document.getElementById('shopSkinsGrid');
+    skGrid.innerHTML = CARD_SKINS.filter(s => s.id !== 'classic').map(sk => {
+      const cost = SHOP_SKINS_COST[sk.id] || 200;
+      const owned = isSkinUnlocked(sk) || (profile.ownedThemes || []).includes('skin_' + sk.id);
+      const active = profile.cardSkin === sk.id;
+      return `<button data-shop-skin="${sk.id}" class="p-2.5 rounded-xl border text-left transition ${active ? 'bg-amber-400/25 border-amber-400 text-white' : 'bg-white/5 border-white/15 text-slate-200 hover:bg-white/15'}">
+        <div class="text-xs font-extrabold">${sk.label}</div>
+        <div class="text-[10px] font-bold mt-1 ${active ? 'text-emerald-300' : owned ? 'text-sky-300' : 'text-amber-300'}">${active ? '✓ Equipped' : owned ? 'Equip' : `🪙 ${cost}`}</div>
+      </button>`;
+    }).join('');
+    skGrid.querySelectorAll('[data-shop-skin]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-shop-skin');
+        const sk = CARD_SKINS.find(x => x.id === id);
+        const cost = SHOP_SKINS_COST[id] || 200;
+        const owned = isSkinUnlocked(sk) || (profile.ownedThemes || []).includes('skin_' + id);
+        if (!owned) {
+          if ((profile.coins || 0) < cost) { sfx.invalid(); haptic([25, 25]); showToast('🪙', 'Not enough coins yet!'); return; }
+          profile.coins -= cost;
+          profile.ownedThemes.push('skin_' + id);
+          showToast('🎴', `${sk.label} unlocked!`);
+        }
+        profile.cardSkin = id;
+        sfx.tap(); haptic(18);
+        persistAll(); updateProfileUI(); syncAccountToCloud(); openShopModal();
+      });
+    });
+
+    document.getElementById('shopModal').classList.remove('hidden');
+  }
+
+
   let lang = savedData.lang === 'bn' ? 'bn' : 'en';
 
   const config = {
@@ -1792,6 +2112,7 @@
     coachEnabled: savedData.coachEnabled !== undefined ? Boolean(savedData.coachEnabled) : true,
     sfxEnabled: savedData.sfxEnabled !== undefined ? Boolean(savedData.sfxEnabled) : true,
     bgmEnabled: savedData.bgmEnabled !== undefined ? Boolean(savedData.bgmEnabled) : true,
+    hapticsEnabled: savedData.hapticsEnabled !== undefined ? Boolean(savedData.hapticsEnabled) : true,
     pinLockEnabled: Boolean(savedData.pinLockEnabled),
     continueAfterFirst: Boolean(savedData.continueAfterFirst),
     turnTimerSec: [0, 15, 25].includes(Number(savedData.turnTimerSec)) ? Number(savedData.turnTimerSec) : 0,
@@ -1853,6 +2174,14 @@
         unoCatches: profile.unoCatches,
         achievements: profile.achievements,
         cardSkin: profile.cardSkin,
+        coins: profile.coins,
+        dailyStreak: profile.dailyStreak,
+        lastDailyClaim: profile.lastDailyClaim,
+        ownedThemes: profile.ownedThemes,
+        ownedFrames: profile.ownedFrames,
+        activeFrame: profile.activeFrame,
+        matchHistory: profile.matchHistory,
+        hapticsEnabled: config.hapticsEnabled,
         lang,
         stacking: config.stacking,
         aiDiff: config.aiDiff,
@@ -2814,6 +3143,8 @@
         bestStreak: profile.bestStreak || 0,
         achievements: profile.achievements || [],
         cardSkin: profile.cardSkin || 'classic',
+        coins: profile.coins || 0,
+        activeFrame: profile.activeFrame || 'none',
         updatedAt: Date.now()
       }, false, 6000);
     } catch (_) {}
@@ -4747,6 +5078,7 @@
     setCoach('🎴', openingNote, 'border-emerald-400');
     sfx.reverse();
     updateTableTheme();
+    playDealAnimation();
 
     if (isOnlineStart) {
       pushOnlineGameState('reverse');
@@ -4917,6 +5249,8 @@
 
     if (card.value === 'skip') {
       sfx.skip();
+      haptic([30, 25, 40]);
+      showActionSplash('⊘', `${nextPlayer.name} SKIPPED!`, '#fbbf24', false);
       setCoach('⊘', t('coachSkip', player.name, nextPlayer.name), 'border-amber-400');
       G.currentPlayer = nextIndex(playerIdx, 2);
       beginTurn(true, 'skip');
@@ -4925,6 +5259,8 @@
 
     if (card.value === 'reverse') {
       sfx.reverse();
+      haptic([25, 25, 35]);
+      showActionSplash('⇄', 'DIRECTION REVERSED!', '#38bdf8', false);
       if (G.players.length === 2) {
         setCoach('⇄', t('coachReverse2P', player.name), 'border-sky-400');
         G.currentPlayer = playerIdx;
@@ -4940,6 +5276,8 @@
 
     if (card.value === 'draw2') {
       sfx.drawPenalty();
+      haptic([35, 30, 50]);
+      showActionSplash('⚡', '+2 DRAW!', '#f97316', true);
       if (config.stacking) {
         G.pendingDraw += 2;
         setCoach('🔥', t('coachDraw2Stack', player.name, G.pendingDraw), 'border-red-500');
@@ -4964,6 +5302,8 @@
 
     if (card.value === 'wild4') {
       sfx.wild();
+      haptic([50, 30, 75]);
+      showActionSplash('💥', 'WILD +4!', '#f43f5e', true);
       sfx.drawPenalty();
       if (config.stacking) {
         G.pendingDraw += 4;
@@ -5262,7 +5602,13 @@
     myStatsRecordedForMatch = true;
     profile.games += 1;
     profile.xp = (profile.xp || 0) + (didWin ? 60 : 20);
+    profile.coins = (profile.coins || 0) + (didWin ? 40 : 15);
+    const modeLabel = online.active ? '🌐 Online' : (config.mode === 'passplay' ? '👥 Pass & Play' : '🤖 Solo AI');
+    if (!Array.isArray(profile.matchHistory)) profile.matchHistory = [];
+    profile.matchHistory.unshift({ won: didWin, mode: modeLabel, pts: earnedPts, date: getTodayKey() });
+    if (profile.matchHistory.length > 5) profile.matchHistory = profile.matchHistory.slice(0, 5);
     if (didWin) {
+      haptic([60, 40, 60, 40, 120]);
       profile.wins += 1;
       profile.points += earnedPts;
       profile.streak = (profile.streak || 0) + 1;
@@ -5362,8 +5708,16 @@
     document.getElementById('winnerNameTitle').textContent = t('winsTitle', winner.name);
     document.getElementById('winnerPointsDesc').textContent = t('winsPts', totalPoints);
 
-    // In Online mode, only Host can restart match
-    document.getElementById('btnPlayAgain').classList.toggle('hidden', online.active && !online.isHost);
+    // Instant Online Rematch: Host restarts same room; Guests can ping Ready for Rematch!
+    const btnPA = document.getElementById('btnPlayAgain');
+    btnPA.classList.remove('hidden');
+    if (online.active && !online.isHost) {
+      btnPA.textContent = '✋ Ready for Rematch';
+    } else if (online.active && online.isHost) {
+      btnPA.textContent = '🔄 Instant Rematch';
+    } else {
+      btnPA.textContent = t('playAgain');
+    }
 
     const tbody = document.getElementById('scoreTableBody');
     tbody.innerHTML = G.players
@@ -5583,6 +5937,11 @@
 
     let playableCount = 0;
     const sortedHand = viewer.hand.slice().sort((a, b) => {
+      if (handSortMode === 'playable' && isMyTurn) {
+        const pa = isCardPlayable(a) ? 0 : 1;
+        const pb = isCardPlayable(b) ? 0 : 1;
+        if (pa !== pb) return pa - pb;
+      }
       const order = { red: 0, blue: 1, green: 2, yellow: 3, wild: 4 };
       if (order[a.color] !== order[b.color]) return order[a.color] - order[b.color];
       return a.points - b.points;
@@ -5601,9 +5960,40 @@
     handEl.querySelectorAll('.hand-card').forEach(el => {
       el.addEventListener('click', () => {
         sfx.init();
+        haptic(16);
         const cid = Number(el.getAttribute('data-card-id'));
         attemptHumanPlay(cid, el);
       });
+      // Safe Swipe-Up to Play Gesture (strict vertical threshold so horizontal scroll never triggers play!)
+      let sx = 0, sy = 0, swiping = false;
+      el.addEventListener('touchstart', (e) => {
+        if (!e.touches || !e.touches[0]) return;
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+        swiping = true;
+      }, { passive: true });
+      el.addEventListener('touchmove', (e) => {
+        if (!swiping || !e.touches || !e.touches[0]) return;
+        const dy = sy - e.touches[0].clientY;
+        const dx = Math.abs(e.touches[0].clientX - sx);
+        if (dy > 18 && dy > dx * 1.4) {
+          el.style.transform = `translateY(${-Math.min(dy * 0.55, 65)}px) scale(1.06)`;
+        }
+      }, { passive: true });
+      el.addEventListener('touchend', (e) => {
+        if (!swiping || !e.changedTouches || !e.changedTouches[0]) return;
+        swiping = false;
+        const dy = sy - e.changedTouches[0].clientY;
+        const dx = Math.abs(e.changedTouches[0].clientX - sx);
+        if (dy > 58 && dy > dx * 1.4 && el.classList.contains('playable')) {
+          sfx.init();
+          haptic(22);
+          const cid = Number(el.getAttribute('data-card-id'));
+          attemptHumanPlay(cid, el);
+        } else {
+          el.style.transform = '';
+        }
+      }, { passive: true });
     });
   }
 
@@ -5744,11 +6134,34 @@
         return `<span class="px-2 py-1 rounded-lg text-[10px] font-bold border ${has ? 'bg-emerald-500/20 border-emerald-400/45 text-emerald-200' : 'bg-white/5 border-white/10 text-slate-500'}">${a.icon} ${a.label}</span>`;
       }).join('');
     }
+
+    // Apply Shop Avatar Frame (when not Creator)
+    const topAv = document.getElementById('topProfileAvatar');
+    topAv.classList.remove('frame-emerald_glow', 'frame-cyber_ring', 'frame-fire_aura');
+    if (!isCr && profile.activeFrame && profile.activeFrame !== 'none') {
+      topAv.classList.add('frame-' + profile.activeFrame);
+    }
+
+    // Render Recent 5 Matches History
+    const histEl = document.getElementById('profileHistoryList');
+    if (histEl) {
+      const hist = Array.isArray(profile.matchHistory) ? profile.matchHistory : [];
+      histEl.innerHTML = hist.length === 0
+        ? '<div class="text-slate-400">No matches played yet.</div>'
+        : hist.map(h => `<div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-black/30 border border-white/5">
+            <span class="font-extrabold ${h.won ? 'text-emerald-300' : 'text-rose-300'}">${h.won ? '🏆 WIN' : '🎮 PLAYED'} <span class="text-slate-400 font-semibold">• ${escapeHtml(h.mode || '')}</span></span>
+            <span class="font-bold text-amber-300">${h.won ? `+${h.pts || 0}p` : ''} <span class="text-slate-500 text-[10px]">${escapeHtml(h.date || '')}</span></span>
+          </div>`).join('');
+    }
+
+    updateDailyAndCoinPills();
   }
 
   function updateSettingsUI() {
     document.getElementById('toggleBgm').classList.toggle('active', config.bgmEnabled);
     document.getElementById('toggleSfx').classList.toggle('active', config.sfxEnabled);
+    const tHap = document.getElementById('toggleHaptics');
+    if (tHap) tHap.classList.toggle('active', config.hapticsEnabled);
     document.getElementById('toggleCoach').classList.toggle('active', config.coachEnabled);
     document.getElementById('togglePin').classList.toggle('active', config.pinLockEnabled);
 
@@ -5781,9 +6194,11 @@
 
     document.body.setAttribute('data-theme', config.theme || 'emerald');
     const surf = document.getElementById('tableSurface');
-    surf.classList.remove('theme-midnight', 'theme-crimson');
+    surf.classList.remove('theme-midnight', 'theme-crimson', 'theme-vegas_neon', 'theme-royal_marble');
     if (config.theme === 'midnight') surf.classList.add('theme-midnight');
     if (config.theme === 'crimson') surf.classList.add('theme-crimson');
+    if (config.theme === 'vegas_neon') surf.classList.add('theme-vegas_neon');
+    if (config.theme === 'royal_marble') surf.classList.add('theme-royal_marble');
 
     if (!G) {
       const lobbyGlows = {
@@ -6118,6 +6533,25 @@
     document.getElementById('btnCreateRoom').addEventListener('click', () => { sfx.tap(); createOnlineRoom(); });
     document.getElementById('signupUsername').addEventListener('input', scheduleSignupUsernameCheck);
     document.getElementById('btnOpenLeaderboard').addEventListener('click', () => { sfx.tap(); openLeaderboardModal(); });
+    document.getElementById('btnOpenDaily').addEventListener('click', () => { sfx.tap(); openDailyBonusModal(); });
+    document.getElementById('btnCloseDaily').addEventListener('click', () => { sfx.tap(); document.getElementById('dailyBonusModal').classList.add('hidden'); });
+    document.getElementById('btnClaimDaily').addEventListener('click', () => { sfx.tap(); claimDailyBonus(); });
+    document.getElementById('btnOpenShop').addEventListener('click', () => { sfx.tap(); openShopModal(); });
+    document.getElementById('btnCloseShop').addEventListener('click', () => { sfx.tap(); document.getElementById('shopModal').classList.add('hidden'); });
+    document.getElementById('btnSortHand').addEventListener('click', () => {
+      sfx.tap();
+      haptic(14);
+      handSortMode = handSortMode === 'color' ? 'playable' : 'color';
+      document.getElementById('btnSortHand').textContent = handSortMode === 'color' ? '↕️ Color' : '↕️ Playable';
+      renderPlayerHand();
+    });
+    document.getElementById('toggleHaptics').addEventListener('click', () => {
+      config.hapticsEnabled = !config.hapticsEnabled;
+      sfx.tap();
+      if (config.hapticsEnabled) haptic(25);
+      persistAll();
+      updateSettingsUI();
+    });
     document.getElementById('btnCloseLeaderboard').addEventListener('click', () => { sfx.tap(); document.getElementById('leaderboardModal').classList.add('hidden'); });
     document.getElementById('btnCloseInspect').addEventListener('click', () => { sfx.tap(); document.getElementById('playerInspectModal').classList.add('hidden'); });
     document.getElementById('qmSize2').addEventListener('click', () => { sfx.tap(); setQuickMatchSizeUI(2); });
@@ -6406,6 +6840,12 @@
     });
     document.getElementById('btnPlayAgain').addEventListener('click', () => {
       sfx.tap();
+      haptic(20);
+      if (online.active && !online.isHost) {
+        sendOnlineQuickChat('🔄 Ready for Rematch!');
+        showToast('✋', 'Rematch request sent to Host!');
+        return;
+      }
       startNewGame(online.active);
     });
 
@@ -6606,12 +7046,12 @@
   };
 })();
 </script>
-<script>
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
-  });
-}
-</script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>

@@ -601,18 +601,36 @@
     box-shadow: 0 0 10px rgba(251, 191, 36, 0.55);
     white-space: nowrap;
   }
+  @property --gold-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+  }
+  @keyframes goldBoundaryOrbit {
+    0% { --gold-angle: 0deg; }
+    100% { --gold-angle: 360deg; }
+  }
   .creator-avatar-ring {
     position: relative;
-    box-shadow: 0 0 0 2px #fbbf24, 0 0 14px rgba(251, 191, 36, 0.7) !important;
+    z-index: 1;
+    box-shadow: 0 0 14px rgba(251, 191, 36, 0.65) !important;
   }
-  .creator-avatar-ring::after {
+  .creator-avatar-ring::before {
     content: "";
     position: absolute;
-    inset: -3px;
-    border-radius: 999px;
-    border: 2px dashed rgba(254, 240, 138, 0.85);
-    animation: creatorRingSpin 7s linear infinite;
+    inset: -2.5px;
+    border-radius: inherit;
+    padding: 2.5px;
+    background: conic-gradient(from var(--gold-angle), #fbbf24 0deg, #fef08a 65deg, #f59e0b 140deg, rgba(251, 191, 36, 0.18) 235deg, #fef08a 315deg, #fbbf24 360deg);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: goldBoundaryOrbit 2.8s linear infinite;
     pointer-events: none;
+  }
+  .vip-avatar-ring {
+    position: relative;
+    box-shadow: 0 0 0 2px #fbbf24, 0 0 14px rgba(251, 191, 36, 0.78) !important;
   }
   .creator-profile-card {
     background: linear-gradient(155deg, rgba(24, 18, 8, 0.96), rgba(10, 10, 14, 0.98), rgba(34, 22, 6, 0.96)) !important;
@@ -730,9 +748,33 @@
   .theme-royal_marble {
     background: radial-gradient(circle at 50% 38%, #334155 0%, #1e293b 55%, #090d16 100%) !important;
   }
-  .frame-emerald_glow { box-shadow: 0 0 0 2px #34d399, 0 0 12px rgba(52, 211, 153, 0.7) !important; }
-  .frame-cyber_ring { box-shadow: 0 0 0 2px #22d3ee, 0 0 14px rgba(34, 211, 238, 0.75) !important; }
-  .frame-fire_aura { box-shadow: 0 0 0 2px #f97316, 0 0 14px rgba(249, 115, 22, 0.8) !important; }
+  .theme-cyber_matrix {
+    background: radial-gradient(ellipse at 50% 42%, #064e3b 0%, #022c22 52%, #020617 100%) !important;
+  }
+  .theme-sunset_gold {
+    background: radial-gradient(ellipse at 50% 42%, #7c2d12 0%, #451a03 52%, #1c0a00 100%) !important;
+  }
+  .frame-emerald_glow { border: 1.5px solid #34d399 !important; box-shadow: 0 0 14px rgba(52, 211, 153, 0.45), inset 0 0 10px rgba(52, 211, 153, 0.18) !important; }
+  .frame-cyber_ring { border: 1.5px solid #22d3ee !important; box-shadow: 0 0 16px rgba(34, 211, 238, 0.5), inset 0 0 10px rgba(34, 211, 238, 0.18) !important; }
+  .frame-fire_aura { border: 1.5px solid #f97316 !important; box-shadow: 0 0 16px rgba(249, 115, 22, 0.55), inset 0 0 10px rgba(249, 115, 22, 0.2) !important; }
+  .frame-amethyst_pulse { border: 1.5px solid #c084fc !important; box-shadow: 0 0 16px rgba(192, 132, 252, 0.55), inset 0 0 10px rgba(192, 132, 252, 0.22) !important; }
+  .frame-diamond_frost { border: 1.5px solid #7dd3fc !important; box-shadow: 0 0 18px rgba(125, 211, 252, 0.65), inset 0 0 12px rgba(224, 242, 254, 0.22) !important; }
+  @keyframes spinOnce { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .spin-sync { animation: spinOnce 0.7s linear infinite; }
+  body[data-card-skin="crimson_dragon"] .card-back .uno-card-inner {
+    background: linear-gradient(150deg, #450a0a, #991b1b, #1c0505) !important;
+    border-color: #f59e0b !important;
+  }
+  body[data-card-skin="crimson_dragon"] .card-back .uno-oval {
+    background: linear-gradient(135deg, #ef4444, #f59e0b) !important;
+  }
+  body[data-card-skin="obsidian_prism"] .card-back .uno-card-inner {
+    background: linear-gradient(150deg, #020617, #1e1b4b, #0f172a) !important;
+    border-color: #38bdf8 !important;
+  }
+  body[data-card-skin="obsidian_prism"] .card-back .uno-oval {
+    background: linear-gradient(135deg, #38bdf8, #a855f7, #f43f5e) !important;
+  }
 </style>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#071712" />
@@ -761,9 +803,17 @@
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="btnOpenCreatorAdmin" type="button" class="hidden relative h-8 px-2.5 rounded-xl bg-gradient-to-r from-amber-500/30 via-yellow-400/25 to-amber-500/30 hover:brightness-115 border border-amber-400/65 text-amber-200 text-xs font-black shadow-lg transition flex items-center gap-1 shrink-0" title="Creator Admin Panel">
+          <span>👑</span><span class="hidden sm:inline">Admin</span>
+          <span id="adminReqCountBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center shadow">0</span>
+        </button>
+        <button id="btnSyncServer" type="button" class="glass-soft hover:bg-white/15 w-8 h-8 rounded-xl text-xs font-bold text-emerald-300 transition flex items-center justify-center shrink-0" title="Refresh &amp; Sync with Server">
+          <span id="syncServerIcon">🔄</span>
+        </button>
         <button id="btnProfile" class="glass-soft hover:bg-white/15 pl-1.5 pr-2.5 py-1 rounded-xl text-xs font-bold text-white transition flex items-center gap-1.5" title="Player Profile">
           <span id="topProfileAvatar" class="w-6 h-6 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-sm shadow">😎</span>
           <span id="topProfileName" class="max-w-[74px] truncate">You</span>
+          <span id="topProfileStatusIcon" class="hidden text-xs leading-none shrink-0"></span>
         </button>
         <button id="btnSettings" class="glass-soft hover:bg-white/15 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-white transition flex items-center gap-1" title="Settings">
           <span>⚙️</span><span class="hidden sm:inline" id="settingsBtnText">Settings</span>
@@ -806,7 +856,8 @@
               <button id="pillCoachSummary" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/15 text-[11px] font-semibold text-emerald-200 transition">💡 Coach: ON</button>
               <button id="btnOpenLeaderboard" class="px-2.5 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-[11px] font-extrabold text-amber-200 transition">🏆 Leaderboard</button>
               <button id="btnOpenDaily" class="relative px-2.5 py-1 rounded-full bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/45 text-[11px] font-extrabold text-rose-200 transition">🎁 Daily<span id="dailyAlertDot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span></button>
-              <button id="btnOpenShop" class="px-2.5 py-1 rounded-full bg-yellow-500/20 hover:bg-yellow-500/35 border border-yellow-400/45 text-[11px] font-extrabold text-yellow-200 transition">🪙 <span id="lobbyCoinsVal">100</span></button>
+              <span class="px-2.5 py-1 rounded-full bg-yellow-500/15 border border-yellow-400/35 text-[11px] font-extrabold text-yellow-200 select-none">🪙 <span id="lobbyCoinsVal">100</span></span>
+              <button id="btnOpenShop" class="px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-500/25 to-orange-500/25 hover:brightness-115 border border-amber-400/50 text-[11px] font-extrabold text-amber-200 transition">🛒 Store</button>
             </div>
           </div>
           <div class="hidden sm:flex items-center -space-x-6 pr-2 shrink-0" style="--card-w:54px; --card-h:78px;">
@@ -899,7 +950,7 @@
                 <p class="text-[11px] text-slate-400 mt-1" id="lblJoinRoomDesc">Enter the 6-letter Room Code shared by your friend.</p>
               </div>
               <div class="flex gap-2">
-                <input id="joinCodeInput" type="text" maxlength="6" placeholder="ROOM CODE" class="flex-1 min-w-0 uppercase tracking-widest text-center bg-black/45 border border-white/15 rounded-xl px-2 py-2.5 text-sm font-black text-amber-300 focus:outline-none focus:border-amber-400" />
+                <input id="joinCodeInput" type="search" name="uno_room_code_nofill" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" data-lpignore="true" data-form-type="other" maxlength="6" placeholder="ROOM CODE" class="flex-1 min-w-0 uppercase tracking-widest text-center bg-black/45 border border-white/15 rounded-xl px-2 py-2.5 text-sm font-black text-amber-300 focus:outline-none focus:border-amber-400" />
                 <button id="btnJoinRoom" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-110 text-slate-950 font-black text-sm shadow-lg shrink-0 transition">Join</button>
               </div>
             </div>
@@ -1172,13 +1223,11 @@
         </div>
         <div>
           <label class="text-[11px] font-bold uppercase tracking-wider text-slate-300 block mb-1">Security Question (For Password Recovery)</label>
-          <select id="signupSecQ" class="w-full bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-emerald-400">
-            <option value="food">What is your favorite food?</option>
-            <option value="nick">What is your childhood nickname?</option>
-            <option value="pet">What is your pet's name?</option>
-            <option value="player">Who is your favorite sports player?</option>
-            <option value="city">Which city were you born in?</option>
-          </select>
+          <input id="signupSecQ" type="hidden" value="food" />
+          <button id="btnOpenSecQPicker" type="button" class="w-full bg-black/45 hover:bg-black/60 border border-white/15 hover:border-emerald-400/60 rounded-xl px-3.5 py-2.5 text-xs font-bold text-white flex items-center justify-between gap-2 text-left transition">
+            <span id="signupSecQLabel" class="truncate">What is your favorite food?</span>
+            <span class="text-emerald-300 text-xs shrink-0">▾</span>
+          </button>
         </div>
         <div>
           <label class="text-[11px] font-bold uppercase tracking-wider text-slate-300 block mb-1">Secret Answer</label>
@@ -1345,10 +1394,6 @@
           <div id="profileHistoryList" class="space-y-1.5 text-[11px]"></div>
         </div>
 
-        <button id="btnOpenCreatorAdmin" type="button" class="hidden w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500/30 via-yellow-400/25 to-amber-500/30 hover:brightness-115 border border-amber-400/60 text-amber-200 font-black text-sm shadow-lg transition flex items-center justify-center gap-2">
-          <span>👑 Creator Admin Panel</span>
-          <span id="adminReqCountBadge" class="hidden px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-black">0</span>
-        </button>
         <button id="btnSaveProfile" class="w-full py-3 rounded-2xl theme-accent-btn hover:brightness-110 font-black text-sm shadow-lg transition">
           💾 Save Profile
         </button>
@@ -1490,6 +1535,14 @@
             <button id="themeMidnight" class="py-2 px-2 rounded-xl text-xs font-bold border transition bg-white/5 border-white/10 text-slate-300">💙 Midnight</button>
             <button id="themeCrimson" class="py-2 px-2 rounded-xl text-xs font-bold border transition bg-white/5 border-white/10 text-slate-300">❤️ Crimson</button>
           </div>
+        </div>
+
+        <div class="glass-soft rounded-2xl p-3.5 border border-amber-400/25 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs sm:text-sm font-bold text-amber-200">💬 Contact Creator @Nenduu</div>
+            <div class="text-[11px] text-slate-400">Report a bug, player issue, or send feedback</div>
+          </div>
+          <button id="btnOpenContactCreator" type="button" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-amber-200 font-extrabold text-xs whitespace-nowrap transition">Message</button>
         </div>
 
         <div class="glass-soft rounded-2xl p-3.5 border border-rose-500/25 flex items-center justify-between gap-3">
@@ -1678,18 +1731,10 @@
         <p id="cuUserStatus" class="text-[10px] text-slate-400 mt-0.5">3–18 characters (letters, numbers, underscore)</p>
       </div>
 
-      <div id="cuRequestReasonWrap" class="hidden">
-        <label class="text-[11px] font-bold uppercase tracking-wider text-slate-300 block mb-1">Short Note for Creator @Nenduu (Optional)</label>
-        <input id="cuRequestReason" type="text" maxlength="60" placeholder="e.g. Made a typo while signing up" class="w-full bg-black/45 border border-white/15 rounded-xl px-3.5 py-2 text-xs font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400" />
-      </div>
-
       <div id="cuErrorBox" class="hidden text-xs font-bold text-rose-300 bg-rose-500/15 border border-rose-400/30 rounded-xl px-3 py-2"></div>
 
-      <button id="btnSubmitChangeUsername" type="button" class="w-full py-3 rounded-2xl theme-accent-btn hover:brightness-110 font-black text-sm shadow-lg transition">
+      <button id="btnSubmitChangeUsername" type="button" class="w-full py-3 rounded-2xl theme-accent-btn hover:brightness-110 disabled:opacity-45 disabled:cursor-not-allowed font-black text-sm shadow-lg transition">
         ✨ Update Username
-      </button>
-      <button id="btnSubmitRenameRequest" type="button" class="hidden w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 text-slate-950 font-black text-sm shadow-lg transition">
-        📩 Request Creator @Nenduu
       </button>
     </div>
   </div>
@@ -1711,7 +1756,7 @@
       <!-- 4 Clean Tabs -->
       <div class="px-4 pt-3 pb-2 grid grid-cols-4 gap-1.5 shrink-0 border-b border-white/10">
         <button data-admin-tab="live" class="admin-tab-btn active py-2 rounded-xl text-[11px] font-black transition">📊 Live</button>
-        <button data-admin-tab="rename" class="admin-tab-btn py-2 rounded-xl text-[11px] font-black transition relative">📩 Rename<span id="adminTabReqDot" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[9px]">0</span></button>
+        <button data-admin-tab="inbox" class="admin-tab-btn py-2 rounded-xl text-[11px] font-black transition relative">📩 Inbox<span id="adminTabReqDot" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[9px]">0</span></button>
         <button data-admin-tab="players" class="admin-tab-btn py-2 rounded-xl text-[11px] font-black transition">🛡️ Players</button>
         <button data-admin-tab="broadcast" class="admin-tab-btn py-2 rounded-xl text-[11px] font-black transition">📢 Notice</button>
       </div>
@@ -1730,7 +1775,7 @@
             </div>
             <div class="glass-soft rounded-2xl p-2.5 text-center">
               <div id="adminStatReqs" class="text-lg font-black text-amber-300" style="font-family:'Outfit',sans-serif;">--</div>
-              <div class="text-[10px] font-bold uppercase text-slate-400">Requests</div>
+              <div class="text-[10px] font-bold uppercase text-slate-400">Inbox Msgs</div>
             </div>
           </div>
 
@@ -1755,20 +1800,14 @@
           </div>
         </div>
 
-        <!-- TAB 2: RENAME REQUESTS + DIRECT FORCE RENAME -->
-        <div id="adminPaneRename" class="hidden space-y-3.5">
-          <div class="glass-soft rounded-2xl p-3.5 space-y-2 border border-white/10">
-            <div class="text-xs font-black text-amber-200">📩 Pending Username Change Requests</div>
-            <div id="adminRequestsList" class="space-y-2 text-xs text-slate-400">No pending requests.</div>
-          </div>
-
-          <div class="glass-soft rounded-2xl p-3.5 space-y-2.5 border border-amber-400/30">
-            <div class="text-xs font-black text-white">⚡ Direct Force Rename (Bypasses 30-Day Rule)</div>
-            <div class="grid grid-cols-2 gap-2">
-              <input id="adminForceOldUser" type="text" maxlength="18" placeholder="Current username" class="bg-black/45 border border-white/15 rounded-xl px-3 py-2 text-xs font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400" />
-              <input id="adminForceNewUser" type="text" maxlength="18" placeholder="New username" class="bg-black/45 border border-white/15 rounded-xl px-3 py-2 text-xs font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400" />
+        <!-- TAB 2: PLAYER SUPPORT INBOX (Tap @username -> Direct Manage Card!) -->
+        <div id="adminPaneInbox" class="hidden space-y-3">
+          <div class="glass-soft rounded-2xl p-3.5 space-y-2.5 border border-white/10">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-black text-amber-200">📩 Player Messages &amp; Issues</div>
+              <span class="text-[10px] text-slate-400 font-semibold">Tap @username to manage</span>
             </div>
-            <button id="btnAdminForceRename" type="button" class="w-full py-2.5 rounded-xl theme-accent-btn hover:brightness-110 font-black text-xs shadow transition">⚡ Rename Player Now</button>
+            <div id="adminInboxList" class="space-y-2 text-xs text-slate-400 max-h-72 overflow-y-auto modal-scroll">No messages yet.</div>
           </div>
         </div>
 
@@ -1802,6 +1841,11 @@
             <div class="flex items-center gap-1.5">
               <input id="adminGiftCoinsInput" type="number" min="10" max="50000" value="250" class="w-24 bg-black/45 border border-white/15 rounded-xl px-2.5 py-2 text-xs font-black text-amber-300 focus:outline-none focus:border-amber-400" />
               <button id="btnAdminGiftCoins" type="button" class="flex-1 py-2 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/50 text-amber-200 font-black text-xs transition">🎁 Gift UNO Coins</button>
+            </div>
+
+            <div id="adminInlineRenameRow" class="flex items-center gap-1.5">
+              <input id="adminInlineNewUser" type="text" maxlength="18" placeholder="New username..." class="flex-1 min-w-0 bg-black/45 border border-white/15 rounded-xl px-2.5 py-2 text-xs font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400" />
+              <button id="btnAdminInlineRename" type="button" class="px-3 py-2 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-400/50 text-emerald-200 font-black text-xs shrink-0 transition">✏️ Rename</button>
             </div>
 
             <div id="adminSelModButtons" class="grid grid-cols-3 gap-1.5">
@@ -1862,6 +1906,43 @@
   </div>
 
   <!-- PUBLIC PLAYER PROFILE INSPECTOR MODAL -->
+  <!-- CONTACT CREATOR / HELP MODAL -->
+  <div id="contactCreatorModal" class="hidden fixed inset-0 z-[72] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-sm w-full p-5 border border-amber-400/35 shadow-2xl space-y-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-base font-black text-amber-200" style="font-family:'Outfit',sans-serif;">💬 Message Creator @Nenduu</h3>
+          <p class="text-[11px] text-slate-300">Share an issue, bug, or request directly</p>
+        </div>
+        <button id="btnCloseContactCreator" type="button" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center transition">✕</button>
+      </div>
+
+      <div>
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Quick Prompts (Tap to fill)</div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-quick-msg="Please change my username from ___ to ___" class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-amber-400/20 border border-white/15 text-[10px] font-bold text-amber-200 transition">✏️ Change username</button>
+          <button type="button" data-quick-msg="Found a bug in: " class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-sky-400/20 border border-white/15 text-[10px] font-bold text-sky-200 transition">🐛 Report a bug</button>
+          <button type="button" data-quick-msg="Reporting player @___ for: " class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-rose-400/20 border border-white/15 text-[10px] font-bold text-rose-200 transition">🚫 Report player</button>
+          <button type="button" data-quick-msg="Suggestion for UNO: " class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-emerald-400/20 border border-white/15 text-[10px] font-bold text-emerald-200 transition">💡 Suggestion</button>
+        </div>
+      </div>
+
+      <div>
+        <textarea id="contactCreatorMsg" rows="3" maxlength="150" placeholder="Write your message here (max 150 characters)..." class="w-full bg-black/45 border border-white/15 rounded-xl px-3 py-2.5 text-xs font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400 resize-none"></textarea>
+        <div class="flex items-center justify-between mt-1">
+          <span class="text-[10px] text-slate-400">Sent with your @username</span>
+          <span id="contactCharCount" class="text-[10px] font-bold text-slate-300">0 / 150</span>
+        </div>
+      </div>
+
+      <div id="contactErrorBox" class="hidden text-xs font-bold text-rose-300 bg-rose-500/15 border border-rose-400/30 rounded-xl px-3 py-2"></div>
+
+      <button id="btnSendContactMsg" type="button" class="w-full py-3 rounded-2xl theme-accent-btn hover:brightness-110 font-black text-sm shadow-lg transition">
+        📩 Send to @Nenduu
+      </button>
+    </div>
+  </div>
+
   <div id="playerInspectModal" class="hidden fixed inset-0 z-[65] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
     <div id="inspectCard" class="glass rounded-3xl max-w-sm w-full overflow-hidden border border-white/20 shadow-2xl">
       <div id="inspectCreatorBanner" class="hidden px-4 py-2 bg-gradient-to-r from-amber-500/35 via-yellow-400/25 to-amber-500/35 border-b border-amber-400/50 flex items-center justify-between">
@@ -1876,6 +1957,7 @@
               <div class="flex items-center gap-1.5 flex-wrap">
                 <h4 id="inspectName" class="text-lg font-black text-white truncate" style="font-family:'Outfit',sans-serif;">Player</h4>
                 <span id="inspectCreatorPill" class="hidden creator-pill">👑 CREATOR</span>
+                <span id="inspectVipPill" class="hidden vip-pill">⭐ VIP</span>
               </div>
               <div id="inspectHandle" class="text-xs font-bold text-slate-400 truncate">@player</div>
               <div id="inspectRankPill" class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-extrabold text-amber-200">🥉 Bronze • 0 XP</div>
@@ -1907,6 +1989,9 @@
           <div class="text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">🏅 Unlocked Badges</div>
           <div id="inspectBadges" class="flex flex-wrap gap-1.5"></div>
         </div>
+        <button id="btnInspectManagePlayer" type="button" class="hidden w-full py-2.5 rounded-2xl bg-gradient-to-r from-amber-500/30 via-yellow-400/25 to-amber-500/30 hover:brightness-115 border border-amber-400/60 text-amber-200 font-black text-xs shadow-lg transition">
+          👑 Manage Player (Rename / VIP / Coins / Ban)
+        </button>
       </div>
     </div>
   </div>
@@ -1970,6 +2055,46 @@
   </div>
 
   <!-- FREE IN-GAME COIN SHOP MODAL -->
+  <!-- STORE PURCHASE CONFIRMATION MODAL -->
+  <!-- IN-GAME SECURITY QUESTION PICKER MODAL (Replaces Native Chrome Dropdown) -->
+  <div id="secQPickerModal" class="hidden fixed inset-0 z-[82] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-sm w-full p-5 border border-emerald-400/35 shadow-2xl space-y-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-base font-black text-white" style="font-family:'Outfit',sans-serif;">🔐 Select Security Question</h3>
+          <p class="text-[11px] text-slate-300">Used if you ever forget your password</p>
+        </div>
+        <button id="btnCloseSecQPicker" type="button" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center transition">✕</button>
+      </div>
+      <div id="secQPickerList" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <div id="shopConfirmModal" class="hidden fixed inset-0 z-[78] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-xs w-full p-5 border border-amber-400/40 shadow-2xl space-y-4 text-center">
+      <div class="text-3xl">🛒</div>
+      <div>
+        <h3 id="shopConfirmTitle" class="text-base font-black text-white" style="font-family:'Outfit',sans-serif;">Confirm Purchase</h3>
+        <p id="shopConfirmItem" class="text-sm font-extrabold text-amber-300 mt-1">Item Name</p>
+      </div>
+      <div class="glass-soft rounded-2xl p-3 space-y-1 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-semibold">Price:</span>
+          <span id="shopConfirmPrice" class="font-black text-amber-300">🪙 0</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-semibold">Your Balance:</span>
+          <span id="shopConfirmBalance" class="font-black text-emerald-300">🪙 0</span>
+        </div>
+      </div>
+      <div id="shopConfirmWarning" class="hidden rounded-xl px-3 py-2 bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-bold"></div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btnShopConfirmNo" type="button" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 font-extrabold text-xs transition">✕ No</button>
+        <button id="btnShopConfirmYes" type="button" class="py-2.5 rounded-xl theme-accent-btn hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed font-black text-xs shadow transition">✅ Yes, Buy</button>
+      </div>
+    </div>
+  </div>
+
   <div id="shopModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl max-w-md w-full max-h-[88vh] flex flex-col overflow-hidden border border-yellow-400/35">
       <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between shrink-0">
@@ -1988,7 +2113,7 @@
           <div id="shopThemesGrid" class="grid grid-cols-2 gap-2"></div>
         </div>
         <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-2">✨ Avatar Frames</div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-2">✨ Nameplate Frames</div>
           <div id="shopFramesGrid" class="grid grid-cols-2 gap-2"></div>
         </div>
         <div>
@@ -2074,6 +2199,9 @@
     ownedThemes: Array.isArray(savedData.ownedThemes) ? savedData.ownedThemes : ['emerald', 'midnight', 'crimson'],
     ownedFrames: Array.isArray(savedData.ownedFrames) ? savedData.ownedFrames : ['none'],
     activeFrame: savedData.activeFrame || 'none',
+    isVip: Boolean(savedData.isVip),
+    lastAdminAppliedAt: Number(savedData.lastAdminAppliedAt) || 0,
+    lastUsernameChangeAt: Number(savedData.lastUsernameChangeAt) || 0,
     matchHistory: Array.isArray(savedData.matchHistory) ? savedData.matchHistory : []
   };
 
@@ -2116,9 +2244,11 @@
 
   const CARD_SKINS = [
     { id: 'classic', label: '🎴 Classic', minWins: 0 },
-    { id: 'royal_gold', label: '👑 Royal Gold', minWins: 3, creatorFree: true },
-    { id: 'cyber_neon', label: '⚡ Cyber Neon', minWins: 5 },
-    { id: 'galaxy', label: '🌌 Galaxy', minWins: 10 }
+    { id: 'royal_gold', label: '👑 Royal Gold', minWins: 15, creatorFree: true },
+    { id: 'cyber_neon', label: '⚡ Cyber Neon', minWins: 25 },
+    { id: 'galaxy', label: '🌌 Galaxy', minWins: 40 },
+    { id: 'crimson_dragon', label: '🐉 Crimson Dragon', minWins: 60 },
+    { id: 'obsidian_prism', label: '💎 Obsidian Prism', minWins: 100 }
   ];
   function isSkinUnlocked(skin) {
     if (isMeCreator()) return true;
@@ -2265,20 +2395,88 @@
   }
 
   const SHOP_THEMES = [
-    { id: 'vegas_neon', label: '💜 Vegas Neon', cost: 150 },
-    { id: 'royal_marble', label: '🤍 Royal Marble', cost: 250 }
+    { id: 'vegas_neon', label: '💜 Vegas Neon', cost: 600 },
+    { id: 'royal_marble', label: '🤍 Royal Marble', cost: 900 },
+    { id: 'cyber_matrix', label: '💚 Cyber Matrix', cost: 1200 },
+    { id: 'sunset_gold', label: '🌅 Sunset Gold', cost: 1600 }
   ];
   const SHOP_FRAMES = [
     { id: 'none', label: '⚪ None', cost: 0 },
-    { id: 'emerald_glow', label: '💚 Emerald Glow', cost: 100 },
-    { id: 'cyber_ring', label: '💙 Cyber Ring', cost: 200 },
-    { id: 'fire_aura', label: '🔥 Fire Aura', cost: 300 }
+    { id: 'emerald_glow', label: '💚 Emerald Glow', cost: 450 },
+    { id: 'cyber_ring', label: '💙 Cyber Ring', cost: 750 },
+    { id: 'fire_aura', label: '🔥 Fire Aura', cost: 1100 },
+    { id: 'amethyst_pulse', label: '🔮 Amethyst Pulse', cost: 1400 },
+    { id: 'diamond_frost', label: '❄️ Diamond Frost', cost: 1800 }
   ];
-  const SHOP_SKINS_COST = { royal_gold: 150, cyber_neon: 200, galaxy: 300 };
+  const SHOP_SKINS_COST = { royal_gold: 500, cyber_neon: 800, galaxy: 1150, crimson_dragon: 1500, obsidian_prism: 2000 };
+  let pendingShopPurchase = null;
+
+  function openShopConfirmModal(purchase) {
+    pendingShopPurchase = purchase;
+    const bal = profile.coins || 0;
+    const enough = bal >= purchase.cost;
+    document.getElementById('shopConfirmItem').textContent = purchase.label;
+    document.getElementById('shopConfirmPrice').textContent = `🪙 ${purchase.cost.toLocaleString()}`;
+    const balEl = document.getElementById('shopConfirmBalance');
+    balEl.textContent = `🪙 ${bal.toLocaleString()}`;
+    balEl.className = `font-black ${enough ? 'text-emerald-300' : 'text-rose-300'}`;
+
+    const warnEl = document.getElementById('shopConfirmWarning');
+    const yesBtn = document.getElementById('btnShopConfirmYes');
+    const noBtn = document.getElementById('btnShopConfirmNo');
+    if (enough) {
+      warnEl.classList.add('hidden');
+      yesBtn.disabled = false;
+      yesBtn.classList.remove('hidden');
+      noBtn.textContent = '✕ No';
+    } else {
+      const need = purchase.cost - bal;
+      warnEl.textContent = `⚠️ Not enough UNO Coins! You need 🪙 ${need.toLocaleString()} more coins.`;
+      warnEl.classList.remove('hidden');
+      yesBtn.disabled = true;
+      noBtn.textContent = 'Close';
+    }
+    document.getElementById('shopConfirmModal').classList.remove('hidden');
+  }
+
+  function executePendingShopPurchase() {
+    if (!pendingShopPurchase) return;
+    const { type, id, label, cost } = pendingShopPurchase;
+    if ((profile.coins || 0) < cost) {
+      sfx.invalid();
+      haptic([25, 25]);
+      return;
+    }
+    profile.coins = (profile.coins || 0) - cost;
+    if (type === 'theme') {
+      if (!Array.isArray(profile.ownedThemes)) profile.ownedThemes = [];
+      if (!profile.ownedThemes.includes(id)) profile.ownedThemes.push(id);
+      config.theme = id;
+    } else if (type === 'frame') {
+      if (!Array.isArray(profile.ownedFrames)) profile.ownedFrames = [];
+      if (!profile.ownedFrames.includes(id)) profile.ownedFrames.push(id);
+      profile.activeFrame = id;
+    } else if (type === 'skin') {
+      if (!Array.isArray(profile.ownedThemes)) profile.ownedThemes = [];
+      if (!profile.ownedThemes.includes('skin_' + id)) profile.ownedThemes.push('skin_' + id);
+      profile.cardSkin = id;
+    }
+    pendingShopPurchase = null;
+    document.getElementById('shopConfirmModal').classList.add('hidden');
+    sfx.win();
+    haptic([18, 30, 18]);
+    showToast('🎉', `${label} purchased & equipped!`);
+    persistAll();
+    updateSettingsUI();
+    updateProfileUI();
+    updateDailyAndCoinPills();
+    syncAccountToCloud();
+    openShopModal();
+  }
 
   function openShopModal() {
     const isCr = isMeCreator();
-    document.getElementById('shopCoinHeader').textContent = isCr ? '👑 Creator Balance: Unlimited Coins' : `Your Balance: 🪙 ${profile.coins || 0} Coins`;
+    document.getElementById('shopCoinHeader').textContent = isCr ? '👑 Creator Balance: Unlimited Coins' : `Your Balance: 🪙 ${(profile.coins || 0).toLocaleString()} Coins`;
     document.getElementById('shopCreatorPass').classList.toggle('hidden', !isCr);
 
     const thGrid = document.getElementById('shopThemesGrid');
@@ -2287,7 +2485,7 @@
       const active = config.theme === item.id;
       return `<button data-shop-theme="${item.id}" class="p-2.5 rounded-xl border text-left transition ${active ? 'bg-emerald-500/25 border-emerald-400 text-white' : 'bg-white/5 border-white/15 text-slate-200 hover:bg-white/15'}">
         <div class="text-xs font-extrabold">${item.label}</div>
-        <div class="text-[10px] font-bold mt-1 ${active ? 'text-emerald-300' : owned ? 'text-sky-300' : 'text-amber-300'}">${active ? '✓ Equipped' : owned ? 'Equip' : `🪙 ${item.cost}`}</div>
+        <div class="text-[10px] font-bold mt-1 ${active ? 'text-emerald-300' : owned ? 'text-sky-300' : 'text-amber-300'}">${active ? '✓ Equipped' : owned ? 'Equip' : `🪙 ${item.cost.toLocaleString()}`}</div>
       </button>`;
     }).join('');
     thGrid.querySelectorAll('[data-shop-theme]').forEach(btn => {
@@ -2296,10 +2494,9 @@
         const item = SHOP_THEMES.find(x => x.id === id);
         const owned = isCr || (profile.ownedThemes || []).includes(id);
         if (!owned) {
-          if ((profile.coins || 0) < item.cost) { sfx.invalid(); haptic([25, 25]); showToast('🪙', 'Not enough coins yet!'); return; }
-          profile.coins -= item.cost;
-          profile.ownedThemes.push(id);
-          showToast('🎉', `${item.label} unlocked!`);
+          sfx.tap();
+          openShopConfirmModal({ type: 'theme', id, label: item.label, cost: item.cost });
+          return;
         }
         config.theme = id;
         sfx.tap(); haptic(18);
@@ -2313,7 +2510,7 @@
       const active = (profile.activeFrame || 'none') === item.id;
       return `<button data-shop-frame="${item.id}" class="p-2.5 rounded-xl border text-left transition ${active ? 'bg-emerald-500/25 border-emerald-400 text-white' : 'bg-white/5 border-white/15 text-slate-200 hover:bg-white/15'}">
         <div class="text-xs font-extrabold">${item.label}</div>
-        <div class="text-[10px] font-bold mt-1 ${active ? 'text-emerald-300' : owned ? 'text-sky-300' : 'text-amber-300'}">${active ? '✓ Equipped' : owned ? 'Equip' : `🪙 ${item.cost}`}</div>
+        <div class="text-[10px] font-bold mt-1 ${active ? 'text-emerald-300' : owned ? 'text-sky-300' : 'text-amber-300'}">${active ? '✓ Equipped' : owned ? 'Equip' : `🪙 ${item.cost.toLocaleString()}`}</div>
       </button>`;
     }).join('');
     frGrid.querySelectorAll('[data-shop-frame]').forEach(btn => {
@@ -2322,10 +2519,9 @@
         const item = SHOP_FRAMES.find(x => x.id === id);
         const owned = item.cost === 0 || isCr || (profile.ownedFrames || []).includes(id);
         if (!owned) {
-          if ((profile.coins || 0) < item.cost) { sfx.invalid(); haptic([25, 25]); showToast('🪙', 'Not enough coins yet!'); return; }
-          profile.coins -= item.cost;
-          profile.ownedFrames.push(id);
-          showToast('✨', `${item.label} unlocked!`);
+          sfx.tap();
+          openShopConfirmModal({ type: 'frame', id, label: item.label, cost: item.cost });
+          return;
         }
         profile.activeFrame = id;
         sfx.tap(); haptic(18);
@@ -2335,25 +2531,24 @@
 
     const skGrid = document.getElementById('shopSkinsGrid');
     skGrid.innerHTML = CARD_SKINS.filter(s => s.id !== 'classic').map(sk => {
-      const cost = SHOP_SKINS_COST[sk.id] || 200;
+      const cost = SHOP_SKINS_COST[sk.id] || 800;
       const owned = isSkinUnlocked(sk) || (profile.ownedThemes || []).includes('skin_' + sk.id);
       const active = profile.cardSkin === sk.id;
       return `<button data-shop-skin="${sk.id}" class="p-2.5 rounded-xl border text-left transition ${active ? 'bg-amber-400/25 border-amber-400 text-white' : 'bg-white/5 border-white/15 text-slate-200 hover:bg-white/15'}">
         <div class="text-xs font-extrabold">${sk.label}</div>
-        <div class="text-[10px] font-bold mt-1 ${active ? 'text-emerald-300' : owned ? 'text-sky-300' : 'text-amber-300'}">${active ? '✓ Equipped' : owned ? 'Equip' : `🪙 ${cost}`}</div>
+        <div class="text-[10px] font-bold mt-1 ${active ? 'text-emerald-300' : owned ? 'text-sky-300' : 'text-amber-300'}">${active ? '✓ Equipped' : owned ? 'Equip' : `🪙 ${cost.toLocaleString()}`}</div>
       </button>`;
     }).join('');
     skGrid.querySelectorAll('[data-shop-skin]').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-shop-skin');
         const sk = CARD_SKINS.find(x => x.id === id);
-        const cost = SHOP_SKINS_COST[id] || 200;
+        const cost = SHOP_SKINS_COST[id] || 800;
         const owned = isSkinUnlocked(sk) || (profile.ownedThemes || []).includes('skin_' + id);
         if (!owned) {
-          if ((profile.coins || 0) < cost) { sfx.invalid(); haptic([25, 25]); showToast('🪙', 'Not enough coins yet!'); return; }
-          profile.coins -= cost;
-          profile.ownedThemes.push('skin_' + id);
-          showToast('🎴', `${sk.label} unlocked!`);
+          sfx.tap();
+          openShopConfirmModal({ type: 'skin', id, label: sk.label, cost });
+          return;
         }
         profile.cardSkin = id;
         sfx.tap(); haptic(18);
@@ -2443,6 +2638,9 @@
         ownedThemes: profile.ownedThemes,
         ownedFrames: profile.ownedFrames,
         activeFrame: profile.activeFrame,
+        isVip: Boolean(profile.isVip),
+        lastAdminAppliedAt: profile.lastAdminAppliedAt || 0,
+        lastUsernameChangeAt: profile.lastUsernameChangeAt || 0,
         matchHistory: profile.matchHistory,
         hapticsEnabled: config.hapticsEnabled,
         lang,
@@ -3102,6 +3300,45 @@
       st.className = 'text-[10px] font-bold mt-0.5 text-rose-300';
       st.textContent = lang === 'bn' ? '✕ পাসওয়ার্ড মেলেনি' : '✕ Passwords do not match';
     }
+  }
+
+
+  const SEC_Q_OPTIONS = [
+    { value: 'food', label: 'What is your favorite food?' },
+    { value: 'nick', label: 'What is your childhood nickname?' },
+    { value: 'pet', label: "What is your pet's name?" },
+    { value: 'player', label: 'Who is your favorite sports player?' },
+    { value: 'city', label: 'Which city were you born in?' }
+  ];
+
+  function openSecQPickerModal() {
+    const curVal = document.getElementById('signupSecQ')?.value || 'food';
+    const list = document.getElementById('secQPickerList');
+    if (!list) return;
+    list.innerHTML = SEC_Q_OPTIONS.map((opt) => {
+      const selected = opt.value === curVal;
+      return `
+        <button type="button" data-secq-val="${opt.value}" class="w-full rounded-2xl px-3.5 py-3 border flex items-center justify-between gap-3 text-left transition ${selected ? 'bg-emerald-500/20 border-emerald-400/70 text-white shadow-[0_0_14px_rgba(52,211,153,0.22)]' : 'bg-black/40 border-white/10 hover:bg-white/10 text-slate-200'}">
+          <span class="text-xs font-extrabold leading-snug">${opt.label}</span>
+          <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[11px] font-black transition ${selected ? 'bg-emerald-400 text-slate-950 shadow-[0_0_10px_rgba(52,211,153,0.85)]' : 'border-2 border-slate-400/70 bg-transparent'}">${selected ? '✓' : ''}</span>
+        </button>`;
+    }).join('');
+    list.querySelectorAll('[data-secq-val]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sfx.tap();
+        const val = btn.getAttribute('data-secq-val');
+        const chosen = SEC_Q_OPTIONS.find((x) => x.value === val) || SEC_Q_OPTIONS[0];
+        const inp = document.getElementById('signupSecQ');
+        const lbl = document.getElementById('signupSecQLabel');
+        if (inp) inp.value = chosen.value;
+        if (lbl) lbl.textContent = chosen.label;
+        openSecQPickerModal();
+        setTimeout(() => {
+          document.getElementById('secQPickerModal')?.classList.add('hidden');
+        }, 140);
+      });
+    });
+    document.getElementById('secQPickerModal')?.classList.remove('hidden');
   }
 
   function openAuthModal(pane = 'welcome', prefillUser = '') {
@@ -3838,6 +4075,8 @@
       username: profile.authMode === 'account' ? profile.username : null,
       name: profile.name,
       avatar: profile.avatar,
+      isVip: Boolean(profile.isVip),
+      activeFrame: profile.activeFrame || "none",
       wins: profile.wins || 0,
       games: profile.games || 0,
       points: profile.points || 0,
@@ -3944,6 +4183,8 @@
           username: profile.authMode === 'account' ? profile.username : null,
           name: profile.name,
           avatar: profile.avatar,
+          isVip: Boolean(profile.isVip),
+          activeFrame: profile.activeFrame || "none",
           wins: profile.wins || 0,
           games: profile.games || 0,
           points: profile.points || 0,
@@ -4104,6 +4345,8 @@
         username: profile.authMode === 'account' ? profile.username : null,
         name: profile.name,
         avatar: profile.avatar,
+        isVip: Boolean(profile.isVip),
+        activeFrame: profile.activeFrame || "none",
         wins: profile.wins || 0,
         games: profile.games || 0,
         points: profile.points || 0,
@@ -4336,13 +4579,24 @@
     const wins = Number(data.wins) || 0;
     const winRate = games > 0 ? Math.round((wins / games) * 100) : 0;
 
+    const isVip = !isCr && Boolean(data.isVip);
     document.getElementById('inspectCard').classList.toggle('creator-profile-card', isCr);
     document.getElementById('inspectCreatorBanner').classList.toggle('hidden', !isCr);
     document.getElementById('inspectCreatorPill').classList.toggle('hidden', !isCr);
+    document.getElementById('inspectVipPill')?.classList.toggle('hidden', !isVip);
 
     const avEl = document.getElementById('inspectAvatar');
     avEl.textContent = data.avatar || '😎';
     avEl.classList.toggle('creator-avatar-ring', isCr);
+    avEl.classList.toggle('vip-avatar-ring', isVip);
+
+    const manageBtn = document.getElementById('btnInspectManagePlayer');
+    if (manageBtn) {
+      const targetKey = (data.usernameKey || data.username || '').toLowerCase();
+      const showManage = isMeCreator() && !!targetKey && !data.isAI;
+      manageBtn.classList.toggle('hidden', !showManage);
+      manageBtn.setAttribute('data-target-user', targetKey);
+    }
 
     const nameEl = document.getElementById('inspectName');
     nameEl.textContent = data.name || data.username || 'Player';
@@ -4394,7 +4648,7 @@
       online.roomPlayers = roomDoc.players;
       online.lastVersion = roomDoc.version;
       renderOnlineWaitingRoom(roomDoc);
-      showToast('🗑️', lang === 'bn' ? 'AI বট সরানো হয়েছে' : 'AI Bot removed');
+      showToast('🗑️', lang === 'bn' ? 'রুম থেকে সরানো হয়েছে' : 'Removed from room');
     } catch (err) {
       showFriendlyNetError(err);
     }
@@ -4410,6 +4664,8 @@
         if (p.clientId === profile.clientId) {
           p.name = profile.name;
           p.avatar = profile.avatar;
+          p.isVip = Boolean(profile.isVip);
+          p.activeFrame = profile.activeFrame || 'none';
           changed = true;
         }
       });
@@ -4457,24 +4713,41 @@
       const net = p.isAI ? null : getPlayerNetStatus(p.clientId);
       const dotCls = net === 'online' ? 'net-dot-online' : net === 'slow' ? 'net-dot-slow' : 'net-dot-offline';
       const dotTitle = net === 'online' ? 'Online' : net === 'slow' ? 'Slow Network' : 'Offline';
+      const isCr = !p.isAI && isCreatorUsername(p.username || p.name);
+      const isVip = !p.isAI && !isCr && Boolean(p.isVip);
+      const avRing = isCr ? 'creator-avatar-ring' : isVip ? 'vip-avatar-ring' : '';
+      const frameCls = (!p.isAI && p.activeFrame && p.activeFrame !== 'none') ? `frame-${p.activeFrame}` : '';
+      const canKick = online.isHost && p.clientId !== profile.clientId;
       return `
-      <div class="rounded-xl p-2 bg-black/40 border ${p.clientId === profile.clientId ? 'border-emerald-400/60' : 'border-white/10'} flex items-center gap-2">
+      <div class="rounded-xl p-2 bg-black/40 border ${p.clientId === profile.clientId ? 'border-emerald-400/60' : 'border-white/10'} ${isCr ? 'creator-seat-frame' : ''} ${frameCls} flex items-center gap-2">
         <div class="relative shrink-0">
-          <div class="w-7 h-7 rounded-lg bg-gradient-to-br ${AVATAR_GRADIENTS[i % AVATAR_GRADIENTS.length]} flex items-center justify-center text-sm">${p.avatar || '😎'}</div>
+          <div class="w-7 h-7 rounded-lg bg-gradient-to-br ${AVATAR_GRADIENTS[i % AVATAR_GRADIENTS.length]} flex items-center justify-center text-sm ${avRing}">${p.avatar || '😎'}</div>
           ${net ? `<span class="net-dot ${dotCls} absolute -bottom-0.5 -right-0.5" title="${dotTitle}"></span>` : ''}
         </div>
         <div class="min-w-0 flex-1">
-          <div class="text-xs font-bold text-white truncate">${escapeHtml(p.name)}</div>
-          <div class="text-[10px] font-semibold ${p.isHost ? 'text-amber-300' : p.isAI ? 'text-sky-300' : net === 'slow' ? 'text-amber-300' : net === 'offline' ? 'text-slate-400' : 'text-emerald-300'}">${p.isHost ? '👑 Host' : p.isAI ? '🤖 AI Bot' : net === 'slow' ? '🟡 Slow Net' : net === 'offline' ? '⚫ Offline' : '👤 Ready'}</div>
+          <div class="flex items-center gap-1 min-w-0">
+            <button type="button" data-wait-inspect="${escapeHtml((p.username || '').toLowerCase())}" class="text-xs font-bold truncate text-left hover:underline ${isCr ? 'creator-gold-name' : 'text-white'}">${escapeHtml(p.name)}</button>
+            ${isCr ? '<span class="text-xs leading-none shrink-0" title="Game Creator">👑</span>' : isVip ? '<span class="text-xs leading-none shrink-0" title="VIP Player">⭐</span>' : ''}
+          </div>
+          <div class="text-[10px] font-semibold ${p.isHost ? 'text-amber-300' : p.isAI ? 'text-sky-300' : net === 'slow' ? 'text-amber-300' : net === 'offline' ? 'text-slate-400' : 'text-emerald-300'}">${p.isHost ? '🏠 Host' : p.isAI ? '🤖 AI Bot' : net === 'slow' ? '🟡 Slow Net' : net === 'offline' ? '⚫ Offline' : '👤 Ready'}</div>
         </div>
-        ${online.isHost && p.isAI ? `<button data-remove-bot="${escapeHtml(p.clientId)}" class="w-6 h-6 rounded-lg bg-red-500/20 hover:bg-red-500/40 text-red-300 text-xs font-black flex items-center justify-center shrink-0 transition" title="Remove AI Bot">✕</button>` : ''}
+        ${canKick ? `<button data-remove-player="${escapeHtml(p.clientId)}" class="w-6 h-6 rounded-lg bg-red-500/20 hover:bg-red-500/40 text-red-300 text-xs font-black flex items-center justify-center shrink-0 transition" title="${p.isAI ? 'Remove AI Bot' : 'Remove Player'}">✕</button>` : ''}
       </div>`;
     }).join('');
 
-    grid.querySelectorAll('[data-remove-bot]').forEach(btn => {
+    grid.querySelectorAll('[data-remove-player]').forEach(btn => {
       btn.addEventListener('click', () => {
         sfx.tap();
-        removeBotFromOnlineRoom(btn.getAttribute('data-remove-bot'));
+        removeBotFromOnlineRoom(btn.getAttribute('data-remove-player'));
+      });
+    });
+    grid.querySelectorAll('[data-wait-inspect]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const uKey = btn.getAttribute('data-wait-inspect');
+        if (uKey && typeof inspectPlayerProfile === 'function') {
+          sfx.tap();
+          inspectPlayerProfile(uKey);
+        }
       });
     });
 
@@ -4755,6 +5028,12 @@
     online.roomPlayers = roomDoc.players || [];
 
     if (roomDoc.status === 'waiting') {
+      const stillInRoom = (roomDoc.players || []).some(p => p.clientId === profile.clientId);
+      if (!stillInRoom) {
+        leaveOnlineRoom(false);
+        showToast('🚪', lang === 'bn' ? 'হোস্ট তোমাকে রুম থেকে সরিয়ে দিয়েছে।' : 'Host removed you from the room.');
+        return;
+      }
       // Check for Creator VIP entry banner
       const crPlayer = (roomDoc.players || []).find(p => isCreatorUsername(p.username));
       if (crPlayer && vipBannerShownForRoom !== online.roomCode) {
@@ -4804,6 +5083,8 @@
       document.getElementById('btnLobby').classList.remove('hidden');
       updateLeaveBtnLabel();
       document.getElementById('btnProfile').classList.add('hidden');
+      document.getElementById('btnSyncServer')?.classList.add('hidden');
+      document.getElementById('btnOpenCreatorAdmin')?.classList.add('hidden');
       document.getElementById('headerBrandTitle').classList.add('hidden');
       document.getElementById('liveRoomBadge').textContent = `🔑 ${online.roomCode}`;
       document.getElementById('liveRoomBadge').classList.remove('hidden');
@@ -4975,7 +5256,34 @@
 
   function leaveOnlineRoom(notifyServer = true) {
     if (notifyServer && online.active && online.roomCode) {
-      sendPresenceHeartbeat('left', true);
+      const leavingCode = online.roomCode;
+      const myCid = profile.clientId;
+      if (!G) {
+        // Still in Waiting Room (before match starts): remove player completely so no ghost "Offline" row stays!
+        fbRequest(`rooms/${leavingCode}`, 'GET').then((roomDoc) => {
+          if (!roomDoc || roomDoc.status !== 'waiting' || !Array.isArray(roomDoc.players)) return;
+          const remaining = roomDoc.players.filter(p => p.clientId !== myCid);
+          const remainingHumans = remaining.filter(p => !p.isAI);
+          if (remainingHumans.length === 0) {
+            fbRequest(`rooms/${leavingCode}`, 'DELETE').catch(() => {});
+          } else {
+            // If host left, promote first remaining human to host
+            if (roomDoc.hostId === myCid) {
+              remainingHumans[0].isHost = true;
+              roomDoc.hostId = remainingHumans[0].clientId;
+            }
+            fbRequest(`rooms/${leavingCode}`, 'PATCH', {
+              hostId: roomDoc.hostId,
+              players: remaining,
+              version: (roomDoc.version || 1) + 1,
+              updatedAt: Date.now()
+            }).catch(() => {});
+          }
+          fbRequest(`rooms/${leavingCode}/presence/${myCid}`, 'DELETE').catch(() => {});
+        }).catch(() => {});
+      } else {
+        sendPresenceHeartbeat('left', true);
+      }
     }
     online.sessionToken += 1;
     stopOnlinePolling();
@@ -5297,6 +5605,8 @@
         isAI: Boolean(rp.isAI),
         isProfileOwner: rp.clientId === profile.clientId,
         avatarEmoji: rp.avatar || '😎',
+        isVip: Boolean(rp.isVip),
+        activeFrame: rp.activeFrame || 'none',
         avatarBg: AVATAR_GRADIENTS[idx % AVATAR_GRADIENTS.length],
         hand: [],
         saidUno: false,
@@ -5313,6 +5623,8 @@
         isAI: s.isAI,
         isProfileOwner: Boolean(s.isProfileOwner),
         avatarEmoji: s.isProfileOwner ? profile.avatar : null,
+        isVip: s.isProfileOwner ? Boolean(profile.isVip) : false,
+        activeFrame: s.isProfileOwner ? (profile.activeFrame || 'none') : 'none',
         avatarBg: AVATAR_GRADIENTS[idx % AVATAR_GRADIENTS.length],
         hand: [],
         saidUno: false,
@@ -5366,6 +5678,8 @@
     document.getElementById('btnLobby').classList.remove('hidden');
     updateLeaveBtnLabel();
     document.getElementById('btnProfile').classList.add('hidden');
+      document.getElementById('btnSyncServer')?.classList.add('hidden');
+      document.getElementById('btnOpenCreatorAdmin')?.classList.add('hidden');
     if (isOnlineStart && online.roomCode) {
       document.getElementById('headerBrandTitle').classList.add('hidden');
       document.getElementById('liveRoomBadge').textContent = `🔑 ${online.roomCode}`;
@@ -6148,7 +6462,10 @@
           ? `<span class="px-1 rounded bg-slate-500/30 text-slate-300 text-[8px] font-extrabold">${net === 'left' ? 'LEFT' : 'OFF'}</span>`
           : '';
 
-      const isCr = isCreatorUsername(p.username);
+      const isCr = !p.isAI && isCreatorUsername(p.username || p.name);
+      const isVip = !p.isAI && !isCr && Boolean(p.isVip);
+      const avRing = isCr ? 'creator-avatar-ring' : isVip ? 'vip-avatar-ring' : '';
+      const frameCls = (!p.isAI && p.activeFrame && p.activeFrame !== 'none') ? `frame-${p.activeFrame}` : '';
       const isLeft = Boolean(p.leftRoom);
       const rankBadge = p.finishedRank
         ? `<span class="px-1.5 py-0.5 rounded bg-amber-400/25 border border-amber-400/60 text-amber-200 text-[9px] font-black">${p.finishedRank === 1 ? '🥇 1ST' : p.finishedRank === 2 ? '🥈 2ND' : p.finishedRank === 3 ? '🥉 3RD' : '#' + p.finishedRank}</span>`
@@ -6158,9 +6475,9 @@
         : (rankBadge || (isUno ? `<span class="px-1 py-0.2 rounded bg-red-500 text-[9px] font-black text-white animate-pulse">UNO</span>` : netTag));
 
       return `
-        <div id="seat-${p.id}" data-seat-inspect="${p.id}" class="cursor-pointer glass-soft rounded-2xl ${compact ? 'px-2.5 py-1.5 min-w-[92px]' : 'px-3 py-2 min-w-[112px]'} flex items-center gap-2 transition-all duration-300 ${isLeft ? 'seat-left-offline' : isTurn ? 'seat-active scale-105' : 'opacity-85'} ${isCr ? 'creator-seat-frame' : ''}">
+        <div id="seat-${p.id}" data-seat-inspect="${p.id}" class="cursor-pointer glass-soft rounded-2xl ${compact ? 'px-2.5 py-1.5 min-w-[92px]' : 'px-3 py-2 min-w-[112px]'} flex items-center gap-2 transition-all duration-300 ${isLeft ? 'seat-left-offline' : isTurn ? 'seat-active scale-105' : 'opacity-85'} ${isCr ? 'creator-seat-frame' : ''} ${frameCls}">
           <div class="relative shrink-0">
-            <div class="w-7 h-7 rounded-full bg-gradient-to-br ${p.avatarBg} text-slate-950 font-black text-xs flex items-center justify-center shadow ${isCr ? 'creator-avatar-ring' : ''}">
+            <div class="w-7 h-7 rounded-full bg-gradient-to-br ${p.avatarBg} text-slate-950 font-black text-xs flex items-center justify-center shadow ${avRing}">
               ${p.avatarEmoji || getInitials(p.name)}
             </div>
             ${net ? `<span class="net-dot ${isLeft ? 'net-dot-offline' : dotCls} absolute -bottom-0.5 -right-0.5" title="${isLeft ? 'Offline' : dotTitle}"></span>` : ''}
@@ -6168,7 +6485,7 @@
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1">
               <span class="text-[11px] font-bold truncate max-w-[68px] ${isCr ? 'creator-gold-name' : 'text-white'}">${escapeHtml(p.name)}</span>
-              ${isCr ? '<span class="creator-pill">👑</span>' : ''}
+              ${isCr ? '<span class="text-xs leading-none shrink-0" title="Creator">👑</span>' : isVip ? '<span class="text-xs leading-none shrink-0" title="VIP">⭐</span>' : ''}
               ${statusTag}
             </div>
             <div class="flex items-center gap-1.5 mt-0.5">
@@ -6382,7 +6699,7 @@
         } else {
           const remDays = getUsernameCooldownDaysLeft();
           cdEl.textContent = remDays > 0
-            ? `⏳ Next self-change in ${remDays} day${remDays > 1 ? 's' : ''} (or request @Nenduu)`
+            ? `⏳ Next change available in ${remDays} day${remDays > 1 ? 's' : ''}`
             : '✅ Username change available (once every 30 days)';
         }
       }
@@ -6420,9 +6737,20 @@
     const rk = getRankInfo(profile.xp || 0);
     applyCardSkin();
 
-    // Top bar & Profile Modal Creator VIP styling
-    document.getElementById('topProfileAvatar').classList.toggle('creator-avatar-ring', isCr);
+    // Top bar & Profile Modal Creator / VIP styling
+    const isVip = !isCr && Boolean(profile.isVip);
+    const topAvEl = document.getElementById('topProfileAvatar');
+    if (topAvEl) {
+      topAvEl.classList.toggle('creator-avatar-ring', isCr);
+      topAvEl.classList.toggle('vip-avatar-ring', isVip);
+    }
     document.getElementById('topProfileName').className = `max-w-[74px] truncate ${isCr ? 'creator-gold-name' : ''}`;
+    const topStatusEl = document.getElementById('topProfileStatusIcon');
+    if (topStatusEl) {
+      if (isCr) { topStatusEl.textContent = '👑'; topStatusEl.classList.remove('hidden'); }
+      else if (isVip) { topStatusEl.textContent = '⭐'; topStatusEl.classList.remove('hidden'); }
+      else { topStatusEl.textContent = ''; topStatusEl.classList.add('hidden'); }
+    }
     const cardEl = document.getElementById('profileModalCard');
     if (cardEl) cardEl.classList.toggle('creator-profile-card', isCr);
     const crBanner = document.getElementById('creatorProfileBanner');
@@ -6485,10 +6813,16 @@
     }
 
     // Apply Shop Avatar Frame (when not Creator)
-    const topAv = document.getElementById('topProfileAvatar');
-    topAv.classList.remove('frame-emerald_glow', 'frame-cyber_ring', 'frame-fire_aura');
-    if (!isCr && profile.activeFrame && profile.activeFrame !== 'none') {
-      topAv.classList.add('frame-' + profile.activeFrame);
+    const topPill = document.getElementById('btnProfile');
+    if (topPill) {
+      topPill.classList.remove('frame-emerald_glow', 'frame-cyber_ring', 'frame-fire_aura', 'frame-amethyst_pulse', 'frame-diamond_frost');
+      if (profile.activeFrame && profile.activeFrame !== 'none') {
+        topPill.classList.add('frame-' + profile.activeFrame);
+      }
+    }
+    const topAvClean = document.getElementById('topProfileAvatar');
+    if (topAvClean) {
+      topAvClean.classList.remove('frame-emerald_glow', 'frame-cyber_ring', 'frame-fire_aura', 'frame-amethyst_pulse', 'frame-diamond_frost');
     }
 
     // Render Recent 5 Matches History
@@ -6543,11 +6877,13 @@
 
     document.body.setAttribute('data-theme', config.theme || 'emerald');
     const surf = document.getElementById('tableSurface');
-    surf.classList.remove('theme-midnight', 'theme-crimson', 'theme-vegas_neon', 'theme-royal_marble');
+    surf.classList.remove('theme-midnight', 'theme-crimson', 'theme-vegas_neon', 'theme-royal_marble', 'theme-cyber_matrix', 'theme-sunset_gold');
     if (config.theme === 'midnight') surf.classList.add('theme-midnight');
     if (config.theme === 'crimson') surf.classList.add('theme-crimson');
     if (config.theme === 'vegas_neon') surf.classList.add('theme-vegas_neon');
     if (config.theme === 'royal_marble') surf.classList.add('theme-royal_marble');
+    if (config.theme === 'cyber_matrix') surf.classList.add('theme-cyber_matrix');
+    if (config.theme === 'sunset_gold') surf.classList.add('theme-sunset_gold');
 
     if (!G) {
       const lobbyGlows = {
@@ -6826,6 +7162,8 @@
       closeAuthModal();
     });
     document.getElementById('btnSubmitSignup').addEventListener('click', () => { sfx.tap(); handleAccountSignup(); });
+    document.getElementById('btnOpenSecQPicker')?.addEventListener('click', () => { sfx.tap(); openSecQPickerModal(); });
+    document.getElementById('btnCloseSecQPicker')?.addEventListener('click', () => { sfx.tap(); document.getElementById('secQPickerModal')?.classList.add('hidden'); });
     document.querySelectorAll('.pw-eye-btn').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.preventDefault();
@@ -6902,6 +7240,8 @@
     document.getElementById('btnCloseDaily').addEventListener('click', () => { sfx.tap(); document.getElementById('dailyBonusModal').classList.add('hidden'); });
     document.getElementById('btnClaimDaily').addEventListener('click', () => { sfx.tap(); claimDailyBonus(); });
     document.getElementById('btnOpenShop').addEventListener('click', () => { sfx.tap(); openShopModal(); });
+    document.getElementById('btnShopConfirmNo')?.addEventListener('click', () => { sfx.tap(); pendingShopPurchase = null; document.getElementById('shopConfirmModal')?.classList.add('hidden'); });
+    document.getElementById('btnShopConfirmYes')?.addEventListener('click', () => { executePendingShopPurchase(); });
     document.getElementById('btnCloseShop').addEventListener('click', () => { sfx.tap(); document.getElementById('shopModal').classList.add('hidden'); });
     document.getElementById('btnSortHand').addEventListener('click', () => {
       sfx.tap();
@@ -7001,12 +7341,12 @@
       document.getElementById('profileModal').classList.add('hidden');
     };
     document.getElementById('btnProfile').addEventListener('click', openProfile);
+    document.getElementById('btnSyncServer')?.addEventListener('click', () => { sfx.tap(); fetchGlobalSystemState(true); });
     document.getElementById('btnCloseProfile').addEventListener('click', closeProfile);
     document.getElementById('btnOpenChangeUsername')?.addEventListener('click', () => { sfx.tap(); openChangeUsernameModal(); });
     document.getElementById('btnCloseChangeUsername')?.addEventListener('click', () => { sfx.tap(); document.getElementById('changeUsernameModal').classList.add('hidden'); });
     document.getElementById('cuNewUsername')?.addEventListener('input', scheduleChangeUsernameCheck);
     document.getElementById('btnSubmitChangeUsername')?.addEventListener('click', () => { sfx.tap(); handleSelfChangeUsername(); });
-    document.getElementById('btnSubmitRenameRequest')?.addEventListener('click', () => { sfx.tap(); handleSendRenameRequest(); });
 
     document.getElementById('btnDismissAnnouncement')?.addEventListener('click', () => {
       sfx.tap();
@@ -7049,21 +7389,48 @@
       showToast('🧹', cleared ? `Cleared ${cleared} old room(s)!` : 'No stale rooms found.');
       refreshCreatorAdminData();
     });
-    document.getElementById('btnAdminForceRename')?.addEventListener('click', async () => {
+    document.getElementById('btnAdminInlineRename')?.addEventListener('click', async () => {
       sfx.tap();
-      const oldU = document.getElementById('adminForceOldUser')?.value.trim();
-      const newU = document.getElementById('adminForceNewUser')?.value.trim();
+      if (!adminSelectedUserKey || !adminCacheAccounts[adminSelectedUserKey]) return;
+      const newU = document.getElementById('adminInlineNewUser')?.value.trim();
+      if (!newU) { sfx.invalid(); showToast('⚠️', 'Enter a new username first!'); return; }
+      const oldDisplay = adminCacheAccounts[adminSelectedUserKey].username;
       try {
-        await migrateAccountUsername(oldU, newU, true);
-        document.getElementById('adminForceOldUser').value = '';
-        document.getElementById('adminForceNewUser').value = '';
-        showToast('⚡', `Renamed @${oldU} → @${newU}!`);
-        refreshCreatorAdminData();
+        const migrated = await migrateAccountUsername(adminSelectedUserKey, newU, true);
+        adminSelectedUserKey = migrated.usernameKey;
+        document.getElementById('adminInlineNewUser').value = '';
+        showToast('✏️', `Renamed @${oldDisplay} → @${migrated.username}!`);
+        await refreshCreatorAdminData();
+        renderAdminSelectedPlayer();
       } catch (err) {
         sfx.invalid();
         showToast('⚠️', err.message || 'Rename failed.');
       }
     });
+    document.getElementById('btnInspectManagePlayer')?.addEventListener('click', () => {
+      sfx.tap();
+      const uKey = document.getElementById('btnInspectManagePlayer')?.getAttribute('data-target-user');
+      if (uKey) openAdminManageForUser(uKey);
+    });
+    document.getElementById('btnOpenContactCreator')?.addEventListener('click', () => { sfx.tap(); openContactCreatorModal(); });
+    document.getElementById('btnCloseContactCreator')?.addEventListener('click', () => { sfx.tap(); document.getElementById('contactCreatorModal')?.classList.add('hidden'); });
+    document.getElementById('contactCreatorMsg')?.addEventListener('input', (e) => {
+      const cnt = document.getElementById('contactCharCount');
+      if (cnt) cnt.textContent = `${e.target.value.length} / 150`;
+    });
+    document.querySelectorAll('[data-quick-msg]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sfx.tap();
+        const ta = document.getElementById('contactCreatorMsg');
+        if (ta) {
+          ta.value = btn.getAttribute('data-quick-msg').slice(0, 150);
+          ta.focus();
+          const cnt = document.getElementById('contactCharCount');
+          if (cnt) cnt.textContent = `${ta.value.length} / 150`;
+        }
+      });
+    });
+    document.getElementById('btnSendContactMsg')?.addEventListener('click', () => { sfx.tap(); handleSendContactMsg(); });
     document.getElementById('adminPlayerSearch')?.addEventListener('input', renderAdminPlayersList);
     document.getElementById('btnAdminBackToPlayers')?.addEventListener('click', () => { sfx.tap(); closeAdminPlayerDetail(); });
     document.getElementById('btnAdminGiftCoins')?.addEventListener('click', async () => {
@@ -7071,7 +7438,7 @@
       if (!adminSelectedUserKey || !adminCacheAccounts[adminSelectedUserKey]) return;
       const amt = Math.max(10, Math.min(50000, parseInt(document.getElementById('adminGiftCoinsInput')?.value, 10) || 250));
       const cur = Number(adminCacheAccounts[adminSelectedUserKey].coins) || 0;
-      await fbRequest(`accounts/${adminSelectedUserKey}`, 'PATCH', { coins: cur + amt, updatedAt: Date.now() }).catch(() => {});
+      await fbRequest(`accounts/${adminSelectedUserKey}`, 'PATCH', { coins: cur + amt, adminUpdatedAt: Date.now(), updatedAt: Date.now() }).catch(() => {});
       showToast('🎁', `Gifted +${amt} UNO Coins to @${adminCacheAccounts[adminSelectedUserKey].username}!`);
       refreshCreatorAdminData();
     });
@@ -7079,14 +7446,14 @@
       sfx.tap();
       if (!adminSelectedUserKey || !adminCacheAccounts[adminSelectedUserKey]) return;
       const nextVip = !Boolean(adminCacheAccounts[adminSelectedUserKey].isVip);
-      await fbRequest(`accounts/${adminSelectedUserKey}`, 'PATCH', { isVip: nextVip, updatedAt: Date.now() }).catch(() => {});
+      await fbRequest(`accounts/${adminSelectedUserKey}`, 'PATCH', { isVip: nextVip, adminUpdatedAt: Date.now(), updatedAt: Date.now() }).catch(() => {});
       showToast('⭐', nextVip ? `VIP Badge granted to @${adminCacheAccounts[adminSelectedUserKey].username}!` : 'VIP Badge revoked.');
       refreshCreatorAdminData();
     });
     document.getElementById('btnAdminResetStats')?.addEventListener('click', async () => {
       sfx.tap();
       if (!adminSelectedUserKey || !adminCacheAccounts[adminSelectedUserKey]) return;
-      await fbRequest(`accounts/${adminSelectedUserKey}`, 'PATCH', { games: 0, wins: 0, points: 0, xp: 0, streak: 0, bestStreak: 0, updatedAt: Date.now() }).catch(() => {});
+      await fbRequest(`accounts/${adminSelectedUserKey}`, 'PATCH', { games: 0, wins: 0, points: 0, xp: 0, streak: 0, bestStreak: 0, adminUpdatedAt: Date.now(), updatedAt: Date.now() }).catch(() => {});
       showToast('🔄', `Stats reset for @${adminCacheAccounts[adminSelectedUserKey].username}.`);
       refreshCreatorAdminData();
     });
@@ -7102,6 +7469,7 @@
       await fbRequest(`accounts/${adminSelectedUserKey}`, 'PATCH', {
         banned: nextBan,
         banReason: nextBan ? 'Suspended by Game Creator' : null,
+        adminUpdatedAt: Date.now(),
         updatedAt: Date.now()
       }).catch(() => {});
       showToast(nextBan ? '🚫' : '✅', nextBan ? `Banned @${adminCacheAccounts[adminSelectedUserKey].username}` : `Unbanned @${adminCacheAccounts[adminSelectedUserKey].username}`);
@@ -7520,6 +7888,8 @@
     document.getElementById('passCurtain').classList.add('hidden');
     document.getElementById('btnLobby').classList.add('hidden');
     document.getElementById('btnProfile').classList.remove('hidden');
+    document.getElementById('btnSyncServer')?.classList.remove('hidden');
+    document.getElementById('btnOpenCreatorAdmin')?.classList.toggle('hidden', !isMeCreator());
     document.getElementById('headerBrandTitle').classList.remove('hidden');
     document.getElementById('liveRoomBadge').classList.add('hidden');
     document.getElementById('lobbyView').classList.remove('hidden');
@@ -7612,29 +7982,25 @@
     }
     const remDays = getUsernameCooldownDaysLeft();
     document.getElementById('cuCurrentLabel').textContent = `Current: @${profile.displayUsername || profile.username}`;
-    document.getElementById('cuNewUsername').value = '';
-    document.getElementById('cuRequestReason').value = '';
+    const inp = document.getElementById('cuNewUsername');
+    inp.value = '';
     document.getElementById('cuUserBadge').classList.add('hidden');
     document.getElementById('cuUserStatus').className = 'text-[10px] text-slate-400 mt-0.5';
     document.getElementById('cuUserStatus').textContent = '3–18 characters (letters, numbers, underscore)';
     document.getElementById('cuErrorBox').classList.add('hidden');
 
     const cdBox = document.getElementById('cuCooldownNotice');
-    const reqWrap = document.getElementById('cuRequestReasonWrap');
     const btnSelf = document.getElementById('btnSubmitChangeUsername');
-    const btnReq = document.getElementById('btnSubmitRenameRequest');
 
     if (remDays > 0 && !isMeCreator()) {
-      cdBox.textContent = `⏳ You already changed your username recently. Next self-change opens in ${remDays} day${remDays > 1 ? 's' : ''}. Need an urgent change? Send a request to Creator @Nenduu below!`;
+      cdBox.textContent = `🔒 Username can only be changed once every 30 days. Next change unlocks in ${remDays} day${remDays > 1 ? 's' : ''}.`;
       cdBox.classList.remove('hidden');
-      reqWrap.classList.remove('hidden');
-      btnSelf.classList.add('hidden');
-      btnReq.classList.remove('hidden');
+      inp.disabled = true;
+      btnSelf.disabled = true;
     } else {
       cdBox.classList.add('hidden');
-      reqWrap.classList.add('hidden');
-      btnSelf.classList.remove('hidden');
-      btnReq.classList.add('hidden');
+      inp.disabled = false;
+      btnSelf.disabled = false;
     }
     document.getElementById('changeUsernameModal').classList.remove('hidden');
   }
@@ -7710,48 +8076,10 @@
     }
   }
 
-  async function handleSendRenameRequest() {
-    const errBox = document.getElementById('cuErrorBox');
-    const btn = document.getElementById('btnSubmitRenameRequest');
-    errBox.classList.add('hidden');
-    const newRaw = document.getElementById('cuNewUsername').value.trim();
-    const reason = document.getElementById('cuRequestReason').value.trim();
-    if (!/^[a-zA-Z0-9_]{3,18}$/.test(newRaw) || isCreatorUsername(newRaw)) {
-      sfx.invalid();
-      errBox.textContent = 'Please enter a valid available username (3–18 chars).';
-      errBox.classList.remove('hidden');
-      return;
-    }
-    btn.disabled = true;
-    const orig = btn.textContent;
-    btn.textContent = '⏳ Sending...';
-    try {
-      const existing = await fbRequest(`accounts/${newRaw.toLowerCase()}`, 'GET');
-      if (existing && !(existing.deleteAfter && Date.now() >= existing.deleteAfter)) {
-        throw new Error(`@${newRaw} is already taken!`);
-      }
-      await fbRequest(`admin/renameRequests/${profile.username}`, 'PUT', {
-        currentKey: profile.username,
-        currentDisplay: profile.displayUsername || profile.username,
-        requestedUsername: newRaw,
-        reason: reason || 'Requested early username change',
-        createdAt: Date.now()
-      });
-      document.getElementById('changeUsernameModal').classList.add('hidden');
-      showToast('📩', 'Request sent to Creator @Nenduu!');
-    } catch (err) {
-      sfx.invalid();
-      errBox.textContent = err.message || 'Failed to send request.';
-      errBox.classList.remove('hidden');
-    } finally {
-      btn.disabled = false;
-      btn.textContent = orig;
-    }
-  }
 
   // ---- CREATOR ADMIN PANEL ----
   function switchAdminTab(tab) {
-    ['live', 'rename', 'players', 'broadcast'].forEach((tName) => {
+    ['live', 'inbox', 'players', 'broadcast'].forEach((tName) => {
       const pane = document.getElementById('adminPane' + tName.charAt(0).toUpperCase() + tName.slice(1));
       if (pane) pane.classList.toggle('hidden', tName !== tab);
     });
@@ -7792,11 +8120,11 @@
       ]);
       adminCacheAccounts = accounts || {};
       adminCacheRooms = rooms || {};
-      adminCacheRequests = (adminNode && adminNode.renameRequests) ? adminNode.renameRequests : {};
+      adminCacheRequests = (adminNode && adminNode.inbox) ? adminNode.inbox : {};
 
       const accList = Object.values(adminCacheAccounts).filter(a => a && a.username);
       const roomKeys = Object.keys(adminCacheRooms || {});
-      const reqList = Object.values(adminCacheRequests || {}).filter(r => r && r.currentKey);
+      const reqList = Object.values(adminCacheRequests || {}).filter(r => r && r.message);
 
       document.getElementById('adminStatPlayers').textContent = accList.length;
       document.getElementById('adminStatRooms').textContent = roomKeys.length;
@@ -7888,51 +8216,139 @@
   }
 
   function renderAdminRequestsList() {
-    const el = document.getElementById('adminRequestsList');
+    const el = document.getElementById('adminInboxList');
     if (!el) return;
-    const reqs = Object.values(adminCacheRequests || {}).filter(r => r && r.currentKey);
-    if (reqs.length === 0) {
-      el.innerHTML = '<div class="text-[11px] text-slate-400 text-center py-2">✨ No pending username change requests.</div>';
+    const msgs = Object.entries(adminCacheRequests || {})
+      .map(([id, m]) => ({ id, ...(m || {}) }))
+      .filter(m => m && m.message)
+      .sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+
+    if (msgs.length === 0) {
+      el.innerHTML = '<div class="text-[11px] text-slate-400 text-center py-3">✨ Inbox is clear — no player messages!</div>';
       return;
     }
-    el.innerHTML = reqs.map((r) => `
-      <div class="rounded-xl bg-black/40 border border-amber-400/25 p-2.5 space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <div class="text-xs font-black text-white">@${escapeHtml(r.currentDisplay || r.currentKey)} → <span class="text-emerald-300">@${escapeHtml(r.requestedUsername)}</span></div>
-        </div>
-        <div class="text-[10px] text-slate-300">${escapeHtml(r.reason || '')}</div>
-        <div class="grid grid-cols-2 gap-1.5">
-          <button type="button" data-approve-req="${escapeHtml(r.currentKey)}" data-req-new="${escapeHtml(r.requestedUsername)}" class="py-1.5 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-400/45 text-emerald-200 font-black text-[11px] transition">✅ Approve</button>
-          <button type="button" data-reject-req="${escapeHtml(r.currentKey)}" class="py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 font-black text-[11px] transition">❌ Reject</button>
-        </div>
-      </div>`).join('');
+    el.innerHTML = msgs.map((m) => {
+      const dt = m.createdAt ? new Date(m.createdAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+      const uKey = (m.usernameKey || m.username || '').toLowerCase();
+      return `
+        <div class="rounded-xl bg-black/40 border border-amber-400/25 p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" data-inbox-manage="${escapeHtml(uKey)}" class="flex items-center gap-1.5 text-left group">
+              <span class="text-sm">${m.avatar || '😎'}</span>
+              <span class="text-xs font-black text-amber-300 group-hover:underline">@${escapeHtml(m.username || uKey)}</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-amber-400/20 text-amber-200 text-[9px] font-black">Manage ›</span>
+            </button>
+            <span class="text-[9px] text-slate-400 font-semibold shrink-0">${escapeHtml(dt)}</span>
+          </div>
+          <div class="text-xs text-slate-100 font-semibold leading-relaxed break-words">${escapeHtml(m.message)}</div>
+          <div class="flex justify-end">
+            <button type="button" data-inbox-del="${escapeHtml(m.id)}" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 font-black text-[10px] transition">✅ Mark Done</button>
+          </div>
+        </div>`;
+    }).join('');
 
-    el.querySelectorAll('[data-approve-req]').forEach((btn) => {
-      btn.addEventListener('click', async () => {
+    el.querySelectorAll('[data-inbox-manage]').forEach((btn) => {
+      btn.addEventListener('click', () => {
         sfx.tap();
-        const oldK = btn.getAttribute('data-approve-req');
-        const newU = btn.getAttribute('data-req-new');
-        btn.disabled = true;
-        try {
-          await migrateAccountUsername(oldK, newU, true);
-          showToast('✅', `Approved: @${oldK} → @${newU}`);
-          refreshCreatorAdminData();
-        } catch (err) {
-          sfx.invalid();
-          showToast('⚠️', err.message || 'Could not approve.');
-          btn.disabled = false;
-        }
+        const uKey = btn.getAttribute('data-inbox-manage');
+        if (uKey) openAdminManageForUser(uKey);
       });
     });
-    el.querySelectorAll('[data-reject-req]').forEach((btn) => {
+    el.querySelectorAll('[data-inbox-del]').forEach((btn) => {
       btn.addEventListener('click', async () => {
         sfx.tap();
-        const oldK = btn.getAttribute('data-reject-req');
-        await fbRequest(`admin/renameRequests/${oldK}`, 'DELETE').catch(() => {});
-        showToast('❌', `Rejected request from @${oldK}`);
+        const id = btn.getAttribute('data-inbox-del');
+        await fbRequest(`admin/inbox/${id}`, 'DELETE').catch(() => {});
+        showToast('✅', 'Message marked done & cleared.');
         refreshCreatorAdminData();
       });
     });
+  }
+
+  async function openAdminManageForUser(usernameKey) {
+    if (!isMeCreator() || !usernameKey) return;
+    if (isDeviceOffline()) { sfx.invalid(); showToast('📡', t('netOffline')); return; }
+    const key = String(usernameKey).toLowerCase();
+    document.getElementById('playerInspectModal')?.classList.add('hidden');
+    document.getElementById('leaderboardModal')?.classList.add('hidden');
+    document.getElementById('profileModal')?.classList.add('hidden');
+    document.getElementById('creatorAdminModal')?.classList.remove('hidden');
+    switchAdminTab('players');
+    if (!adminCacheAccounts[key]) {
+      await refreshCreatorAdminData();
+    }
+    if (!adminCacheAccounts[key]) {
+      showToast('⚠️', `Account @${key} not found.`);
+      return;
+    }
+    adminSelectedUserKey = key;
+    renderAdminSelectedPlayer();
+  }
+
+  function openContactCreatorModal() {
+    if (profile.authMode !== 'account' || !profile.username) {
+      sfx.invalid();
+      showToast('🔐', 'Please sign in to send a message to @Nenduu.');
+      return;
+    }
+    if (isDeviceOffline()) {
+      sfx.invalid();
+      showToast('📡', t('netOffline'));
+      return;
+    }
+    document.getElementById('settingsModal')?.classList.add('hidden');
+    const ta = document.getElementById('contactCreatorMsg');
+    if (ta) ta.value = '';
+    const cnt = document.getElementById('contactCharCount');
+    if (cnt) cnt.textContent = '0 / 150';
+    document.getElementById('contactErrorBox')?.classList.add('hidden');
+    document.getElementById('contactCreatorModal')?.classList.remove('hidden');
+  }
+
+  async function handleSendContactMsg() {
+    const errBox = document.getElementById('contactErrorBox');
+    const btn = document.getElementById('btnSendContactMsg');
+    const ta = document.getElementById('contactCreatorMsg');
+    errBox.classList.add('hidden');
+    const msg = (ta?.value || '').trim();
+    if (msg.length < 4) {
+      sfx.invalid();
+      errBox.textContent = 'Please write at least 4 characters.';
+      errBox.classList.remove('hidden');
+      return;
+    }
+    const lastSent = Number(localStorage.getItem('uno_last_contact_ts') || 0);
+    if (!isMeCreator() && Date.now() - lastSent < 10 * 60 * 1000) {
+      const mins = Math.ceil((10 * 60 * 1000 - (Date.now() - lastSent)) / 60000);
+      sfx.invalid();
+      errBox.textContent = `⏳ Please wait ${mins} min before sending another message.`;
+      errBox.classList.remove('hidden');
+      return;
+    }
+    btn.disabled = true;
+    const orig = btn.textContent;
+    btn.textContent = '⏳ Sending...';
+    try {
+      const msgId = `msg_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      await fbRequest(`admin/inbox/${msgId}`, 'PUT', {
+        id: msgId,
+        usernameKey: profile.username,
+        username: profile.displayUsername || profile.username,
+        avatar: profile.avatar || '😎',
+        message: msg.slice(0, 150),
+        createdAt: Date.now()
+      });
+      localStorage.setItem('uno_last_contact_ts', String(Date.now()));
+      document.getElementById('contactCreatorModal')?.classList.add('hidden');
+      showToast('📩', 'Message sent to Creator @Nenduu!');
+    } catch (_) {
+      sfx.invalid();
+      errBox.textContent = 'Could not send message. Check internet connection.';
+      errBox.classList.remove('hidden');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = orig;
+    }
   }
 
   function renderAdminPlayersList() {
@@ -8030,10 +8446,19 @@
     if (modGrid) {
       modGrid.className = isCr ? 'grid grid-cols-1 gap-1.5' : 'grid grid-cols-3 gap-1.5';
     }
+    const renRow = document.getElementById('adminInlineRenameRow');
+    if (renRow) renRow.classList.toggle('hidden', isCr);
+    const renInp = document.getElementById('adminInlineNewUser');
+    if (renInp) renInp.value = '';
   }
 
-  async function fetchGlobalSystemState() {
-    if (isDeviceOffline()) return;
+  async function fetchGlobalSystemState(isManual = false) {
+    if (isDeviceOffline()) {
+      if (isManual) showToast('📡', t('netOffline'));
+      return;
+    }
+    const syncIcon = document.getElementById('syncServerIcon');
+    if (isManual && syncIcon) syncIcon.classList.add('spin-sync');
     try {
       const adminNode = await fbRequest('admin', 'GET', null, false, 5000).catch(() => null);
       if (adminNode) {
@@ -8080,7 +8505,7 @@
 
         // 3. Creator Pending Requests Badge
         if (isMeCreator()) {
-          const reqCount = adminNode.renameRequests ? Object.keys(adminNode.renameRequests).length : 0;
+          const reqCount = adminNode.inbox ? Object.keys(adminNode.inbox).length : 0;
           const badge = document.getElementById('adminReqCountBadge');
           if (badge) {
             badge.textContent = reqCount;
@@ -8099,13 +8524,31 @@
             return;
           }
           let changed = false;
-          if (typeof acc.coins === 'number' && acc.coins > (profile.coins || 0)) {
-            profile.coins = acc.coins;
-            changed = true;
-          }
+          const srvAdminTs = Number(acc.adminUpdatedAt) || 0;
+          const localAdminTs = Number(profile.lastAdminAppliedAt) || 0;
+          const forceAdminSync = isManual || (srvAdminTs > localAdminTs);
+
           if (Boolean(acc.isVip) !== Boolean(profile.isVip)) {
             profile.isVip = Boolean(acc.isVip);
             changed = true;
+          }
+          if (typeof acc.coins === 'number' && (forceAdminSync || acc.coins !== (profile.coins || 0))) {
+            if (forceAdminSync || acc.coins > (profile.coins || 0)) {
+              profile.coins = acc.coins;
+              changed = true;
+            }
+          }
+          if (forceAdminSync) {
+            if (typeof acc.games === 'number' && acc.games !== profile.games) { profile.games = acc.games; changed = true; }
+            if (typeof acc.wins === 'number' && acc.wins !== profile.wins) { profile.wins = acc.wins; changed = true; }
+            if (typeof acc.points === 'number' && acc.points !== profile.points) { profile.points = acc.points; changed = true; }
+            if (typeof acc.xp === 'number' && acc.xp !== (profile.xp || 0)) { profile.xp = acc.xp; changed = true; }
+            if (typeof acc.streak === 'number' && acc.streak !== (profile.streak || 0)) { profile.streak = acc.streak; changed = true; }
+            if (typeof acc.bestStreak === 'number' && acc.bestStreak !== (profile.bestStreak || 0)) { profile.bestStreak = acc.bestStreak; changed = true; }
+            if (srvAdminTs > localAdminTs) {
+              profile.lastAdminAppliedAt = srvAdminTs;
+              changed = true;
+            }
           }
           if (Number(acc.lastUsernameChangeAt) && Number(acc.lastUsernameChangeAt) !== Number(profile.lastUsernameChangeAt || 0)) {
             profile.lastUsernameChangeAt = Number(acc.lastUsernameChangeAt);
@@ -8115,10 +8558,19 @@
             persistAll();
             updateProfileUI();
             if (typeof updateDailyAndCoinPills === 'function') updateDailyAndCoinPills();
+            if (online.active) syncProfileToOnlineRoom();
           }
         }
       }
-    } catch (_) {}
+      if (isManual) {
+        sfx.tap();
+        showToast('✅', lang === 'bn' ? 'সার্ভার থেকে ফ্রেশ ডেটা আপডেট হয়েছে!' : 'Synced fresh data from server!');
+      }
+    } catch (_) {
+      if (isManual) showToast('⚠️', 'Could not reach server. Try again.');
+    } finally {
+      if (syncIcon) syncIcon.classList.remove('spin-sync');
+    }
   }
 
   window.onload = () => {
@@ -8128,11 +8580,9 @@
     setModeUI(isDeviceOffline() ? 'solo' : 'online');
     if (!profile.authMode) {
       openAuthModal('welcome');
-    } else if (profile.authMode === 'account') {
-      syncAccountToCloud();
     }
     purgeExpiredScheduledAccounts();
-    fetchGlobalSystemState();
+    fetchGlobalSystemState(false);
     setInterval(fetchGlobalSystemState, 45000);
   };
 })();

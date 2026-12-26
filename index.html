@@ -48,6 +48,47 @@
     --ui-grad-2: #e11d48;
   }
 
+  body[data-theme="vegas_neon"] {
+    --ui-accent: #c084fc;
+    --ui-accent-border: #e879f9;
+    --ui-accent-bg: rgba(192, 132, 252, 0.28);
+    --ui-accent-text: #f0abfc;
+    --ui-grad-1: #e879f9;
+    --ui-grad-2: #a855f7;
+  }
+
+  body[data-theme="royal_marble"] {
+    --ui-accent: #e2e8f0;
+    --ui-accent-border: #cbd5e1;
+    --ui-accent-bg: rgba(203, 213, 225, 0.24);
+    --ui-accent-text: #f1f5f9;
+    --ui-grad-1: #f8fafc;
+    --ui-grad-2: #94a3b8;
+  }
+
+  body[data-theme="cyber_matrix"] {
+    --ui-accent: #10b981;
+    --ui-accent-border: #2dd4bf;
+    --ui-accent-bg: rgba(45, 212, 191, 0.26);
+    --ui-accent-text: #5eead4;
+    --ui-grad-1: #34d399;
+    --ui-grad-2: #06b6d4;
+  }
+
+  body[data-theme="sunset_gold"] {
+    --ui-accent: #f59e0b;
+    --ui-accent-border: #fbbf24;
+    --ui-accent-bg: rgba(245, 158, 11, 0.28);
+    --ui-accent-text: #fde68a;
+    --ui-grad-1: #fbbf24;
+    --ui-grad-2: #ea580c;
+  }
+
+  .theme-accent-card {
+    border-color: var(--ui-accent-border) !important;
+    background: linear-gradient(135deg, var(--ui-accent-bg), rgba(15, 23, 42, 0.45)) !important;
+  }
+
   .theme-accent-active {
     background: var(--ui-accent-bg) !important;
     border-color: var(--ui-accent-border) !important;
@@ -601,31 +642,18 @@
     box-shadow: 0 0 10px rgba(251, 191, 36, 0.55);
     white-space: nowrap;
   }
-  @property --gold-angle {
-    syntax: '<angle>';
-    initial-value: 0deg;
-    inherits: false;
-  }
-  @keyframes goldBoundaryOrbit {
-    0% { --gold-angle: 0deg; }
-    100% { --gold-angle: 360deg; }
-  }
   .creator-avatar-ring {
     position: relative;
-    z-index: 1;
-    box-shadow: 0 0 14px rgba(251, 191, 36, 0.65) !important;
+    border-radius: 9999px !important;
+    box-shadow: 0 0 0 1.5px rgba(251, 191, 36, 0.85), 0 0 14px rgba(251, 191, 36, 0.65) !important;
   }
-  .creator-avatar-ring::before {
+  .creator-avatar-ring::after {
     content: "";
     position: absolute;
-    inset: -2.5px;
-    border-radius: inherit;
-    padding: 2.5px;
-    background: conic-gradient(from var(--gold-angle), #fbbf24 0deg, #fef08a 65deg, #f59e0b 140deg, rgba(251, 191, 36, 0.18) 235deg, #fef08a 315deg, #fbbf24 360deg);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    animation: goldBoundaryOrbit 2.8s linear infinite;
+    inset: -3.5px;
+    border-radius: 9999px;
+    border: 2px dashed rgba(254, 240, 138, 0.92);
+    animation: creatorRingSpin 6.5s linear infinite;
     pointer-events: none;
   }
   .vip-avatar-ring {
@@ -807,11 +835,8 @@
           <span>👑</span><span class="hidden sm:inline">Admin</span>
           <span id="adminReqCountBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center shadow">0</span>
         </button>
-        <button id="btnSyncServer" type="button" class="glass-soft hover:bg-white/15 w-8 h-8 rounded-xl text-xs font-bold text-emerald-300 transition flex items-center justify-center shrink-0" title="Refresh &amp; Sync with Server">
-          <span id="syncServerIcon">🔄</span>
-        </button>
         <button id="btnProfile" class="glass-soft hover:bg-white/15 pl-1.5 pr-2.5 py-1 rounded-xl text-xs font-bold text-white transition flex items-center gap-1.5" title="Player Profile">
-          <span id="topProfileAvatar" class="w-6 h-6 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-sm shadow">😎</span>
+          <span id="topProfileAvatar" class="w-6 h-6 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-sm shadow">😎</span>
           <span id="topProfileName" class="max-w-[74px] truncate">You</span>
           <span id="topProfileStatusIcon" class="hidden text-xs leading-none shrink-0"></span>
         </button>
@@ -849,7 +874,12 @@
         <!-- Header & Mini Card Fan -->
         <div class="flex items-center justify-between gap-4 pb-4 border-b border-white/10">
           <div>
-            <h2 id="lobbyTitle" class="text-2xl sm:text-3xl font-black tracking-tight text-white" style="font-family:'Outfit',sans-serif;">Create Your UNO Table</h2>
+            <div class="flex items-center justify-between gap-2">
+              <h2 id="lobbyTitle" class="text-2xl sm:text-3xl font-black tracking-tight text-white" style="font-family:'Outfit',sans-serif;">Create Your UNO Table</h2>
+              <button id="btnSyncServer" type="button" class="glass-soft hover:bg-white/15 w-8 h-8 rounded-xl text-xs font-bold text-emerald-300 border border-white/15 transition flex items-center justify-center shrink-0" title="Refresh &amp; Sync with Server">
+                <span id="syncServerIcon">🔄</span>
+              </button>
+            </div>
             <div class="flex flex-wrap items-center gap-1.5 mt-2">
               <button id="pillRuleSummary" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/15 text-[11px] font-semibold text-amber-200 transition">🏆 Official UNO</button>
               <button id="pillAiSummary" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/15 text-[11px] font-semibold text-sky-200 transition">🧠 Pro AI</button>
@@ -914,19 +944,19 @@
           <!-- Create / Join / Random Quick Match (Shown before joining a room) -->
           <div id="onlineCreateJoinBox" class="space-y-3">
             <!-- Quick Match (Random Online Players) -->
-            <div class="glass-soft rounded-2xl p-4 border border-emerald-400/35 bg-gradient-to-r from-emerald-500/10 via-transparent to-amber-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="glass-soft theme-accent-card rounded-2xl p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
               <div>
                 <div class="flex items-center gap-2">
                   <span class="text-sm font-black text-white" id="lblQuickMatchTitle">🎲 Random Online Match</span>
-                  <span class="px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-300 text-[10px] font-black uppercase">Live</span>
+                  <span class="px-2 py-0.5 rounded-full theme-accent-pill border text-[10px] font-black uppercase">Live</span>
                 </div>
                 <p class="text-[11px] text-slate-300 mt-0.5" id="lblQuickMatchDesc">Auto-match with real online players worldwide &amp; climb the Leaderboard.</p>
                 <div class="flex items-center gap-1.5 mt-2">
                   <button id="qmSize2" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border transition bg-white/5 border-white/15 text-slate-300">2 Players</button>
-                  <button id="qmSize4" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border transition bg-emerald-500/25 border-emerald-400 text-white">4 Players</button>
+                  <button id="qmSize4" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border transition theme-accent-active">4 Players</button>
                 </div>
               </div>
-              <button id="btnFindRandomMatch" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 hover:brightness-110 active:scale-[0.98] text-slate-950 font-black text-sm shadow-lg shadow-emerald-500/25 whitespace-nowrap transition">
+              <button id="btnFindRandomMatch" class="w-full sm:w-auto px-5 py-3 rounded-xl theme-accent-btn hover:brightness-110 active:scale-[0.98] font-black text-sm shadow-lg whitespace-nowrap transition">
                 🎲 Find Match
               </button>
             </div>
@@ -1379,9 +1409,12 @@
           </div>
         </div>
 
-        <div class="glass-soft rounded-2xl p-3">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-2">🎴 Card Back Skins</div>
-          <div id="cardSkinGrid" class="grid grid-cols-2 gap-1.5"></div>
+        <div class="glass-soft rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">🎴 Equipped Card Back</div>
+            <div id="profileEquippedSkinName" class="text-xs font-black text-amber-200 mt-0.5 truncate">🎴 Classic</div>
+          </div>
+          <button id="btnProfileOpenStore" type="button" class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-amber-200 font-extrabold text-[11px] shrink-0 transition">🛒 Change</button>
         </div>
 
         <div class="glass-soft rounded-2xl p-3">
@@ -1528,13 +1561,12 @@
           </div>
         </div>
 
-        <div class="glass-soft rounded-2xl p-3.5">
-          <div id="setLblTheme" class="text-xs sm:text-sm font-bold text-white mb-2">🎨 Table Theme</div>
-          <div class="grid grid-cols-3 gap-2">
-            <button id="themeEmerald" class="py-2 px-2 rounded-xl text-xs font-bold border transition bg-emerald-500/25 border-emerald-400 text-white">💚 Emerald</button>
-            <button id="themeMidnight" class="py-2 px-2 rounded-xl text-xs font-bold border transition bg-white/5 border-white/10 text-slate-300">💙 Midnight</button>
-            <button id="themeCrimson" class="py-2 px-2 rounded-xl text-xs font-bold border transition bg-white/5 border-white/10 text-slate-300">❤️ Crimson</button>
+        <div class="glass-soft rounded-2xl p-3.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div id="setLblTheme" class="text-xs sm:text-sm font-bold text-white">🎨 Table Theme</div>
+            <div id="settingsCurrentThemeName" class="text-[11px] theme-accent-text font-bold truncate">💚 Emerald (Free)</div>
           </div>
+          <button id="btnSettingsOpenStore" type="button" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-amber-200 font-extrabold text-xs whitespace-nowrap transition">🛒 Open Store</button>
         </div>
 
         <div class="glass-soft rounded-2xl p-3.5 border border-amber-400/25 flex items-center justify-between gap-3">
@@ -1985,6 +2017,10 @@
           </div>
         </div>
 
+        <div class="glass-soft rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">🎴 Card Back Skin</span>
+          <span id="inspectEquippedSkin" class="text-xs font-black text-amber-200">🎴 Classic</span>
+        </div>
         <div class="glass-soft rounded-2xl p-3">
           <div class="text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">🏅 Unlocked Badges</div>
           <div id="inspectBadges" class="flex flex-wrap gap-1.5"></div>
@@ -2395,6 +2431,9 @@
   }
 
   const SHOP_THEMES = [
+    { id: 'emerald', label: '💚 Emerald', cost: 0 },
+    { id: 'midnight', label: '💙 Midnight', cost: 0 },
+    { id: 'crimson', label: '❤️ Crimson', cost: 0 },
     { id: 'vegas_neon', label: '💜 Vegas Neon', cost: 600 },
     { id: 'royal_marble', label: '🤍 Royal Marble', cost: 900 },
     { id: 'cyber_matrix', label: '💚 Cyber Matrix', cost: 1200 },
@@ -2481,7 +2520,7 @@
 
     const thGrid = document.getElementById('shopThemesGrid');
     thGrid.innerHTML = SHOP_THEMES.map(item => {
-      const owned = isCr || (profile.ownedThemes || []).includes(item.id);
+      const owned = item.cost === 0 || isCr || (profile.ownedThemes || []).includes(item.id);
       const active = config.theme === item.id;
       return `<button data-shop-theme="${item.id}" class="p-2.5 rounded-xl border text-left transition ${active ? 'bg-emerald-500/25 border-emerald-400 text-white' : 'bg-white/5 border-white/15 text-slate-200 hover:bg-white/15'}">
         <div class="text-xs font-extrabold">${item.label}</div>
@@ -2492,7 +2531,7 @@
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-shop-theme');
         const item = SHOP_THEMES.find(x => x.id === id);
-        const owned = isCr || (profile.ownedThemes || []).includes(id);
+        const owned = (item && item.cost === 0) || isCr || (profile.ownedThemes || []).includes(id);
         if (!owned) {
           sfx.tap();
           openShopConfirmModal({ type: 'theme', id, label: item.label, cost: item.cost });
@@ -4603,6 +4642,9 @@
     nameEl.className = `text-lg font-black truncate ${isCr ? 'creator-gold-name' : 'text-white'}`;
 
     document.getElementById('inspectHandle').textContent = data.username ? `@${data.username}` : (data.isAI ? '🤖 AI Bot' : '🎮 Guest Player');
+    const inspSk = CARD_SKINS.find(s => s.id === (data.cardSkin || 'classic')) || CARD_SKINS[0];
+    const inspSkEl = document.getElementById('inspectEquippedSkin');
+    if (inspSkEl) inspSkEl.textContent = inspSk.label;
     document.getElementById('inspectRankPill').textContent = isCr ? `👑 Creator • ${rk.icon} ${rk.name} (${rk.xp} XP)` : `${rk.icon} ${rk.name} • ${rk.xp} XP`;
     document.getElementById('inspectWins').textContent = `${wins} / ${games}`;
     document.getElementById('inspectPoints').textContent = Number(data.points) || 0;
@@ -6781,25 +6823,10 @@
     });
 
     // Card Back Skins Picker
-    const skinGrid = document.getElementById('cardSkinGrid');
-    if (skinGrid) {
-      skinGrid.innerHTML = CARD_SKINS.map(sk => {
-        const unlocked = isSkinUnlocked(sk);
-        const active = profile.cardSkin === sk.id;
-        return `<button data-skin="${sk.id}" ${unlocked ? '' : 'disabled'} class="px-2.5 py-2 rounded-xl text-xs font-bold border transition text-left flex items-center justify-between ${active ? 'bg-amber-400/25 border-amber-400 text-white' : unlocked ? 'bg-white/5 border-white/15 text-slate-200 hover:bg-white/15' : 'bg-black/30 border-white/5 text-slate-500 cursor-not-allowed'}">
-          <span>${sk.label}</span>
-          <span class="text-[9px] font-black">${active ? '✓' : unlocked ? 'Use' : `🔒 ${sk.minWins}W`}</span>
-        </button>`;
-      }).join('');
-      skinGrid.querySelectorAll('[data-skin]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          sfx.tap();
-          profile.cardSkin = btn.getAttribute('data-skin');
-          persistAll();
-          updateProfileUI();
-          syncAccountToCloud();
-        });
-      });
+    const eqSkinEl = document.getElementById('profileEquippedSkinName');
+    if (eqSkinEl) {
+      const skObj = CARD_SKINS.find(s => s.id === profile.cardSkin) || CARD_SKINS[0];
+      eqSkinEl.textContent = skObj.label;
     }
 
     // Achievements Grid
@@ -6889,20 +6916,22 @@
       const lobbyGlows = {
         emerald: ['rgba(46, 213, 115, 0.30)', '#2ed573'],
         midnight: ['rgba(59, 130, 246, 0.34)', '#3b82f6'],
-        crimson: ['rgba(244, 63, 94, 0.34)', '#f43f5e']
+        crimson: ['rgba(244, 63, 94, 0.34)', '#f43f5e'],
+        vegas_neon: ['rgba(192, 132, 252, 0.36)', '#c084fc'],
+        royal_marble: ['rgba(203, 213, 225, 0.32)', '#cbd5e1'],
+        cyber_matrix: ['rgba(45, 212, 191, 0.35)', '#2dd4bf'],
+        sunset_gold: ['rgba(245, 158, 11, 0.36)', '#f59e0b']
       };
       const [gGlow, gCol] = lobbyGlows[config.theme] || lobbyGlows.emerald;
       document.documentElement.style.setProperty('--active-glow', gGlow);
       document.documentElement.style.setProperty('--active-color', gCol);
     }
 
-    const thIdle = 'py-2 px-2 rounded-xl text-xs font-bold border transition bg-white/5 border-white/10 text-slate-300 hover:bg-white/10';
-    document.getElementById('themeEmerald').className = config.theme === 'emerald'
-      ? 'py-2 px-2 rounded-xl text-xs font-bold border transition bg-emerald-500/30 border-emerald-400 text-white' : thIdle;
-    document.getElementById('themeMidnight').className = config.theme === 'midnight'
-      ? 'py-2 px-2 rounded-xl text-xs font-bold border transition bg-blue-500/30 border-blue-400 text-white' : thIdle;
-    document.getElementById('themeCrimson').className = config.theme === 'crimson'
-      ? 'py-2 px-2 rounded-xl text-xs font-bold border transition bg-rose-500/30 border-rose-400 text-white' : thIdle;
+    const curThEl = document.getElementById('settingsCurrentThemeName');
+    if (curThEl) {
+      const thObj = SHOP_THEMES.find(x => x.id === config.theme) || SHOP_THEMES[0];
+      curThEl.textContent = `${thObj.label}${thObj.cost === 0 ? ' (Free)' : ' (Premium)'}`;
+    }
 
     const fmOn = 'py-2 px-2.5 rounded-xl text-xs font-bold border transition bg-amber-500/25 border-amber-400 text-white';
     const fmOff = 'py-2 px-2.5 rounded-xl text-xs font-bold border transition bg-white/5 border-white/10 text-slate-300 hover:bg-white/10';
@@ -7583,9 +7612,16 @@
       const names = { emerald: 'Emerald 💚', midnight: 'Midnight 💙', crimson: 'Crimson ❤️' };
       showToast('🎨', `Theme: ${names[th] || th}`);
     };
-    document.getElementById('themeEmerald').addEventListener('click', () => setTheme('emerald'));
-    document.getElementById('themeMidnight').addEventListener('click', () => setTheme('midnight'));
-    document.getElementById('themeCrimson').addEventListener('click', () => setTheme('crimson'));
+    document.getElementById('btnSettingsOpenStore')?.addEventListener('click', () => {
+      sfx.tap();
+      document.getElementById('settingsModal')?.classList.add('hidden');
+      openShopModal();
+    });
+    document.getElementById('btnProfileOpenStore')?.addEventListener('click', () => {
+      sfx.tap();
+      document.getElementById('profileModal')?.classList.add('hidden');
+      openShopModal();
+    });
 
     // Quick Music & Settings Toggles
     const handleToggleBgm = () => {

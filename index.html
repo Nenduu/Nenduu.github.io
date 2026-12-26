@@ -835,6 +835,17 @@
       color: #fef08a;
       box-shadow: 0 0 12px rgba(251,191,36,0.28);
     }
+
+    html, body, *, *::before, *::after {
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+    }
+    *::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+      background: transparent !important;
+    }
 </style>
 </head>
 <body>
@@ -880,29 +891,14 @@
       </div>
     </header>
 
-    <!-- GLOBAL LIVE ANNOUNCEMENT BANNER + REOPEN PILL -->
-    <div id="globalAnnouncementBanner" class="hidden w-full px-3 sm:px-5 pt-1.5 z-20">
-      <div id="globalAnnouncementBox" class="max-w-2xl mx-auto rounded-2xl px-3.5 py-2.5 border shadow-lg backdrop-blur-[3px] transition">
-        <div class="flex items-start justify-between gap-2">
-          <div class="min-w-0 flex-1 space-y-1">
-            <div class="flex items-center gap-1.5">
-              <span id="globalAnnouncementTag" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border">
-                <span id="globalAnnouncementIcon">🎉</span>
-                <span id="globalAnnouncementTypeLabel">EVENT</span>
-              </span>
-            </div>
-            <div id="globalAnnouncementText" class="text-xs sm:text-[13px] font-extrabold leading-snug break-words"></div>
-          </div>
-          <button id="btnDismissAnnouncement" type="button" class="w-6 h-6 rounded-lg bg-black/30 hover:bg-black/50 text-white/85 text-[11px] font-bold flex items-center justify-center shrink-0 transition" title="Dismiss">✕</button>
-        </div>
-      </div>
-    </div>
-    <div id="globalAnnouncementPillWrap" class="hidden w-full px-3 sm:px-5 pt-1 z-20">
-      <div class="max-w-2xl mx-auto flex justify-start">
-        <button id="btnReopenAnnouncement" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-black shadow-md transition active:scale-95">
-          <span id="reopenAnnounceIcon">🎉</span>
-          <span id="reopenAnnounceLabel">Event Notice</span>
-          <span class="opacity-75 text-[10px]">▾</span>
+    <!-- GLOBAL LIVE NOTICE BOARD LAUNCHER ICON + COUNT BADGE -->
+    <div id="globalNoticeBarWrap" class="hidden w-full px-3 sm:px-5 pt-1.5 z-20">
+      <div class="max-w-2xl mx-auto flex items-center justify-start">
+        <button id="btnOpenNoticeBoard" type="button" class="relative inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-500/20 via-orange-500/15 to-rose-500/20 hover:brightness-110 border border-amber-400/55 text-amber-100 text-xs font-black shadow-lg active:scale-95 transition">
+          <span class="text-sm leading-none">📢</span>
+          <span id="noticeBarPreviewLabel">Notices</span>
+          <span id="noticeBoardCountBadge" class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-black shadow">0</span>
+          <span id="noticeBoardUnreadDot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-slate-950 animate-ping"></span>
         </button>
       </div>
     </div>
@@ -1987,21 +1983,29 @@
           </div>
         </div>
 
-        <!-- TAB 4: GLOBAL ANNOUNCEMENT BROADCAST -->
+        <!-- TAB 4: GLOBAL NOTICE BOARD -->
         <div id="adminPaneBroadcast" class="hidden space-y-3">
           <div class="glass-soft rounded-2xl p-3.5 space-y-2.5 border border-white/10">
-            <div class="text-xs font-black text-white">📢 Global Live Announcement Banner</div>
-            <p class="text-[11px] text-slate-300">Appears live at the top of every player's Lobby.</p>
-            <textarea id="adminAnnounceText" rows="2" maxlength="160" placeholder="e.g. 🎉 Sunday Night UNO Tournament at 9 PM! Top 3 win 500 Coins!" class="w-full bg-black/45 border border-white/15 rounded-xl px-3 py-2 text-xs font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400 resize-none"></textarea>
+            <div class="text-xs font-black text-white">📢 Publish New Notice</div>
+            <p class="text-[11px] text-slate-300">Add multiple Events, Alerts &amp; Info notices live together.</p>
+            <textarea id="adminAnnounceText" rows="2" maxlength="180" placeholder="e.g. 🎉 Sunday Night UNO Tournament at 9 PM! Top 3 win 500 Coins!" class="w-full bg-black/45 border border-white/15 rounded-xl px-3 py-2 text-xs font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400 resize-none"></textarea>
             <div class="grid grid-cols-3 gap-1.5">
-              <button type="button" data-ann-style="event" class="ann-style-btn py-1.5 rounded-xl bg-amber-500/25 border border-amber-400 text-amber-200 text-[11px] font-black">🎉 Event</button>
-              <button type="button" data-ann-style="info" class="ann-style-btn py-1.5 rounded-xl bg-white/5 border border-white/15 text-sky-200 text-[11px] font-black">📣 Info</button>
-              <button type="button" data-ann-style="alert" class="ann-style-btn py-1.5 rounded-xl bg-white/5 border border-white/15 text-rose-200 text-[11px] font-black">⚠️ Alert</button>
+              <button type="button" data-ann-style="event" class="ann-style-btn py-1.5 rounded-xl bg-white/5 border border-white/15 text-slate-300 text-[11px] font-black transition">🎉 Event</button>
+              <button type="button" data-ann-style="info" class="ann-style-btn py-1.5 rounded-xl bg-white/5 border border-white/15 text-slate-300 text-[11px] font-black transition">📣 Info</button>
+              <button type="button" data-ann-style="alert" class="ann-style-btn py-1.5 rounded-xl bg-white/5 border border-white/15 text-slate-300 text-[11px] font-black transition">⚠️ Alert</button>
             </div>
             <div class="grid grid-cols-2 gap-2 pt-1">
-              <button id="btnAdminPublishAnnounce" type="button" class="py-2.5 rounded-xl theme-accent-btn hover:brightness-110 font-black text-xs shadow transition">📢 Publish Live</button>
-              <button id="btnAdminClearAnnounce" type="button" class="py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 font-black text-xs transition">🗑️ Clear Banner</button>
+              <button id="btnAdminPublishAnnounce" type="button" class="py-2.5 rounded-xl theme-accent-btn hover:brightness-110 font-black text-xs shadow transition">📢 Publish Notice</button>
+              <button id="btnAdminClearAnnounce" type="button" class="py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 font-black text-xs transition">🗑️ Clear All</button>
             </div>
+          </div>
+
+          <div class="glass-soft rounded-2xl p-3.5 space-y-2 border border-white/10">
+            <div class="flex items-center justify-between">
+              <span id="adminLiveNoticesHeading" class="text-xs font-black text-white">📋 Live Notices (0)</span>
+              <span class="text-[10px] text-slate-400">Tap Remove to delete</span>
+            </div>
+            <div id="adminNoticesList" class="space-y-2 max-h-48 overflow-y-auto modal-scroll text-xs text-slate-400">No live notices.</div>
           </div>
         </div>
       </div>
@@ -4292,6 +4296,7 @@
       version: 1,
       players: [hostPlayer],
       game: null,
+      createdAt: Date.now(),
       updatedAt: Date.now()
     };
     btn.disabled = true;
@@ -5204,6 +5209,9 @@
     if (!online.active || !online.roomCode || !G) return;
     online.lastVersion += 1;
     G.lastSound = soundName;
+    const nowTs = Date.now();
+    if (!G.startedAt) G.startedAt = nowTs;
+    if (G.winner !== null && !G.endedAt) G.endedAt = nowTs;
     const roomPatch = {
       code: online.roomCode,
       status: G.winner !== null ? 'finished' : 'playing',
@@ -5213,7 +5221,9 @@
       version: online.lastVersion,
       players: online.roomPlayers,
       game: G,
-      updatedAt: Date.now()
+      startedAt: G.startedAt,
+      endedAt: G.endedAt || null,
+      updatedAt: nowTs
     };
     try {
       await fbRequest(`rooms/${online.roomCode}`, 'PATCH', roomPatch);
@@ -7550,19 +7560,18 @@
     document.getElementById('cuNewUsername')?.addEventListener('input', scheduleChangeUsernameCheck);
     document.getElementById('btnSubmitChangeUsername')?.addEventListener('click', () => { sfx.tap(); handleSelfChangeUsername(); });
 
-    document.getElementById('btnDismissAnnouncement')?.addEventListener('click', () => {
+    document.getElementById('btnOpenNoticeBoard')?.addEventListener('click', () => {
       sfx.tap();
-      if (currentAnnounceKey) {
-        dismissedAnnounceKey = currentAnnounceKey;
-        try { localStorage.setItem(DISMISSED_ANNOUNCE_STORAGE, dismissedAnnounceKey); } catch (_) {}
-      }
-      renderGlobalAnnouncementUI(currentAnnounceData);
+      const newestTs = liveNoticesList[0]?.createdAt || Date.now();
+      lastSeenNoticeTs = newestTs;
+      try { localStorage.setItem(LAST_SEEN_NOTICE_STORAGE, String(newestTs)); } catch (_) {}
+      document.getElementById('noticeBoardUnreadDot')?.classList.add('hidden');
+      renderNoticeBoardModalCards();
+      document.getElementById('noticeBoardModal')?.classList.remove('hidden');
     });
-    document.getElementById('btnReopenAnnouncement')?.addEventListener('click', () => {
+    document.getElementById('btnCloseNoticeBoard')?.addEventListener('click', () => {
       sfx.tap();
-      dismissedAnnounceKey = '';
-      try { localStorage.removeItem(DISMISSED_ANNOUNCE_STORAGE); } catch (_) {}
-      renderGlobalAnnouncementUI(currentAnnounceData);
+      document.getElementById('noticeBoardModal')?.classList.add('hidden');
     });
     document.getElementById('btnRetryMaint')?.addEventListener('click', () => { sfx.tap(); fetchGlobalSystemState(); });
 
@@ -7630,8 +7639,9 @@
       const now = Date.now();
       let cleared = 0;
       for (const [code, r] of Object.entries(adminCacheRooms || {})) {
-        const age = now - (Number(r?.updatedAt || r?.createdAt) || 0);
-        if (age > 2 * 60 * 60 * 1000 || !r?.players) {
+        const lastTs = Number(r?.updatedAt || r?.startedAt || r?.createdAt) || 0;
+        const isFin = r?.status === 'finished' || (r?.game && r.game.winner !== null && r.game.winner !== undefined);
+        if (isFin || (now - lastTs > 3 * 60 * 1000) || !r?.players) {
           await fbRequest(`rooms/${code}`, 'DELETE').catch(() => {});
           cleared++;
         }
@@ -7731,21 +7741,30 @@
     document.getElementById('btnAdminPublishAnnounce')?.addEventListener('click', async () => {
       sfx.tap();
       const text = document.getElementById('adminAnnounceText')?.value.trim();
-      if (!text) { sfx.invalid(); showToast('⚠️', 'Write an announcement message first!'); return; }
-      await fbRequest('admin/announcement', 'PUT', { text, style: adminAnnounceStyle, updatedAt: Date.now() }).catch(() => {});
+      if (!text) { sfx.invalid(); showToast('⚠️', 'Write a notice message first!'); return; }
+      const nid = 'n_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+      await fbRequest(`admin/announcements/${nid}`, 'PUT', {
+        text,
+        style: adminAnnounceStyle,
+        createdAt: Date.now()
+      }).catch(() => {});
       adminAnnounceDirty = false;
-      dismissedAnnounceKey = '';
-      try { localStorage.removeItem(DISMISSED_ANNOUNCE_STORAGE); } catch (_) {}
-      fetchGlobalSystemState();
-      showToast('📢', 'Live Announcement published to all players!');
+      document.getElementById('adminAnnounceText').value = '';
+      await refreshCreatorAdminData();
+      fetchGlobalSystemState(false);
+      showToast('📢', 'Notice published live!');
     });
     document.getElementById('btnAdminClearAnnounce')?.addEventListener('click', async () => {
       sfx.tap();
-      await fbRequest('admin/announcement', 'DELETE').catch(() => {});
+      await Promise.all([
+        fbRequest('admin/announcements', 'DELETE').catch(() => {}),
+        fbRequest('admin/announcement', 'DELETE').catch(() => {})
+      ]);
       adminAnnounceDirty = false;
       document.getElementById('adminAnnounceText').value = '';
-      fetchGlobalSystemState();
-      showToast('🗑️', 'Global Announcement cleared.');
+      await refreshCreatorAdminData();
+      fetchGlobalSystemState(false);
+      showToast('🗑️', 'All live notices cleared.');
     });
     document.getElementById('btnSaveProfile').addEventListener('click', () => {
       sfx.tap();
@@ -8170,77 +8189,153 @@
   let adminMaintDirty = false;
   let adminAnnounceDirty = false;
   let adminAnnounceStyle = 'event';
-  const DISMISSED_ANNOUNCE_STORAGE = 'uno_dismissed_announce_key';
-  let dismissedAnnounceKey = '';
-  try { dismissedAnnounceKey = localStorage.getItem(DISMISSED_ANNOUNCE_STORAGE) || ''; } catch (_) {}
-  let currentAnnounceKey = '';
-  let currentAnnounceData = null;
+  const LAST_SEEN_NOTICE_STORAGE = 'uno_last_seen_notice_ts';
+  let lastSeenNoticeTs = 0;
+  try { lastSeenNoticeTs = Number(localStorage.getItem(LAST_SEEN_NOTICE_STORAGE) || 0); } catch (_) {}
+  let liveNoticesList = [];
 
-  function renderGlobalAnnouncementUI(ann) {
-    const banner = document.getElementById('globalAnnouncementBanner');
-    const pillWrap = document.getElementById('globalAnnouncementPillWrap');
-    const box = document.getElementById('globalAnnouncementBox');
-    const tag = document.getElementById('globalAnnouncementTag');
-    const ico = document.getElementById('globalAnnouncementIcon');
-    const typeLbl = document.getElementById('globalAnnouncementTypeLabel');
-    const txt = document.getElementById('globalAnnouncementText');
-    const reopenBtn = document.getElementById('btnReopenAnnouncement');
-    const reopenIco = document.getElementById('reopenAnnounceIcon');
-    const reopenLbl = document.getElementById('reopenAnnounceLabel');
-    if (!banner || !box || !txt) return;
+  function extractNoticesFromAdminNode(adminNode) {
+    const out = [];
+    if (adminNode && adminNode.announcements && typeof adminNode.announcements === 'object') {
+      Object.entries(adminNode.announcements).forEach(([id, item]) => {
+        if (item && item.text) {
+          out.push({ id, text: String(item.text), style: item.style || 'event', createdAt: Number(item.createdAt || item.updatedAt) || 0 });
+        }
+      });
+    }
+    if (adminNode && adminNode.announcement && adminNode.announcement.text) {
+      out.push({
+        id: '__legacy__',
+        text: String(adminNode.announcement.text),
+        style: adminNode.announcement.style || 'event',
+        createdAt: Number(adminNode.announcement.updatedAt) || 0
+      });
+    }
+    return out.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  }
 
-    if (!ann || !ann.text) {
-      currentAnnounceKey = '';
-      currentAnnounceData = null;
-      banner.classList.add('hidden');
-      pillWrap?.classList.add('hidden');
+  function getNoticeStyleConfig(style) {
+    if (style === 'alert') {
+      return {
+        icon: '⚠️',
+        label: 'ALERT',
+        cardCls: 'rounded-2xl p-3 border bg-gradient-to-r from-rose-950/90 via-red-900/75 to-rose-950/90 border-rose-400/60 text-rose-50 shadow-md',
+        tagCls: 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border bg-rose-500/30 border-rose-300/60 text-rose-100'
+      };
+    }
+    if (style === 'info') {
+      return {
+        icon: '📣',
+        label: 'INFO',
+        cardCls: 'rounded-2xl p-3 border bg-gradient-to-r from-sky-950/90 via-cyan-900/75 to-sky-950/90 border-sky-400/55 text-sky-50 shadow-md',
+        tagCls: 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border bg-sky-500/30 border-sky-300/60 text-sky-100'
+      };
+    }
+    return {
+      icon: '🎉',
+      label: 'EVENT',
+      cardCls: 'rounded-2xl p-3 border bg-gradient-to-r from-amber-950/90 via-orange-900/70 to-amber-950/90 border-amber-400/60 text-amber-50 shadow-md',
+      tagCls: 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border bg-amber-400/25 border-amber-300/65 text-amber-100'
+    };
+  }
+
+  function renderGlobalNoticeBoardUI(adminNode) {
+    liveNoticesList = extractNoticesFromAdminNode(adminNode);
+    const wrap = document.getElementById('globalNoticeBarWrap');
+    const badge = document.getElementById('noticeBoardCountBadge');
+    const dot = document.getElementById('noticeBoardUnreadDot');
+    const lbl = document.getElementById('noticeBarPreviewLabel');
+    if (!wrap) return;
+
+    if (liveNoticesList.length === 0) {
+      wrap.classList.add('hidden');
       return;
     }
+    wrap.classList.remove('hidden');
+    if (badge) badge.textContent = liveNoticesList.length;
+    if (lbl) lbl.textContent = liveNoticesList.length === 1 ? 'Notice' : 'Notices';
+    const newestTs = liveNoticesList[0]?.createdAt || 0;
+    if (dot) dot.classList.toggle('hidden', !(newestTs > lastSeenNoticeTs));
 
-    currentAnnounceData = ann;
-    currentAnnounceKey = String(ann.updatedAt || ann.text);
-    const st = ann.style || 'event';
+    // If modal is currently open, refresh its cards live
+    const modal = document.getElementById('noticeBoardModal');
+    if (modal && !modal.classList.contains('hidden')) {
+      renderNoticeBoardModalCards();
+    }
+  }
 
-    const themeMap = {
-      alert: {
-        icon: '⚠️',
-        tagText: 'ALERT',
-        pillText: 'Alert Notice',
-        boxCls: 'max-w-2xl mx-auto rounded-2xl px-3.5 py-2.5 border shadow-lg backdrop-blur-[3px] bg-gradient-to-r from-rose-950/90 via-red-900/80 to-rose-950/90 border-rose-400/65 text-rose-50 shadow-rose-950/40 transition',
-        tagCls: 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border bg-rose-500/30 border-rose-300/60 text-rose-100',
-        pillCls: 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-black shadow-md transition active:scale-95 bg-rose-500/20 hover:bg-rose-500/35 border-rose-400/55 text-rose-100'
-      },
-      info: {
-        icon: '📣',
-        tagText: 'INFO',
-        pillText: 'Notice',
-        boxCls: 'max-w-2xl mx-auto rounded-2xl px-3.5 py-2.5 border shadow-lg backdrop-blur-[3px] bg-gradient-to-r from-sky-950/90 via-cyan-900/80 to-sky-950/90 border-sky-400/60 text-sky-50 shadow-sky-950/40 transition',
-        tagCls: 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border bg-sky-500/30 border-sky-300/60 text-sky-100',
-        pillCls: 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-black shadow-md transition active:scale-95 bg-sky-500/20 hover:bg-sky-500/35 border-sky-400/55 text-sky-100'
-      },
-      event: {
-        icon: '🎉',
-        tagText: 'EVENT',
-        pillText: 'Event Notice',
-        boxCls: 'max-w-2xl mx-auto rounded-2xl px-3.5 py-2.5 border shadow-lg backdrop-blur-[3px] bg-gradient-to-r from-amber-950/90 via-orange-900/75 to-amber-950/90 border-amber-400/65 text-amber-50 shadow-amber-950/40 transition',
-        tagCls: 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border bg-amber-400/25 border-amber-300/65 text-amber-100',
-        pillCls: 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-black shadow-md transition active:scale-95 bg-amber-500/20 hover:bg-amber-500/35 border-amber-400/55 text-amber-100'
-      }
-    };
-    const cfg = themeMap[st] || themeMap.event;
+  function renderNoticeBoardModalCards() {
+    const listEl = document.getElementById('noticeBoardList');
+    if (!listEl) return;
+    if (liveNoticesList.length === 0) {
+      listEl.innerHTML = '<div class="text-center py-6 text-xs text-slate-400">No active notices right now.</div>';
+      return;
+    }
+    listEl.innerHTML = liveNoticesList.map(n => {
+      const cfg = getNoticeStyleConfig(n.style);
+      const ago = n.createdAt ? formatAgo(n.createdAt) : 'Live';
+      return `
+        <div class="${cfg.cardCls} space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="${cfg.tagCls}">${cfg.icon} ${cfg.label}</span>
+            <span class="text-[10px] font-semibold opacity-75">${escapeHtml(ago)}</span>
+          </div>
+          <div class="text-xs sm:text-[13px] font-extrabold leading-snug break-words">${escapeHtml(n.text)}</div>
+        </div>`;
+    }).join('');
+  }
 
-    txt.textContent = ann.text;
-    if (ico) ico.textContent = cfg.icon;
-    if (typeLbl) typeLbl.textContent = cfg.tagText;
-    box.className = cfg.boxCls;
-    if (tag) tag.className = cfg.tagCls;
-    if (reopenBtn) reopenBtn.className = cfg.pillCls;
-    if (reopenIco) reopenIco.textContent = cfg.icon;
-    if (reopenLbl) reopenLbl.textContent = cfg.pillText;
+  function renderAdminNoticesList() {
+    const el = document.getElementById('adminNoticesList');
+    const heading = document.getElementById('adminLiveNoticesHeading');
+    if (heading) heading.textContent = `📋 Live Notices (${liveNoticesList.length})`;
+    if (!el) return;
+    if (liveNoticesList.length === 0) {
+      el.innerHTML = '<div class="text-[11px] text-slate-400 text-center py-3">No live notices right now.</div>';
+      return;
+    }
+    el.innerHTML = liveNoticesList.map(n => {
+      const cfg = getNoticeStyleConfig(n.style);
+      const ago = n.createdAt ? formatAgo(n.createdAt) : 'Live';
+      return `
+        <div class="rounded-xl p-2.5 bg-black/40 border border-white/10 flex items-start justify-between gap-2">
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="flex items-center gap-1.5">
+              <span class="${cfg.tagCls}">${cfg.icon} ${cfg.label}</span>
+              <span class="text-[10px] text-slate-400">${escapeHtml(ago)}</span>
+            </div>
+            <div class="text-[11px] font-bold text-white break-words">${escapeHtml(n.text)}</div>
+          </div>
+          <button type="button" data-del-notice="${escapeHtml(n.id)}" class="px-2 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/40 border border-rose-400/35 text-rose-200 text-[10px] font-black shrink-0 transition">🗑️ Remove</button>
+        </div>`;
+    }).join('');
 
-    const isDismissed = Boolean(dismissedAnnounceKey && dismissedAnnounceKey === currentAnnounceKey);
-    banner.classList.toggle('hidden', isDismissed);
-    pillWrap?.classList.toggle('hidden', !isDismissed);
+    el.querySelectorAll('[data-del-notice]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        sfx.tap();
+        const nid = btn.getAttribute('data-del-notice');
+        if (!nid) return;
+        btn.disabled = true;
+        if (nid === '__legacy__') {
+          await fbRequest('admin/announcement', 'DELETE').catch(() => {});
+        } else {
+          await fbRequest(`admin/announcements/${nid}`, 'DELETE').catch(() => {});
+        }
+        showToast('🗑️', 'Notice removed!');
+        await refreshCreatorAdminData();
+        fetchGlobalSystemState(false);
+      });
+    });
+  }
+
+  function formatClockTime(ts) {
+    const n = Number(ts);
+    if (!n) return '--:--';
+    try {
+      return new Date(n).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    } catch (_) {
+      return '--:--';
+    }
   }
 
   function getUsernameCooldownDaysLeft() {
@@ -8487,13 +8582,29 @@
         mInput.value = maint.message || '';
       }
 
-      // Announcement UI (do not overwrite while user is typing or unsaved)
-      const ann = (adminNode && adminNode.announcement) || {};
-      const aInput = document.getElementById('adminAnnounceText');
-      if (aInput && !adminAnnounceDirty && document.activeElement !== aInput) {
-        aInput.value = ann.text || '';
+      // Auto-cleanup finished (>2m) and abandoned (>15m) rooms in background
+      const nowRoomTs = Date.now();
+      const cleanedRooms = {};
+      for (const [rCode, rObj] of Object.entries(adminCacheRooms || {})) {
+        const lastTs = Number(rObj?.updatedAt || rObj?.startedAt || rObj?.createdAt) || 0;
+        const endTs = Number(rObj?.endedAt || rObj?.game?.endedAt) || 0;
+        const isFin = rObj?.status === 'finished' || (rObj?.game && rObj.game.winner !== null && rObj.game.winner !== undefined);
+        const noPlayers = !rObj || !rObj.players || Object.keys(rObj.players).length === 0;
+        const shouldAutoDelete = noPlayers || (isFin && nowRoomTs - (endTs || lastTs) > 2 * 60 * 1000) || (nowRoomTs - lastTs > 15 * 60 * 1000);
+        if (shouldAutoDelete) {
+          fbRequest(`rooms/${rCode}`, 'DELETE').catch(() => {});
+        } else {
+          cleanedRooms[rCode] = rObj;
+        }
       }
-      if (ann.style && !adminAnnounceDirty) setAdminAnnounceStyle(ann.style);
+      adminCacheRooms = cleanedRooms;
+      const statRoomsEl = document.getElementById('adminStatRooms');
+      if (statRoomsEl) statRoomsEl.textContent = Object.keys(adminCacheRooms).length;
+
+      // Multi-Notice Board sync in Admin Panel
+      renderGlobalNoticeBoardUI(adminNode);
+      setAdminAnnounceStyle(adminAnnounceStyle);
+      renderAdminNoticesList();
 
       renderAdminRoomsList();
       renderAdminRequestsList();
@@ -8516,12 +8627,16 @@
   }
 
   function setAdminAnnounceStyle(style) {
-    adminAnnounceStyle = style;
+    adminAnnounceStyle = style || 'event';
+    const styles = {
+      event: 'ann-style-btn py-1.5 rounded-xl text-[11px] font-black transition border bg-amber-500/25 border-amber-400 text-amber-100 shadow-[0_0_12px_rgba(251,191,36,0.28)]',
+      info:  'ann-style-btn py-1.5 rounded-xl text-[11px] font-black transition border bg-sky-500/25 border-sky-400 text-sky-100 shadow-[0_0_12px_rgba(56,189,248,0.28)]',
+      alert: 'ann-style-btn py-1.5 rounded-xl text-[11px] font-black transition border bg-rose-500/25 border-rose-400 text-rose-100 shadow-[0_0_12px_rgba(244,63,94,0.3)]'
+    };
+    const inactiveCls = 'ann-style-btn py-1.5 rounded-xl text-[11px] font-black transition border bg-white/5 border-white/15 text-slate-300 hover:bg-white/10';
     document.querySelectorAll('.ann-style-btn').forEach((b) => {
-      const active = b.getAttribute('data-ann-style') === style;
-      b.classList.toggle('ring-2', active);
-      b.classList.toggle('ring-amber-400', active);
-      b.classList.toggle('bg-white/15', active);
+      const st = b.getAttribute('data-ann-style');
+      b.className = (st === adminAnnounceStyle) ? (styles[st] || styles.event) : inactiveCls;
     });
   }
 
@@ -8533,16 +8648,42 @@
       el.innerHTML = '<div class="text-[11px] text-slate-400 text-center py-2">No active rooms right now.</div>';
       return;
     }
-    el.innerHTML = entries.map(([code, r]) => {
+    const nowTs = Date.now();
+    el.innerHTML = entries.sort((a, b) => (Number(b[1]?.updatedAt || b[1]?.createdAt) || 0) - (Number(a[1]?.updatedAt || a[1]?.createdAt) || 0)).map(([code, r]) => {
       const pCount = r && r.players ? Object.keys(r.players).length : 0;
-      const status = (r && r.status) || 'waiting';
+      const isFin = r?.status === 'finished' || (r?.game && r.game.winner !== null && r.game.winner !== undefined);
+      const startTs = Number(r?.startedAt || r?.game?.startedAt || r?.createdAt) || 0;
+      const endTs = Number(r?.endedAt || r?.game?.endedAt) || 0;
+      const lastTs = Number(r?.updatedAt || startTs) || 0;
+      const idleMs = Math.max(0, nowTs - lastTs);
+      const isIdle = !isFin && idleMs > 3 * 60 * 1000;
+      const isWaiting = !isFin && (r?.status === 'waiting');
+
+      let statusPill = '<span class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-emerald-300 text-[9px] font-black">🟢 Live Now</span>';
+      if (isFin) {
+        statusPill = '<span class="px-1.5 py-0.5 rounded-full bg-slate-500/25 border border-slate-400/40 text-slate-200 text-[9px] font-black">🏁 Finished</span>';
+      } else if (isIdle) {
+        const mins = Math.max(3, Math.floor(idleMs / 60000));
+        statusPill = `<span class="px-1.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/45 text-amber-200 text-[9px] font-black">⚠️ Inactive (${mins}m)</span>`;
+      } else if (isWaiting) {
+        statusPill = '<span class="px-1.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/45 text-sky-200 text-[9px] font-black">⏳ Waiting</span>';
+      }
+
+      const timeLine = isFin
+        ? `🕒 ${formatClockTime(startTs)} → ${formatClockTime(endTs || lastTs)}`
+        : (isWaiting ? `🕒 Created ${formatClockTime(startTs)}` : `🕒 Started ${formatClockTime(startTs)}`);
+
       return `
         <div class="rounded-xl bg-black/35 border border-white/10 px-2.5 py-2 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <span class="font-black text-amber-300 tracking-wider">${escapeHtml(code)}</span>
-            <span class="text-[10px] text-slate-300 ml-1.5">${pCount}P • ${escapeHtml(status)}</span>
+          <div class="min-w-0 space-y-0.5">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="font-black text-amber-300 tracking-wider">${escapeHtml(code)}</span>
+              <span class="text-[10px] text-slate-300 font-bold">${pCount}P</span>
+              ${statusPill}
+            </div>
+            <div class="text-[10px] text-slate-400 font-semibold">${timeLine}</div>
           </div>
-          <button type="button" data-del-room="${escapeHtml(code)}" class="px-2 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/40 text-rose-200 text-[10px] font-black transition">🧹 Clear</button>
+          <button type="button" data-del-room="${escapeHtml(code)}" class="px-2 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/40 text-rose-200 text-[10px] font-black shrink-0 transition">🧹 Clear</button>
         </div>`;
     }).join('');
     el.querySelectorAll('[data-del-room]').forEach((btn) => {
@@ -8843,7 +8984,7 @@
       ]);
       if (adminNode) {
         // 1. Live Global Announcement
-        renderGlobalAnnouncementUI(adminNode.announcement);
+        renderGlobalNoticeBoardUI(adminNode);
 
         // 2. Maintenance Mode
         const maint = adminNode.maintenance;
@@ -9310,6 +9451,23 @@
       <button id="btnLogoutOtherDevices" type="button" class="hidden w-full py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/45 text-rose-200 font-black text-xs transition">
         🚪 Log Out All Other Devices
       </button>
+    </div>
+  </div>
+
+  <!-- LIVE NOTICE BOARD MODAL -->
+  <div id="noticeBoardModal" class="hidden fixed inset-0 z-[74] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-md w-full p-5 space-y-3.5 border border-amber-400/45 shadow-2xl">
+      <div class="flex items-center justify-between pb-2.5 border-b border-white/10">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">📢</span>
+          <div>
+            <h3 class="text-base font-black text-white" style="font-family:'Outfit',sans-serif;">Notice Board</h3>
+            <p id="noticeBoardSub" class="text-[11px] text-slate-400">Latest events, alerts &amp; updates from @Nenduu</p>
+          </div>
+        </div>
+        <button id="btnCloseNoticeBoard" type="button" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm flex items-center justify-center transition">✕</button>
+      </div>
+      <div id="noticeBoardList" class="space-y-2.5 max-h-[62vh] overflow-y-auto modal-scroll pr-0.5"></div>
     </div>
   </div>
 

@@ -180,8 +180,8 @@
 
   .glass {
     background: rgba(9, 20, 24, 0.8);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     border: 1px solid rgba(255, 255, 255, 0.13);
     box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
   }
@@ -803,11 +803,39 @@
   body[data-card-skin="obsidian_prism"] .card-back .uno-oval {
     background: linear-gradient(135deg, #38bdf8, #a855f7, #f43f5e) !important;
   }
+
+    .hand-scroll-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 9px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 900;
+      color: #fef08a;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.55);
+      transition: opacity 0.18s ease, transform 0.15s ease;
+    }
+    .hand-scroll-btn:active { transform: translateY(-50%) scale(0.92); }
+    .hand-fade-left {
+      background: linear-gradient(90deg, rgba(6,12,20,0.9) 0%, rgba(6,12,20,0) 100%);
+    }
+    .hand-fade-right {
+      background: linear-gradient(270deg, rgba(6,12,20,0.9) 0%, rgba(6,12,20,0) 100%);
+    }
+    .start-cards-chip.active-chip {
+      background: linear-gradient(135deg, rgba(251,191,36,0.35), rgba(249,115,22,0.35));
+      border-color: rgba(251,191,36,0.85);
+      color: #fef08a;
+      box-shadow: 0 0 12px rgba(251,191,36,0.28);
+    }
 </style>
-  <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#071712" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
 </head>
 <body>
   <div class="table-surface" id="tableSurface"></div>
@@ -854,7 +882,7 @@
 
     <!-- GLOBAL LIVE ANNOUNCEMENT BANNER -->
     <div id="globalAnnouncementBanner" class="hidden w-full px-3 sm:px-5 pt-1 z-20">
-      <div id="globalAnnouncementBox" class="max-w-2xl mx-auto rounded-2xl px-3.5 py-2 border flex items-center justify-between gap-2 shadow-lg backdrop-blur-md bg-amber-500/20 border-amber-400/50 text-amber-100">
+      <div id="globalAnnouncementBox" class="max-w-2xl mx-auto rounded-2xl px-3.5 py-2 border flex items-center justify-between gap-2 shadow-lg backdrop-blur-[3px] bg-amber-500/20 border-amber-400/50 text-amber-100">
         <div class="flex items-center gap-2 min-w-0 text-xs font-extrabold">
           <span id="globalAnnouncementIcon" class="shrink-0">📢</span>
           <span id="globalAnnouncementText" class="truncate sm:whitespace-normal"></span>
@@ -921,6 +949,21 @@
             <p id="modeHint" class="text-[11px] text-slate-400 mt-2">Play solo against bots, or Pass &amp; Play with optional PIN lock in Settings.</p>
           </div>
 
+          <div class="glass-soft rounded-2xl p-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-300">🃏 Starting Cards</span>
+              <span id="offlineStartCardsBadge" class="text-xs font-black text-amber-300">7 Cards</span>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap" data-start-cards-group="offline">
+              <button type="button" data-start-cards="7" class="start-cards-chip active-chip flex-1 min-w-[42px] py-1.5 rounded-xl bg-black/35 border border-white/15 text-xs font-black text-slate-200 transition">7</button>
+              <button type="button" data-start-cards="9" class="start-cards-chip flex-1 min-w-[42px] py-1.5 rounded-xl bg-black/35 border border-white/15 text-xs font-black text-slate-200 transition">9</button>
+              <button type="button" data-start-cards="11" class="start-cards-chip flex-1 min-w-[42px] py-1.5 rounded-xl bg-black/35 border border-white/15 text-xs font-black text-slate-200 transition">11</button>
+              <button type="button" data-start-cards="13" class="start-cards-chip flex-1 min-w-[42px] py-1.5 rounded-xl bg-black/35 border border-white/15 text-xs font-black text-slate-200 transition">13</button>
+              <button type="button" data-start-cards="15" class="start-cards-chip flex-1 min-w-[42px] py-1.5 rounded-xl bg-black/35 border border-white/15 text-xs font-black text-slate-200 transition">15</button>
+            </div>
+            <p class="text-[10px] text-slate-400 mt-1.5">More cards = longer, more exciting matches (auto-capped for 7–10 players).</p>
+          </div>
+
           <div class="glass-soft rounded-2xl p-4">
             <div class="flex items-center justify-between mb-2.5">
               <span id="lblSeats" class="text-xs font-bold uppercase tracking-wider text-slate-300">Players &amp; Seats (Tap to toggle Human / AI)</span>
@@ -967,6 +1010,19 @@
               <div>
                 <div class="text-sm font-black theme-accent-text" id="lblCreateRoomTitle">🏠 Create Online Room</div>
                 <p class="text-[11px] text-slate-400 mt-1" id="lblCreateRoomDesc">Generate a 6-letter Room Code and invite up to 9 friends on their own phones.</p>
+                <div class="mt-2.5">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-300">🃏 Starting Cards</span>
+                    <span id="onlineStartCardsBadge" class="text-[10px] font-black text-amber-300">7 Cards</span>
+                  </div>
+                  <div class="flex items-center gap-1" data-start-cards-group="online">
+                    <button type="button" data-start-cards="7" class="start-cards-chip active-chip flex-1 py-1 rounded-lg bg-black/35 border border-white/15 text-[11px] font-black text-slate-200 transition">7</button>
+                    <button type="button" data-start-cards="9" class="start-cards-chip flex-1 py-1 rounded-lg bg-black/35 border border-white/15 text-[11px] font-black text-slate-200 transition">9</button>
+                    <button type="button" data-start-cards="11" class="start-cards-chip flex-1 py-1 rounded-lg bg-black/35 border border-white/15 text-[11px] font-black text-slate-200 transition">11</button>
+                    <button type="button" data-start-cards="13" class="start-cards-chip flex-1 py-1 rounded-lg bg-black/35 border border-white/15 text-[11px] font-black text-slate-200 transition">13</button>
+                    <button type="button" data-start-cards="15" class="start-cards-chip flex-1 py-1 rounded-lg bg-black/35 border border-white/15 text-[11px] font-black text-slate-200 transition">15</button>
+                  </div>
+                </div>
               </div>
               <button id="btnCreateRoom" class="w-full py-3 rounded-xl theme-accent-btn hover:brightness-110 font-black text-sm shadow-lg transition">
                 ✨ Create Room
@@ -980,7 +1036,7 @@
                 <p class="text-[11px] text-slate-400 mt-1" id="lblJoinRoomDesc">Enter the 6-letter Room Code shared by your friend.</p>
               </div>
               <div class="flex gap-2">
-                <input id="joinCodeInput" type="search" name="uno_room_code_nofill" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" data-lpignore="true" data-form-type="other" maxlength="6" placeholder="ROOM CODE" class="flex-1 min-w-0 uppercase tracking-widest text-center bg-black/45 border border-white/15 rounded-xl px-2 py-2.5 text-sm font-black text-amber-300 focus:outline-none focus:border-amber-400" />
+                <input id="joinCodeInput" type="search" name="uno_room_code_nofill" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" data-lpignore="true" data-form-type="other" data-nofill="1" readonly maxlength="6" placeholder="ROOM CODE" class="flex-1 min-w-0 uppercase tracking-widest text-center bg-black/45 border border-white/15 rounded-xl px-2 py-2.5 text-sm font-black text-amber-300 focus:outline-none focus:border-amber-400" />
                 <button id="btnJoinRoom" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-110 text-slate-950 font-black text-sm shadow-lg shrink-0 transition">Join</button>
               </div>
             </div>
@@ -1004,7 +1060,10 @@
             <div>
               <div class="flex items-center justify-between mb-2">
                 <span id="lblOnlinePlayers" class="text-xs font-bold uppercase tracking-wider text-slate-300">Players in Room</span>
-                <span id="onlinePlayerCountBadge" class="text-xs font-extrabold text-emerald-300">1 / 10</span>
+                <div class="flex items-center gap-1.5">
+                  <span id="onlineRoomStartCardsPill" class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/45 text-amber-200 text-[10px] font-black">🃏 7 Cards</span>
+                  <span id="onlinePlayerCountBadge" class="text-xs font-extrabold text-emerald-300">1 / 10</span>
+                </div>
               </div>
               <div id="onlinePlayersGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
             </div>
@@ -1150,7 +1209,16 @@
           </div>
         </div>
 
-        <div id="playerHand" class="hand-scroll w-full flex items-end justify-start sm:justify-center overflow-x-auto pt-8 pb-1 px-4 min-h-[140px] sm:min-h-[162px]"></div>
+        <div id="playerHandWrap" class="relative w-full">
+          <div id="handFadeLeft" class="hidden hand-fade-left absolute left-0 top-6 bottom-2 w-10 pointer-events-none z-30"></div>
+          <div id="handFadeRight" class="hidden hand-fade-right absolute right-0 top-6 bottom-2 w-10 pointer-events-none z-30"></div>
+          <button id="handScrollLeft" type="button" class="hidden hand-scroll-btn left-1.5" aria-label="Scroll left">‹ <span id="handHiddenLeftCount">0</span></button>
+          <button id="handScrollRight" type="button" class="hidden hand-scroll-btn right-1.5" aria-label="Scroll right"><span id="handHiddenRightCount">0</span> ›</button>
+          <div id="playerHand" class="hand-scroll w-full flex items-end justify-start sm:justify-center overflow-x-auto pt-8 pb-1 px-4 min-h-[140px] sm:min-h-[162px] scroll-smooth"></div>
+          <div id="handScrollTrack" class="hidden mx-auto mt-0.5 w-36 h-1 rounded-full bg-white/10 overflow-hidden">
+            <div id="handScrollThumb" class="h-full rounded-full bg-gradient-to-r from-amber-300 to-orange-400 transition-all duration-100" style="width:40%;margin-left:0%;"></div>
+          </div>
+        </div>
         <div class="text-center pb-0.5 pointer-events-none select-none">
           <span class="text-[10px] font-semibold tracking-wider text-white/45">Made with ❤️ from <span class="text-amber-300/75 font-bold">Nenduu</span></span>
         </div>
@@ -1159,7 +1227,7 @@
   </div>
 
   <!-- ONLINE PLAYER LEFT / MATCH ENDED MODAL -->
-  <div id="playerLeftModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="playerLeftModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-[3px] flex items-center justify-center p-4">
     <div class="glass rounded-3xl max-w-sm w-full p-6 text-center space-y-4 border border-white/20 shadow-2xl">
       <div id="playerLeftIcon" class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-4xl shadow-lg">🚪</div>
       <div class="space-y-1.5">
@@ -1178,7 +1246,7 @@
   </div>
 
   <!-- CONFIRM LEAVE MATCH MODAL -->
-  <div id="confirmLeaveModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="confirmLeaveModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-[3px] flex items-center justify-center p-4">
     <div class="glass rounded-3xl max-w-sm w-full p-6 text-center space-y-4 border border-white/20 shadow-2xl">
       <div class="w-14 h-14 mx-auto rounded-2xl bg-red-500/20 border border-red-400/40 flex items-center justify-center text-3xl shadow-lg">🚪</div>
       <div class="space-y-1.5">
@@ -1197,7 +1265,7 @@
   </div>
 
   <!-- WELCOME / ACCOUNT AUTH MODAL (Create Account / Log In / Play as Guest) -->
-  <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-[3px] flex items-center justify-center p-4">
     <div class="glass rounded-3xl max-w-sm w-full p-6 border border-white/20 shadow-2xl space-y-5 relative">
       <button id="btnCloseAuthModal" class="hidden absolute top-4 right-4 w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center transition" title="Close">✕</button>
       <div class="text-center space-y-2">
@@ -1277,7 +1345,7 @@
       <div id="authLoginPane" class="hidden space-y-3">
         <div>
           <label class="text-[11px] font-bold uppercase tracking-wider text-slate-300 block mb-1">Username</label>
-          <input id="loginUsername" type="text" maxlength="18" autocomplete="username" placeholder="Enter your username" class="w-full bg-black/45 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400" />
+          <input id="loginUsername" type="text" maxlength="18" name="uno_login_u_nofill" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" data-lpignore="true" data-form-type="other" data-nofill="1" readonly placeholder="Enter your username" class="w-full bg-black/45 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400" />
         </div>
         <div>
           <div class="flex items-center justify-between mb-1">
@@ -1285,7 +1353,7 @@
             <button id="btnForgotFromLogin" class="text-[11px] font-bold text-sky-300 hover:text-sky-200 transition">Forgot Password?</button>
           </div>
           <div class="relative">
-            <input id="loginPassword" type="password" maxlength="32" autocomplete="current-password" placeholder="Enter your password" class="w-full bg-black/45 border border-white/15 rounded-xl pl-3.5 pr-11 py-2.5 text-sm font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400" />
+            <input id="loginPassword" type="password" maxlength="32" name="uno_login_p_nofill" autocomplete="new-password" data-lpignore="true" data-form-type="other" data-nofill="1" readonly placeholder="Enter your password" class="w-full bg-black/45 border border-white/15 rounded-xl pl-3.5 pr-11 py-2.5 text-sm font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400" />
             <button type="button" data-pw-toggle="loginPassword" aria-label="Show password" class="pw-eye-btn absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition"><svg class="eye-open w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-closed hidden w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
           </div>
         </div>
@@ -1342,7 +1410,7 @@
   </div>
 
   <!-- PROFILE MODAL -->
-  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-[3px] flex items-center justify-center p-4">
     <div id="profileModalCard" class="glass rounded-3xl max-w-md w-full max-h-[90vh] flex flex-col overflow-hidden">
       <div id="creatorProfileBanner" class="hidden px-4 py-2 bg-gradient-to-r from-amber-500/30 via-yellow-400/25 to-amber-500/30 border-b border-amber-400/50 flex items-center justify-between">
         <span class="text-[11px] font-black tracking-wider text-amber-200">👑 OFFICIAL CREATOR &amp; FOUNDER</span>
@@ -1417,6 +1485,14 @@
           <button id="btnProfileOpenStore" type="button" class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-amber-200 font-extrabold text-[11px] shrink-0 transition">🛒 Change</button>
         </div>
 
+        <div id="profileActiveDevicesCard" class="hidden glass-soft rounded-2xl p-3 flex items-center justify-between gap-2 border border-sky-400/25">
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-sky-300">📱 Active Devices</div>
+            <div id="profileDevicesSummary" class="text-xs font-bold text-slate-200 mt-0.5 truncate">See where your account is logged in</div>
+          </div>
+          <button id="btnOpenActiveDevices" type="button" class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/45 text-sky-200 font-extrabold text-[11px] shrink-0 transition">Manage</button>
+        </div>
+
         <div class="glass-soft rounded-2xl p-3">
           <div class="text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-2">🏅 Achievements</div>
           <div id="profileAchievementsGrid" class="flex flex-wrap gap-1.5"></div>
@@ -1449,7 +1525,7 @@
   </div>
 
   <!-- DELETE ACCOUNT MODAL (2-Step Confirmation + Password Verify + Visual CAPTCHA + 7-Day Grace Period) -->
-  <div id="deleteAccountModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="deleteAccountModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-[3px] flex items-center justify-center p-4">
     <div class="glass rounded-3xl max-w-sm w-full p-6 border border-red-400/35 shadow-2xl space-y-4">
       <!-- Step 1: Warning & 7-Day Grace Info -->
       <div id="delStep1" class="space-y-4 text-center">
@@ -1515,7 +1591,7 @@
   </div>
 
   <!-- SYSTEM SETTINGS MODAL (Top Bar ⚙️: Audio, Theme, Language) -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-[3px] flex items-center justify-center p-4">
     <div class="glass rounded-3xl max-w-md w-full max-h-[88vh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
         <div>
@@ -1589,7 +1665,7 @@
   </div>
 
   <!-- CONFIRM CLEAR APP DATA MODAL -->
-  <div id="confirmClearDataModal" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="confirmClearDataModal" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-[3px] flex items-center justify-center p-4">
     <div class="glass rounded-3xl max-w-sm w-full p-5 space-y-4 border border-rose-500/30">
       <div class="flex items-center gap-3">
         <div class="w-11 h-11 rounded-2xl bg-rose-500/20 border border-rose-400/30 flex items-center justify-center text-xl">🧹</div>
@@ -1607,7 +1683,7 @@
   </div>
 
   <!-- GAME / MATCH SETTINGS MODAL (Lobby 🎮: Rules, AI Skill, Live Coach, Anti-Peek PIN) -->
-  <div id="gameSettingsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="gameSettingsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-[3px] flex items-center justify-center p-4">
     <div class="glass rounded-3xl max-w-md w-full max-h-[88vh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
         <div>
@@ -1708,7 +1784,7 @@
   </div>
 
   <!-- PASS & PLAY PRIVACY CURTAIN -->
-  <div id="passCurtain" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-xl flex items-center justify-center p-5">
+  <div id="passCurtain" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-sm flex items-center justify-center p-5">
     <div class="glass rounded-3xl p-7 max-w-sm w-full text-center border-emerald-400/30">
       <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-slate-950 font-black text-2xl flex items-center justify-center shadow-xl mb-4" id="passAvatar">P2</div>
       <p id="passSubtitle" class="text-xs uppercase tracking-widest font-bold text-emerald-300">Pass Device To</p>
@@ -1726,7 +1802,7 @@
   </div>
 
   <!-- INTERACTIVE RULES GUIDE MODAL -->
-  <div id="rulesModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+  <div id="rulesModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-[3px] flex items-center justify-center p-3 sm:p-5">
     <div class="glass rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
         <div>
@@ -1742,7 +1818,7 @@
   <!-- GAME OVER / WINNER MODAL -->
   <!-- GLOBAL LEADERBOARD MODAL (Top 1-3 Unique Podium + #4-#10 Clickable) -->
   <!-- CHANGE USERNAME MODAL (30-Day Cooldown + Request Creator) -->
-  <div id="changeUsernameModal" class="hidden fixed inset-0 z-[70] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="changeUsernameModal" class="hidden fixed inset-0 z-[70] bg-black/85 backdrop-blur-[3px] flex items-center justify-center p-4">
     <div class="glass rounded-3xl max-w-sm w-full p-5 border border-white/20 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <div>
@@ -1772,7 +1848,7 @@
   </div>
 
   <!-- CREATOR ADMIN PANEL MODAL (Exclusive to @Nenduu) -->
-  <div id="creatorAdminModal" class="hidden fixed inset-0 z-[75] bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+  <div id="creatorAdminModal" class="hidden fixed inset-0 z-[75] bg-black/85 backdrop-blur-[3px] flex items-center justify-center p-3 sm:p-4">
     <div class="glass creator-profile-card rounded-3xl max-w-lg w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="px-5 py-3.5 border-b border-amber-400/30 bg-gradient-to-r from-amber-500/20 via-yellow-400/10 to-transparent flex items-center justify-between shrink-0">
         <div>
@@ -1852,6 +1928,13 @@
             </div>
             <input id="adminPlayerSearch" type="text" placeholder="Search username..." class="w-full bg-black/45 border border-white/15 rounded-xl px-3 py-2 text-xs font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400" />
             <div id="adminPlayersList" class="space-y-1.5 max-h-60 overflow-y-auto modal-scroll text-xs text-slate-400">Loading players...</div>
+            <div id="adminGhostBox" class="hidden rounded-2xl p-2.5 bg-rose-500/10 border border-rose-400/35 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-black text-rose-200 uppercase tracking-wider">👻 Ghost / Stale Entries</span>
+                <button id="btnAdminClearAllGhosts" type="button" class="px-2 py-0.5 rounded-lg bg-rose-500/25 hover:bg-rose-500/40 border border-rose-400/40 text-rose-100 text-[9px] font-black transition">Clear All</button>
+              </div>
+              <div id="adminGhostList" class="space-y-1 max-h-28 overflow-y-auto modal-scroll text-[11px]"></div>
+            </div>
           </div>
 
           <div id="adminSelectedPlayerBox" class="hidden glass-soft rounded-2xl p-3.5 space-y-3 border border-amber-400/40">
@@ -1910,7 +1993,7 @@
   </div>
 
   <!-- MAINTENANCE MODE FULL-SCREEN OVERLAY (Hidden for Creator @Nenduu) -->
-  <div id="maintenanceOverlay" class="hidden fixed inset-0 z-[95] bg-slate-950/95 backdrop-blur-xl flex items-center justify-center p-5">
+  <div id="maintenanceOverlay" class="hidden fixed inset-0 z-[95] bg-slate-950/95 backdrop-blur-sm flex items-center justify-center p-5">
     <div class="glass rounded-3xl max-w-sm w-full p-7 border border-amber-400/40 text-center space-y-4 shadow-2xl">
       <div class="text-5xl">🛠️</div>
       <h2 class="text-xl font-black text-amber-200" style="font-family:'Outfit',sans-serif;">Game Update in Progress</h2>
@@ -1920,7 +2003,7 @@
     </div>
   </div>
 
-  <div id="leaderboardModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+  <div id="leaderboardModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-[3px] flex items-center justify-center p-3 sm:p-4">
     <div class="glass rounded-3xl max-w-md w-full max-h-[90vh] flex flex-col overflow-hidden border border-amber-400/30">
       <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between shrink-0">
         <div>
@@ -1939,7 +2022,7 @@
 
   <!-- PUBLIC PLAYER PROFILE INSPECTOR MODAL -->
   <!-- CONTACT CREATOR / HELP MODAL -->
-  <div id="contactCreatorModal" class="hidden fixed inset-0 z-[72] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="contactCreatorModal" class="hidden fixed inset-0 z-[72] bg-black/85 backdrop-blur-[3px] flex items-center justify-center p-4">
     <div class="glass rounded-3xl max-w-sm w-full p-5 border border-amber-400/35 shadow-2xl space-y-3.5">
       <div class="flex items-center justify-between gap-2">
         <div>
@@ -1975,7 +2058,7 @@
     </div>
   </div>
 
-  <div id="playerInspectModal" class="hidden fixed inset-0 z-[65] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="playerInspectModal" class="hidden fixed inset-0 z-[65] bg-black/80 backdrop-blur-[3px] flex items-center justify-center p-4">
     <div id="inspectCard" class="glass rounded-3xl max-w-sm w-full overflow-hidden border border-white/20 shadow-2xl">
       <div id="inspectCreatorBanner" class="hidden px-4 py-2 bg-gradient-to-r from-amber-500/35 via-yellow-400/25 to-amber-500/35 border-b border-amber-400/50 flex items-center justify-between">
         <span class="text-[10px] font-black tracking-wider text-amber-200">👑 OFFICIAL CREATOR</span>
@@ -2033,7 +2116,7 @@
   </div>
 
   <!-- QUICK MATCH (RANDOM ONLINE MATCHMAKING) MODAL -->
-  <div id="quickMatchModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="quickMatchModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-[3px] flex items-center justify-center p-4">
     <div class="glass rounded-3xl max-w-sm w-full p-6 text-center space-y-4 border border-emerald-400/35">
       <div class="relative w-20 h-20 mx-auto flex items-center justify-center">
         <span class="radar-ring"></span>
@@ -2057,7 +2140,7 @@
   </div>
 
   <!-- ONLINE FINISHED RANK MODAL (CONTINUE MODE: WATCH OR LEAVE SAFELY) -->
-  <div id="finishedRankModal" class="hidden fixed inset-0 z-[55] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="finishedRankModal" class="hidden fixed inset-0 z-[55] bg-black/80 backdrop-blur-[3px] flex items-center justify-center p-4">
     <div class="glass rounded-3xl max-w-sm w-full p-6 text-center space-y-4 border border-amber-400/40 shadow-2xl">
       <div id="finishedRankIcon" class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/20 border border-amber-400/45 flex items-center justify-center text-4xl shadow-lg">🥇</div>
       <div>
@@ -2072,7 +2155,7 @@
   </div>
 
   <!-- DAILY BONUS CHEST MODAL (7-Day Streak) -->
-  <div id="dailyBonusModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="dailyBonusModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-[3px] flex items-center justify-center p-4">
     <div class="glass rounded-3xl max-w-md w-full overflow-hidden border border-amber-400/35">
       <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
         <div>
@@ -2093,7 +2176,7 @@
   <!-- FREE IN-GAME COIN SHOP MODAL -->
   <!-- STORE PURCHASE CONFIRMATION MODAL -->
   <!-- IN-GAME SECURITY QUESTION PICKER MODAL (Replaces Native Chrome Dropdown) -->
-  <div id="secQPickerModal" class="hidden fixed inset-0 z-[82] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="secQPickerModal" class="hidden fixed inset-0 z-[82] bg-black/85 backdrop-blur-[3px] flex items-center justify-center p-4">
     <div class="glass rounded-3xl max-w-sm w-full p-5 border border-emerald-400/35 shadow-2xl space-y-3.5">
       <div class="flex items-center justify-between gap-2">
         <div>
@@ -2106,7 +2189,7 @@
     </div>
   </div>
 
-  <div id="shopConfirmModal" class="hidden fixed inset-0 z-[78] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="shopConfirmModal" class="hidden fixed inset-0 z-[78] bg-black/85 backdrop-blur-[3px] flex items-center justify-center p-4">
     <div class="glass rounded-3xl max-w-xs w-full p-5 border border-amber-400/40 shadow-2xl space-y-4 text-center">
       <div class="text-3xl">🛒</div>
       <div>
@@ -2131,7 +2214,7 @@
     </div>
   </div>
 
-  <div id="shopModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="shopModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-[3px] flex items-center justify-center p-4">
     <div class="glass rounded-3xl max-w-md w-full max-h-[88vh] flex flex-col overflow-hidden border border-yellow-400/35">
       <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between shrink-0">
         <div>
@@ -2160,7 +2243,7 @@
     </div>
   </div>
 
-  <div id="winnerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="winnerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-[3px] flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-6 max-w-lg w-full text-center border-amber-400/40">
       <div class="text-5xl mb-2">🏆</div>
       <p id="winSubLabel" class="text-xs font-extrabold uppercase tracking-widest text-amber-300">UNO CHAMPION</p>
@@ -2684,6 +2767,7 @@
         hapticsEnabled: config.hapticsEnabled,
         lang,
         stacking: config.stacking,
+      startingCards: Math.max(7, Math.min(15, Number(config.startingCards) || 7)),
         aiDiff: config.aiDiff,
         coachEnabled: config.coachEnabled,
         sfxEnabled: config.sfxEnabled,
@@ -3406,10 +3490,22 @@
     document.getElementById('loginError').classList.add('hidden');
     document.getElementById('forgotError').classList.add('hidden');
     resetAllPasswordVisibility();
+    if (pane === 'login') {
+      const lu = document.getElementById('loginUsername');
+      const lp = document.getElementById('loginPassword');
+      if (lu) { lu.value = ''; lu.setAttribute('readonly', 'readonly'); }
+      if (lp) { lp.value = ''; lp.setAttribute('readonly', 'readonly'); }
+    }
     if (pane === 'signup') {
+      const su = document.getElementById('signupUsername');
+      const sp = document.getElementById('signupPassword');
       const cf = document.getElementById('signupConfirmPassword');
+      const sa = document.getElementById('signupSecA');
       const cfs = document.getElementById('signupConfirmStatus');
+      if (su) su.value = '';
+      if (sp) sp.value = '';
       if (cf) cf.value = '';
+      if (sa) sa.value = '';
       if (cfs) cfs.classList.add('hidden');
     }
     if (pane === 'forgot') {
@@ -3674,8 +3770,13 @@
         updatedAt: Date.now()
       });
       showToast('✅', lang === 'bn' ? 'পাসওয়ার্ড রিসেট হয়েছে! এখন লগইন করো।' : 'Password reset! You can log in now.');
-      document.getElementById('loginUsername').value = acc.username || unameKey;
-      document.getElementById('loginPassword').value = '';
+      document.getElementById('loginUsername').value = '';
+      const _lp = document.getElementById('loginPassword');
+      const _lu = document.getElementById('loginUsername');
+      const _jc = document.getElementById('joinCodeInput');
+      if (_lp) { _lp.value = ''; _lp.setAttribute('readonly', 'readonly'); }
+      if (_lu) { _lu.value = ''; _lu.setAttribute('readonly', 'readonly'); }
+      if (_jc) { _jc.value = ''; _jc.setAttribute('readonly', 'readonly'); }
       openAuthModal('login');
     } catch (err) {
       sfx.invalid();
@@ -3709,6 +3810,19 @@
   async function syncAccountToCloud() {
     if (profile.authMode !== 'account' || !profile.username || isDeviceOffline()) return;
     try {
+      const check = await fbRequest(`accounts/${profile.username}/passHash`, 'GET', null, false, 3500).catch(() => '__ERR__');
+      if (check === null) {
+        const redir = await fbRequest(`renamedAccounts/${profile.username}`, 'GET', null, false, 3500).catch(() => null);
+        if (redir && redir.to) {
+          profile.username = String(redir.to).toLowerCase();
+          profile.displayUsername = redir.toDisplay || profile.username;
+          profile.name = profile.displayUsername;
+          persistAll();
+          updateProfileUI();
+        } else {
+          return;
+        }
+      }
       await fbRequest(`accounts/${profile.username}`, 'PATCH', {
         displayName: profile.name,
         avatar: profile.avatar,
@@ -3767,8 +3881,9 @@
         const unameKey = raw.toLowerCase();
         const existing = await fbRequest(`accounts/${unameKey}`, 'GET', null, false, 5000);
         if (mySeq !== signupUserCheckSeq) return;
+        const isGhost = existing && !existing.passHash;
         const isExpired = existing && existing.deleteAfter && Date.now() >= existing.deleteAfter;
-        if (!existing || isExpired) {
+        if (!existing || isGhost || isExpired) {
           badge.className = 'absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-xs font-black bg-emerald-500/25 border border-emerald-400 text-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.8)]';
           badge.textContent = '✓';
           status.className = 'text-[10px] text-emerald-300 font-bold mt-0.5';
@@ -3843,8 +3958,9 @@
     try {
       const existing = await fbRequest(`accounts/${unameKey}`, 'GET');
       if (existing) {
-        if (existing.deleteAfter && Date.now() >= existing.deleteAfter) {
-          // 7-day deletion window expired — permanently remove old account so username is free!
+        const isGhost = !existing.passHash;
+        if (isGhost || (existing.deleteAfter && Date.now() >= existing.deleteAfter)) {
+          // Ghost/partial or expired node — clean up so username is free!
           await fbRequest(`accounts/${unameKey}`, 'DELETE').catch(() => {});
         } else {
           sfx.invalid();
@@ -3888,7 +4004,10 @@
       persistAll();
       updateProfileUI();
       closeAuthModal();
+      registerDeviceSession(unameKey, true);
       document.getElementById('signupPassword').value = '';
+      const _jcSign = document.getElementById('joinCodeInput');
+      if (_jcSign) { _jcSign.value = ''; _jcSign.setAttribute('readonly', 'readonly'); }
       showToast('🎉', lang === 'bn' ? `স্বাগতম ${rawUser}! অ্যাকাউন্ট তৈরি হয়েছে।` : `Welcome ${rawUser}! Account created.`);
     } catch (err) {
       sfx.invalid();
@@ -3989,7 +4108,13 @@
       persistAll();
       updateProfileUI();
       closeAuthModal();
-      document.getElementById('loginPassword').value = '';
+      registerDeviceSession(unameKey, true);
+      const _lp2 = document.getElementById('loginPassword');
+      const _lu2 = document.getElementById('loginUsername');
+      const _jc2 = document.getElementById('joinCodeInput');
+      if (_lp2) { _lp2.value = ''; _lp2.setAttribute('readonly', 'readonly'); }
+      if (_lu2) { _lu2.value = ''; _lu2.setAttribute('readonly', 'readonly'); }
+      if (_jc2) { _jc2.value = ''; _jc2.setAttribute('readonly', 'readonly'); }
       showToast(wasRestored ? '🎉' : '👋', wasRestored
         ? (lang === 'bn' ? `স্বাগতম ${profile.name}! তোমার অ্যাকাউন্ট রিস্টোর হয়েছে।` : `Welcome back, ${profile.name}! Deletion canceled & account restored.`)
         : (lang === 'bn' ? `স্বাগতম ${profile.name}!` : `Welcome back, ${profile.name}!`));
@@ -4005,6 +4130,11 @@
   }
 
   function handleAccountLogout() {
+    if (profile.authMode === 'account' && profile.username && !isDeviceOffline()) {
+      const sid = getOrCreateDeviceSessionId();
+      fbRequest(`accounts/${profile.username}/sessions/${sid}`, 'DELETE').catch(() => {});
+    }
+    profile.sessionRegistered = false;
     if (online.active) leaveOnlineRoom();
     profile.authMode = null;
     profile.username = null;
@@ -4021,6 +4151,12 @@
     profile.cardSkin = 'classic';
     persistAll();
     updateProfileUI();
+    const _jcOut = document.getElementById('joinCodeInput');
+    if (_jcOut) { _jcOut.value = ''; _jcOut.setAttribute('readonly', 'readonly'); }
+    const _luOut = document.getElementById('loginUsername');
+    const _lpOut = document.getElementById('loginPassword');
+    if (_luOut) { _luOut.value = ''; _luOut.setAttribute('readonly', 'readonly'); }
+    if (_lpOut) { _lpOut.value = ''; _lpOut.setAttribute('readonly', 'readonly'); }
     document.getElementById('profileModal').classList.add('hidden');
     isPausedForModal = false;
     openAuthModal('welcome');
@@ -4133,6 +4269,7 @@
       maxPlayers: 10,
       hostId: profile.clientId,
       stacking: config.stacking,
+      startingCards: Math.max(7, Math.min(15, Number(config.startingCards) || 7)),
       aiDiff: config.aiDiff,
       continueAfterFirst: config.continueAfterFirst,
       turnTimerSec: config.turnTimerSec,
@@ -4750,6 +4887,12 @@
   function renderOnlineWaitingRoom(roomDoc) {
     const list = roomDoc.players || [];
     document.getElementById('onlinePlayerCountBadge').textContent = `${list.length} / 10`;
+    const roomStartC = getMaxSafeStartCards(Math.max(2, list.length)) < (Number(roomDoc.startingCards) || 7)
+      ? getMaxSafeStartCards(Math.max(2, list.length))
+      : (Number(roomDoc.startingCards) || 7);
+    online.startingCards = roomStartC;
+    const scPill = document.getElementById('onlineRoomStartCardsPill');
+    if (scPill) scPill.textContent = `🃏 ${roomStartC} Cards`;
     const grid = document.getElementById('onlinePlayersGrid');
     grid.innerHTML = list.map((p, i) => {
       const net = p.isAI ? null : getPlayerNetStatus(p.clientId);
@@ -5676,7 +5819,9 @@
       }));
     }
 
-    for (let r = 0; r < 7; r++) {
+    const reqStart = Number(isOnlineStart ? (online.startingCards || config.startingCards) : config.startingCards) || 7;
+    const dealCount = Math.min(getMaxSafeStartCards(players.length), Math.max(7, reqStart));
+    for (let r = 0; r < dealCount; r++) {
       for (const p of players) p.hand.push(deck.pop());
     }
 
@@ -6607,8 +6752,17 @@
       turnBadge.className = 'ml-2 px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-slate-300 text-[10px] font-bold uppercase tracking-wider';
     }
 
-    const overlap = viewer.hand.length > 12 ? '-34px' : viewer.hand.length > 8 ? '-26px' : '-18px';
-    handEl.style.setProperty('--hand-overlap', overlap);
+    // Smart phone-width responsive card overlap so 7-10+ cards fit cleanly
+    const availW = Math.max(280, (handEl.clientWidth || window.innerWidth) - 32);
+    const nCards = viewer.hand.length;
+    const estCardW = window.innerWidth < 640 ? 66 : 82;
+    let overlapPx = -18;
+    if (nCards > 1) {
+      const fitGap = (availW - estCardW) / (nCards - 1);
+      const fitOverlap = Math.floor(fitGap - estCardW);
+      overlapPx = Math.max(-44, Math.min(-14, fitOverlap));
+    }
+    handEl.style.setProperty('--hand-overlap', `${overlapPx}px`);
 
     if (G.awaitingPassCurtain) {
       handEl.innerHTML = '';
@@ -6637,6 +6791,7 @@
     }).join('');
 
     document.getElementById('playableCountHint').textContent = isMyTurn ? t('playableHint', playableCount) : '';
+    requestAnimationFrame(updateHandScrollIndicators);
 
     handEl.querySelectorAll('.hand-card').forEach(el => {
       el.addEventListener('click', () => {
@@ -6726,6 +6881,7 @@
     const isAcc = profile.authMode === 'account' && !!profile.username;
     document.getElementById('guestNameWrap')?.classList.toggle('hidden', isAcc);
     document.getElementById('accountIdentityBox')?.classList.toggle('hidden', !isAcc);
+      document.getElementById('profileActiveDevicesCard')?.classList.toggle('hidden', !isAcc);
     if (isAcc) {
       const idEl = document.getElementById('profileIdentityUsername');
       if (idEl) {
@@ -7388,21 +7544,61 @@
     // Creator Admin Panel Listeners
     document.getElementById('btnOpenCreatorAdmin')?.addEventListener('click', () => { sfx.tap(); openCreatorAdminModal(); });
     document.getElementById('btnCloseCreatorAdmin')?.addEventListener('click', () => { sfx.tap(); document.getElementById('creatorAdminModal').classList.add('hidden'); });
-    document.getElementById('btnAdminRefresh')?.addEventListener('click', () => { sfx.tap(); refreshCreatorAdminData(); showToast('🔄', 'Live data refreshed!'); });
+    document.getElementById('btnAdminRefresh')?.addEventListener('click', () => { sfx.tap(); adminMaintDirty = false; adminAnnounceDirty = false; refreshCreatorAdminData(); showToast('🔄', 'Live data refreshed!'); });
+    document.getElementById('btnAdminClearAllGhosts')?.addEventListener('click', async () => {
+      sfx.tap();
+      const ghosts = Object.entries(adminCacheAccounts || {}).filter(([k, a]) => !a || !a.username || !a.passHash);
+      if (!ghosts.length) return;
+      for (const [gk] of ghosts) {
+        await fbRequest(`accounts/${gk}`, 'DELETE').catch(() => {});
+      }
+      showToast('🧹', `Cleared ${ghosts.length} ghost entr${ghosts.length > 1 ? 'ies' : 'y'}!`);
+      refreshCreatorAdminData();
+    });
     document.querySelectorAll('[data-admin-tab]').forEach((btn) => {
       btn.addEventListener('click', () => { sfx.tap(); switchAdminTab(btn.getAttribute('data-admin-tab')); });
     });
-    document.getElementById('btnToggleMaint')?.addEventListener('click', () => {
+    document.getElementById('adminMaintMessage')?.addEventListener('input', () => {
+      adminMaintDirty = true;
+    });
+    document.getElementById('adminAnnounceText')?.addEventListener('input', () => {
+      adminAnnounceDirty = true;
+    });
+    document.getElementById('btnToggleMaint')?.addEventListener('click', async () => {
       sfx.tap();
-      adminMaintEnabled = !adminMaintEnabled;
+      const btn = document.getElementById('btnToggleMaint');
+      const nextState = !adminMaintEnabled;
+      adminMaintEnabled = nextState;
       updateAdminMaintBtnUI();
+      if (btn) btn.disabled = true;
+      try {
+        const msgEl = document.getElementById('adminMaintMessage');
+        const msg = msgEl?.value.trim() || "We're upgrading UNO Grand Master. Back soon!";
+        await fbRequest('admin/maintenance', 'PUT', { enabled: nextState, message: msg, updatedAt: Date.now() });
+        adminMaintDirty = false;
+        showToast('🔧', nextState ? 'Maintenance Mode ON (Saved!)' : 'Maintenance Mode OFF (Saved!)');
+        fetchGlobalSystemState(false);
+      } catch (_) {
+        adminMaintEnabled = !nextState;
+        updateAdminMaintBtnUI();
+        sfx.invalid();
+        showToast('⚠️', 'Could not update Maintenance Mode. Try again.');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     });
     document.getElementById('btnSaveMaint')?.addEventListener('click', async () => {
       sfx.tap();
       const msg = document.getElementById('adminMaintMessage')?.value.trim() || "We're upgrading UNO Grand Master. Back soon!";
-      await fbRequest('admin/maintenance', 'PUT', { enabled: adminMaintEnabled, message: msg, updatedAt: Date.now() }).catch(() => {});
-      fetchGlobalSystemState();
-      showToast('🔧', adminMaintEnabled ? 'Maintenance Mode ON!' : 'Maintenance Mode OFF!');
+      try {
+        await fbRequest('admin/maintenance', 'PUT', { enabled: adminMaintEnabled, message: msg, updatedAt: Date.now() });
+        adminMaintDirty = false;
+        fetchGlobalSystemState(false);
+        showToast('💾', adminMaintEnabled ? 'Maintenance saved (ON)!' : 'Maintenance saved (OFF)!');
+      } catch (_) {
+        sfx.invalid();
+        showToast('⚠️', 'Could not save maintenance settings.');
+      }
     });
     document.getElementById('btnAdminClearStaleRooms')?.addEventListener('click', async () => {
       sfx.tap();
@@ -7512,6 +7708,7 @@
       const text = document.getElementById('adminAnnounceText')?.value.trim();
       if (!text) { sfx.invalid(); showToast('⚠️', 'Write an announcement message first!'); return; }
       await fbRequest('admin/announcement', 'PUT', { text, style: adminAnnounceStyle, updatedAt: Date.now() }).catch(() => {});
+      adminAnnounceDirty = false;
       dismissedAnnounceKey = '';
       fetchGlobalSystemState();
       showToast('📢', 'Live Announcement published to all players!');
@@ -7519,6 +7716,7 @@
     document.getElementById('btnAdminClearAnnounce')?.addEventListener('click', async () => {
       sfx.tap();
       await fbRequest('admin/announcement', 'DELETE').catch(() => {});
+      adminAnnounceDirty = false;
       document.getElementById('adminAnnounceText').value = '';
       fetchGlobalSystemState();
       showToast('🗑️', 'Global Announcement cleared.');
@@ -7943,6 +8141,8 @@
   let adminCacheRequests = {};
   let adminSelectedUserKey = null;
   let adminMaintEnabled = false;
+  let adminMaintDirty = false;
+  let adminAnnounceDirty = false;
   let adminAnnounceStyle = 'event';
   let dismissedAnnounceKey = '';
 
@@ -7979,7 +8179,7 @@
     if (!oldAcc || !oldAcc.passHash) {
       throw new Error(`Account @${oldKey} not found.`);
     }
-    if (targetAcc && !(targetAcc.deleteAfter && Date.now() >= targetAcc.deleteAfter)) {
+    if (targetAcc && targetAcc.passHash && !(targetAcc.deleteAfter && Date.now() >= targetAcc.deleteAfter)) {
       throw new Error(`Username @${cleanNew} is already taken!`);
     }
 
@@ -7994,6 +8194,8 @@
     };
 
     await fbRequest(`accounts/${newKey}`, 'PUT', migrated);
+    await fbRequest(`renamedAccounts/${oldKey}`, 'PUT', { to: newKey, toDisplay: cleanNew, at: Date.now() }).catch(() => {});
+    await fbRequest(`renamedAccounts/${newKey}`, 'DELETE').catch(() => {});
     await fbRequest(`accounts/${oldKey}`, 'DELETE').catch(() => {});
     await fbRequest(`admin/renameRequests/${oldKey}`, 'DELETE').catch(() => {});
 
@@ -8073,7 +8275,7 @@
       try {
         const existing = await fbRequest(`accounts/${raw.toLowerCase()}`, 'GET', null, false, 4000);
         if (mySeq !== cuCheckSeq) return;
-        const taken = existing && !(existing.deleteAfter && Date.now() >= existing.deleteAfter);
+        const taken = existing && Boolean(existing.passHash) && !(existing.deleteAfter && Date.now() >= existing.deleteAfter);
         if (taken) {
           badge.className = 'absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-xs font-black bg-rose-500/25 border border-rose-400 text-rose-300';
           badge.textContent = '✕';
@@ -8158,7 +8360,7 @@
       adminCacheRooms = rooms || {};
       adminCacheRequests = (adminNode && adminNode.inbox) ? adminNode.inbox : {};
 
-      const accList = Object.values(adminCacheAccounts).filter(a => a && a.username);
+      const accList = Object.values(adminCacheAccounts).filter(a => a && a.username && a.passHash);
       const roomKeys = Object.keys(adminCacheRooms || {});
       const reqList = Object.values(adminCacheRequests || {}).filter(r => r && r.message);
 
@@ -8177,18 +8379,24 @@
         badge.classList.toggle('hidden', reqList.length === 0);
       }
 
-      // Maintenance UI
+      // Maintenance UI (do not overwrite while user is typing or unsaved)
       const maint = (adminNode && adminNode.maintenance) || {};
-      adminMaintEnabled = Boolean(maint.enabled);
-      updateAdminMaintBtnUI();
+      if (!adminMaintDirty) {
+        adminMaintEnabled = Boolean(maint.enabled);
+        updateAdminMaintBtnUI();
+      }
       const mInput = document.getElementById('adminMaintMessage');
-      if (mInput && maint.message) mInput.value = maint.message;
+      if (mInput && !adminMaintDirty && document.activeElement !== mInput) {
+        mInput.value = maint.message || '';
+      }
 
-      // Announcement UI
+      // Announcement UI (do not overwrite while user is typing or unsaved)
       const ann = (adminNode && adminNode.announcement) || {};
       const aInput = document.getElementById('adminAnnounceText');
-      if (aInput) aInput.value = ann.text || '';
-      if (ann.style) setAdminAnnounceStyle(ann.style);
+      if (aInput && !adminAnnounceDirty && document.activeElement !== aInput) {
+        aInput.value = ann.text || '';
+      }
+      if (ann.style && !adminAnnounceDirty) setAdminAnnounceStyle(ann.style);
 
       renderAdminRoomsList();
       renderAdminRequestsList();
@@ -8390,12 +8598,41 @@
   function renderAdminPlayersList() {
     const el = document.getElementById('adminPlayersList');
     if (!el) return;
-    const totalAll = Object.values(adminCacheAccounts || {}).filter(a => a && a.username).length;
+    const allEntries = Object.entries(adminCacheAccounts || {});
+    const validEntries = allEntries.filter(([k, a]) => a && a.username && a.passHash);
+    const ghostEntries = allEntries.filter(([k, a]) => !a || !a.username || !a.passHash);
+    const totalAll = validEntries.length;
     const cntLbl = document.getElementById('adminPlayersCountLabel');
     if (cntLbl) cntLbl.textContent = `Total Players: ${totalAll}`;
+
+    const ghostBox = document.getElementById('adminGhostBox');
+    const ghostList = document.getElementById('adminGhostList');
+    if (ghostBox && ghostList) {
+      if (ghostEntries.length === 0) {
+        ghostBox.classList.add('hidden');
+      } else {
+        ghostBox.classList.remove('hidden');
+        ghostList.innerHTML = ghostEntries.map(([gk]) => `
+          <div class="flex items-center justify-between gap-2 rounded-lg bg-black/40 border border-rose-400/20 px-2 py-1">
+            <span class="text-rose-200 font-bold truncate">@${escapeHtml(gk)}</span>
+            <button type="button" data-del-ghost="${escapeHtml(gk)}" class="px-2 py-0.5 rounded-md bg-rose-500/30 hover:bg-rose-500/50 text-rose-100 text-[9px] font-black shrink-0 transition">🗑️ Delete</button>
+          </div>`).join('');
+        ghostList.querySelectorAll('[data-del-ghost]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            sfx.tap();
+            const gk = btn.getAttribute('data-del-ghost');
+            if (!gk) return;
+            await fbRequest(`accounts/${gk}`, 'DELETE').catch(() => {});
+            showToast('🧹', `Deleted ghost entry @${gk}`);
+            refreshCreatorAdminData();
+          });
+        });
+      }
+    }
+
     const q = (document.getElementById('adminPlayerSearch')?.value || '').trim().toLowerCase();
-    const list = Object.entries(adminCacheAccounts || {})
-      .filter(([k, a]) => a && a.username && (!q || k.includes(q) || a.username.toLowerCase().includes(q)))
+    const list = validEntries
+      .filter(([k, a]) => !q || k.includes(q) || a.username.toLowerCase().includes(q))
       .sort((a, b) => (Number(b[1].wins) || 0) - (Number(a[1].wins) || 0))
       .slice(0, 50);
 
@@ -8496,7 +8733,11 @@
     const syncIcon = document.getElementById('syncServerIcon');
     if (isManual && syncIcon) syncIcon.classList.add('spin-sync');
     try {
-      const adminNode = await fbRequest('admin', 'GET', null, false, 5000).catch(() => null);
+      const hasAcc = (profile.authMode === 'account' && profile.username);
+      const [adminNode, accRes] = await Promise.all([
+        fbRequest('admin', 'GET', null, false, 5000).catch(() => null),
+        hasAcc ? fbRequest(`accounts/${profile.username}`, 'GET', null, false, 5000).catch(() => '__ERR__') : Promise.resolve(null)
+      ]);
       if (adminNode) {
         // 1. Live Global Announcement
         const ann = adminNode.announcement;
@@ -8510,10 +8751,10 @@
             const st = ann.style || 'event';
             ico.textContent = st === 'alert' ? '⚠️' : (st === 'info' ? '📣' : '🎉');
             box.className = st === 'alert'
-              ? 'max-w-2xl mx-auto rounded-2xl px-3.5 py-2 border flex items-center justify-between gap-2 shadow-lg backdrop-blur-md bg-rose-500/25 border-rose-400/55 text-rose-100'
+              ? 'max-w-2xl mx-auto rounded-2xl px-3.5 py-2 border flex items-center justify-between gap-2 shadow-lg backdrop-blur-[3px] bg-rose-500/25 border-rose-400/55 text-rose-100'
               : (st === 'info'
-                ? 'max-w-2xl mx-auto rounded-2xl px-3.5 py-2 border flex items-center justify-between gap-2 shadow-lg backdrop-blur-md bg-sky-500/20 border-sky-400/50 text-sky-100'
-                : 'max-w-2xl mx-auto rounded-2xl px-3.5 py-2 border flex items-center justify-between gap-2 shadow-lg backdrop-blur-md bg-amber-500/20 border-amber-400/50 text-amber-100');
+                ? 'max-w-2xl mx-auto rounded-2xl px-3.5 py-2 border flex items-center justify-between gap-2 shadow-lg backdrop-blur-[3px] bg-sky-500/20 border-sky-400/50 text-sky-100'
+                : 'max-w-2xl mx-auto rounded-2xl px-3.5 py-2 border flex items-center justify-between gap-2 shadow-lg backdrop-blur-[3px] bg-amber-500/20 border-amber-400/50 text-amber-100');
             banner.classList.remove('hidden');
           } else {
             banner.classList.add('hidden');
@@ -8550,10 +8791,42 @@
         }
       }
 
-      // 4. Live Pull for Logged-In Account (Ban enforcement, Gifted Coins, VIP Badge)
-      if (profile.authMode === 'account' && profile.username) {
-        const acc = await fbRequest(`accounts/${profile.username}`, 'GET', null, false, 5000).catch(() => null);
-        if (acc) {
+      // 4. Live Pull for Logged-In Account (Rename redirect, Ban enforcement, Gifted Coins, VIP Badge)
+      if (hasAcc && accRes !== '__ERR__') {
+        let acc = accRes;
+        if (!acc || !acc.passHash) {
+          // Check if Creator renamed this account!
+          const redir = await fbRequest(`renamedAccounts/${profile.username}`, 'GET', null, false, 5000).catch(() => null);
+          if (redir && redir.to) {
+            const newKey = String(redir.to).toLowerCase();
+            const newAcc = await fbRequest(`accounts/${newKey}`, 'GET', null, false, 5000).catch(() => null);
+            if (newAcc && newAcc.passHash) {
+              profile.username = newKey;
+              profile.displayUsername = newAcc.username || redir.toDisplay || newKey;
+              profile.name = profile.displayUsername;
+              profile.lastUsernameChangeAt = Number(newAcc.lastUsernameChangeAt) || 0;
+              persistAll();
+              updateProfileUI();
+              if (online.active) syncProfileToOnlineRoom();
+              showToast('✏️', `Your username was updated to @${profile.displayUsername}!`);
+              acc = newAcc;
+            }
+          }
+        }
+        if (acc && acc.passHash) {
+          // Remote device logout enforcement
+          const mySidCheck = getOrCreateDeviceSessionId();
+          if (acc.sessions && profile.sessionRegistered && !acc.sessions[mySidCheck]) {
+            profile.sessionRegistered = false;
+            handleAccountLogout();
+            showToast('🚪', 'Logged out remotely from another device.');
+            return;
+          }
+          if (!acc.sessions || !acc.sessions[mySidCheck]) {
+            registerDeviceSession(profile.username, false);
+          } else {
+            registerDeviceSession(profile.username, false);
+          }
           if (acc.banned && !isMeCreator()) {
             handleAccountLogout();
             showToast('🚫', `Account suspended${acc.banReason ? ': ' + acc.banReason : '.'}`);
@@ -8609,6 +8882,220 @@
     }
   }
 
+  document.addEventListener('pointerdown', (e) => {
+    const el = e.target;
+    if (el && el.hasAttribute && el.hasAttribute('data-nofill') && el.hasAttribute('readonly')) {
+      el.removeAttribute('readonly');
+    }
+  }, true);
+  document.addEventListener('focusin', (e) => {
+    const el = e.target;
+    if (el && el.hasAttribute && el.hasAttribute('data-nofill') && el.hasAttribute('readonly')) {
+      el.removeAttribute('readonly');
+    }
+  }, true);
+
+  // ---- v17: STARTING CARDS + HAND SCROLL INDICATORS + ACTIVE DEVICES ----
+  const DEVICE_SESSION_KEY = 'uno_device_session_id';
+  let lastSessionPingAt = 0;
+
+  function getOrCreateDeviceSessionId() {
+    let sid = null;
+    try { sid = localStorage.getItem(DEVICE_SESSION_KEY); } catch (_) {}
+    if (!sid) {
+      sid = 'd_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      try { localStorage.setItem(DEVICE_SESSION_KEY, sid); } catch (_) {}
+    }
+    return sid;
+  }
+
+  function getDeviceFriendlyInfo() {
+    const ua = navigator.userAgent || '';
+    let os = 'Device';
+    let icon = '📱';
+    if (/Android/i.test(ua)) { os = 'Android Mobile'; icon = '📱'; }
+    else if (/iPhone/i.test(ua)) { os = 'iPhone'; icon = '📱'; }
+    else if (/iPad/i.test(ua)) { os = 'iPad'; icon = '📲'; }
+    else if (/Windows/i.test(ua)) { os = 'Windows PC'; icon = '💻'; }
+    else if (/Macintosh|Mac OS/i.test(ua)) { os = 'Mac'; icon = '💻'; }
+    else if (/Linux/i.test(ua)) { os = 'Linux PC'; icon = '💻'; }
+    let br = 'Browser';
+    if (/Edg\//i.test(ua)) br = 'Edge';
+    else if (/OPR\//i.test(ua) || /Opera/i.test(ua)) br = 'Opera';
+    else if (/Chrome\//i.test(ua) && !/Edg\//i.test(ua)) br = 'Chrome';
+    else if (/Safari\//i.test(ua) && !/Chrome\//i.test(ua)) br = 'Safari';
+    else if (/Firefox\//i.test(ua)) br = 'Firefox';
+    return { label: `${os} · ${br}`, icon };
+  }
+
+  function formatAgo(ts) {
+    const diff = Math.max(0, Date.now() - (Number(ts) || 0));
+    if (diff < 90 * 1000) return 'Active now';
+    const mins = Math.floor(diff / 60000);
+    if (mins < 60) return `${mins}m ago`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `${hrs}h ago`;
+    const days = Math.floor(hrs / 24);
+    return `${days}d ago`;
+  }
+
+  async function registerDeviceSession(unameKey, force = false) {
+    if (!unameKey || isDeviceOffline()) return;
+    if (!force && Date.now() - lastSessionPingAt < 2 * 60 * 1000 && profile.sessionRegistered) return;
+    const sid = getOrCreateDeviceSessionId();
+    const info = getDeviceFriendlyInfo();
+    const now = Date.now();
+    try {
+      await fbRequest(`accounts/${unameKey}/sessions/${sid}`, 'PUT', {
+        id: sid,
+        label: info.label,
+        icon: info.icon,
+        createdAt: force ? now : (Number(profile.sessionCreatedAt) || now),
+        lastActiveAt: now
+      }, false, 5000);
+      profile.sessionCreatedAt = Number(profile.sessionCreatedAt) || now;
+      profile.sessionRegistered = true;
+      lastSessionPingAt = now;
+      persistAll();
+    } catch (_) {}
+  }
+
+  async function openActiveDevicesModal() {
+    if (profile.authMode !== 'account' || !profile.username) return;
+    if (isDeviceOffline()) { sfx.invalid(); showToast('📡', t('netOffline')); return; }
+    const listEl = document.getElementById('activeDevicesList');
+    const outAllBtn = document.getElementById('btnLogoutOtherDevices');
+    if (listEl) listEl.innerHTML = '<div class="text-center py-4 text-slate-400">Loading active devices...</div>';
+    if (outAllBtn) outAllBtn.classList.add('hidden');
+    document.getElementById('activeDevicesModal')?.classList.remove('hidden');
+    await registerDeviceSession(profile.username, false);
+    await renderActiveDevicesList();
+  }
+
+  async function renderActiveDevicesList() {
+    const listEl = document.getElementById('activeDevicesList');
+    const outAllBtn = document.getElementById('btnLogoutOtherDevices');
+    if (!listEl || !profile.username) return;
+    try {
+      const sessions = await fbRequest(`accounts/${profile.username}/sessions`, 'GET', null, false, 6000) || {};
+      const mySid = getOrCreateDeviceSessionId();
+      const entries = Object.values(sessions).filter(s => s && s.id)
+        .sort((a, b) => (a.id === mySid ? -1 : b.id === mySid ? 1 : (Number(b.lastActiveAt) || 0) - (Number(a.lastActiveAt) || 0)));
+
+      const otherCount = entries.filter(s => s.id !== mySid).length;
+      const sumEl = document.getElementById('profileDevicesSummary');
+      if (sumEl) sumEl.textContent = `${entries.length} device${entries.length !== 1 ? 's' : ''} logged in`;
+      if (outAllBtn) outAllBtn.classList.toggle('hidden', otherCount === 0);
+
+      if (entries.length === 0) {
+        listEl.innerHTML = '<div class="text-center py-4 text-slate-400">No active sessions found.</div>';
+        return;
+      }
+      listEl.innerHTML = entries.map(s => {
+        const isMe = s.id === mySid;
+        return `
+          <div class="rounded-2xl p-2.5 bg-black/40 border ${isMe ? 'border-emerald-400/45' : 'border-white/10'} flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-lg shrink-0">${s.icon || '📱'}</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs font-extrabold text-white truncate">${escapeHtml(s.label || 'Device')}</span>
+                  ${isMe ? '<span class="px-1.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-300 text-[9px] font-black">This Device</span>' : ''}
+                </div>
+                <div class="text-[10px] text-slate-400 font-semibold">${isMe ? 'Active now' : formatAgo(s.lastActiveAt)}</div>
+              </div>
+            </div>
+            ${!isMe ? `<button type="button" data-remove-session="${escapeHtml(s.id)}" class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/40 border border-rose-400/40 text-rose-200 text-[10px] font-black shrink-0 transition">🚪 Remove</button>` : ''}
+          </div>`;
+      }).join('');
+
+      listEl.querySelectorAll('[data-remove-session]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          sfx.tap();
+          const sid = btn.getAttribute('data-remove-session');
+          if (!sid) return;
+          btn.disabled = true;
+          btn.textContent = '...';
+          await fbRequest(`accounts/${profile.username}/sessions/${sid}`, 'DELETE').catch(() => {});
+          showToast('🚪', 'Device removed! It will log out automatically.');
+          renderActiveDevicesList();
+        });
+      });
+    } catch (_) {
+      listEl.innerHTML = '<div class="text-center py-4 text-rose-300">Could not load devices. Try again.</div>';
+    }
+  }
+
+  function getMaxSafeStartCards(playerCount) {
+    return Math.max(7, Math.min(15, Math.floor((108 - 16) / Math.max(2, Number(playerCount) || 2))));
+  }
+
+  function syncStartingCardsUI() {
+    const val = Math.max(7, Math.min(15, Number(config.startingCards) || 7));
+    config.startingCards = val;
+    document.querySelectorAll('[data-start-cards]').forEach(btn => {
+      const n = Number(btn.getAttribute('data-start-cards'));
+      btn.classList.toggle('active-chip', n === val);
+    });
+    const offLbl = document.getElementById('offlineStartCardsBadge');
+    const onLbl = document.getElementById('onlineStartCardsBadge');
+    if (offLbl) offLbl.textContent = `${val} Cards`;
+    if (onLbl) onLbl.textContent = `${val} Cards`;
+  }
+
+  function updateHandScrollIndicators() {
+    const handEl = document.getElementById('playerHand');
+    const btnL = document.getElementById('handScrollLeft');
+    const btnR = document.getElementById('handScrollRight');
+    const fadeL = document.getElementById('handFadeLeft');
+    const fadeR = document.getElementById('handFadeRight');
+    const cntL = document.getElementById('handHiddenLeftCount');
+    const cntR = document.getElementById('handHiddenRightCount');
+    const track = document.getElementById('handScrollTrack');
+    const thumb = document.getElementById('handScrollThumb');
+    if (!handEl || !btnL || !btnR) return;
+
+    const maxScroll = handEl.scrollWidth - handEl.clientWidth;
+    if (maxScroll <= 12) {
+      btnL.classList.add('hidden');
+      btnR.classList.add('hidden');
+      fadeL?.classList.add('hidden');
+      fadeR?.classList.add('hidden');
+      track?.classList.add('hidden');
+      return;
+    }
+    const cards = handEl.querySelectorAll('.hand-card');
+    const rect = handEl.getBoundingClientRect();
+    let hiddenLeft = 0;
+    let hiddenRight = 0;
+    cards.forEach(c => {
+      const cr = c.getBoundingClientRect();
+      if (cr.left < rect.left - 8) hiddenLeft++;
+      if (cr.right > rect.right + 8) hiddenRight++;
+    });
+
+    const showL = handEl.scrollLeft > 10 && hiddenLeft > 0;
+    const showR = handEl.scrollLeft < maxScroll - 10 && hiddenRight > 0;
+    btnL.classList.toggle('hidden', !showL);
+    fadeL?.classList.toggle('hidden', !showL);
+    btnR.classList.toggle('hidden', !showR);
+    fadeR?.classList.toggle('hidden', !showR);
+    if (cntL) cntL.textContent = hiddenLeft;
+    if (cntR) cntR.textContent = hiddenRight;
+
+    if (track && thumb) {
+      track.classList.remove('hidden');
+      const pctW = Math.max(20, Math.round((handEl.clientWidth / handEl.scrollWidth) * 100));
+      const pctL = Math.round((handEl.scrollLeft / Math.max(1, maxScroll)) * (100 - pctW));
+      thumb.style.width = `${pctW}%`;
+      thumb.style.marginLeft = `${pctL}%`;
+    }
+  }
+
+  window.addEventListener('resize', () => {
+    if (G && typeof renderPlayerHand === 'function') renderPlayerHand();
+  });
+
   window.onload = () => {
     wireEvents();
     updateProfileUI();
@@ -8618,17 +9105,65 @@
       openAuthModal('welcome');
     }
     purgeExpiredScheduledAccounts();
+    // v17 listeners
+    syncStartingCardsUI();
+    document.querySelectorAll('[data-start-cards]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sfx.tap();
+        config.startingCards = Number(btn.getAttribute('data-start-cards')) || 7;
+        syncStartingCardsUI();
+      });
+    });
+    const _handScrollEl = document.getElementById('playerHand');
+    if (_handScrollEl) {
+      _handScrollEl.addEventListener('scroll', updateHandScrollIndicators, { passive: true });
+    }
+    document.getElementById('handScrollLeft')?.addEventListener('click', () => {
+      sfx.tap();
+      const h = document.getElementById('playerHand');
+      if (h) h.scrollBy({ left: -Math.max(160, h.clientWidth * 0.65), behavior: 'smooth' });
+    });
+    document.getElementById('handScrollRight')?.addEventListener('click', () => {
+      sfx.tap();
+      const h = document.getElementById('playerHand');
+      if (h) h.scrollBy({ left: Math.max(160, h.clientWidth * 0.65), behavior: 'smooth' });
+    });
+    document.getElementById('btnOpenActiveDevices')?.addEventListener('click', () => { sfx.tap(); openActiveDevicesModal(); });
+    document.getElementById('btnCloseActiveDevices')?.addEventListener('click', () => { sfx.tap(); document.getElementById('activeDevicesModal')?.classList.add('hidden'); });
+    document.getElementById('btnLogoutOtherDevices')?.addEventListener('click', async () => {
+      sfx.tap();
+      if (!profile.username) return;
+      const mySid = getOrCreateDeviceSessionId();
+      const info = getDeviceFriendlyInfo();
+      const now = Date.now();
+      await fbRequest(`accounts/${profile.username}/sessions`, 'PUT', {
+        [mySid]: { id: mySid, label: info.label, icon: info.icon, createdAt: Number(profile.sessionCreatedAt) || now, lastActiveAt: now }
+      }).catch(() => {});
+      showToast('🚪', 'All other devices logged out!');
+      renderActiveDevicesList();
+    });
+
     fetchGlobalSystemState(false);
     setInterval(fetchGlobalSystemState, 45000);
   };
 })();
 </script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
-  </script>
+  <!-- ACTIVE DEVICES MODAL -->
+  <div id="activeDevicesModal" class="hidden fixed inset-0 z-[72] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-sm w-full p-5 space-y-3.5 border border-sky-400/40 shadow-2xl">
+      <div class="flex items-center justify-between pb-2 border-b border-white/10">
+        <div>
+          <h3 class="text-base font-black text-white" style="font-family:'Outfit',sans-serif;">📱 Active Devices</h3>
+          <p class="text-[11px] text-slate-400">Remove any device to log it out remotely.</p>
+        </div>
+        <button id="btnCloseActiveDevices" type="button" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm flex items-center justify-center transition">✕</button>
+      </div>
+      <div id="activeDevicesList" class="space-y-2 max-h-60 overflow-y-auto modal-scroll text-xs text-slate-300">Loading devices...</div>
+      <button id="btnLogoutOtherDevices" type="button" class="hidden w-full py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/45 text-rose-200 font-black text-xs transition">
+        🚪 Log Out All Other Devices
+      </button>
+    </div>
+  </div>
+
 </body>
 </html>

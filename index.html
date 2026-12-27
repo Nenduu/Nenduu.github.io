@@ -539,9 +539,9 @@
     transition: left 0.38s cubic-bezier(0.22, 1, 0.36, 1), top 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease;
   }
 
-  .hand-scroll::-webkit-scrollbar { height: 6px; }
-  .hand-scroll::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.06); border-radius: 99px; }
-  .hand-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.24); border-radius: 99px; }
+  .hand-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+  .hand-scroll::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+  #handScrollTrack { display: none !important; }
 
   .modal-scroll::-webkit-scrollbar { width: 6px; }
   .modal-scroll::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); border-radius: 99px; }
@@ -1362,6 +1362,20 @@
       overscroll-behavior: contain;
       contain: layout style;
     }
+
+    /* === v35 OPPONENT FRAME CLEANUP & DEAL ANIMATION === */
+    .seat-active[class*="frame-"] {
+      animation: none !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+    }
+    @keyframes cardDealPop {
+      0% { opacity: 0; transform: translateY(-18px) scale(0.76); }
+      100% { opacity: 1; }
+    }
+    .card-deal-pop {
+      animation: cardDealPop 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
 </style>
 </head>
 <body>
@@ -1684,7 +1698,7 @@
 
     <!-- GAME ARENA VIEW -->
     <main id="gameView" class="hidden flex-1 flex flex-col justify-between overflow-hidden px-2 sm:px-4 pb-2 relative">
-      <section id="opponentsZone" class="w-full max-w-6xl mx-auto pt-1 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2.5 z-20"></section>
+      <section id="opponentsZone" class="w-full max-w-6xl mx-auto py-2.5 px-2 flex flex-wrap items-center justify-center gap-2 sm:gap-3 z-20 overflow-visible"></section>
 
       <div id="coachBarWrapper" class="w-full max-w-2xl mx-auto px-2 my-1 z-20">
         <div id="coachBanner" class="glass-soft rounded-2xl px-3.5 py-2 flex items-center gap-2.5 border-l-4 border-emerald-400 transition-all duration-300">
@@ -1784,22 +1798,24 @@
       </div>
 
       <section class="w-full max-w-5xl mx-auto z-20">
-        <div class="flex items-center justify-between px-2 mb-1">
-          <div class="flex items-center gap-2">
+        <div class="flex items-center justify-between gap-2 px-2 mb-1">
+          <div class="flex items-center gap-2 min-w-0">
             <div class="relative shrink-0">
-              <div id="activePlayerAvatar" class="w-7 h-7 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 font-black text-xs flex items-center justify-center shadow">😎</div>
+              <div id="activePlayerAvatar" class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 font-black text-xs flex items-center justify-center shadow">😎</div>
               <span id="activePlayerNetDot" class="hidden net-dot net-dot-online absolute -bottom-0.5 -right-0.5" title="Online"></span>
             </div>
-            <div>
-              <span id="activePlayerName" class="text-xs sm:text-sm font-extrabold text-white">You</span>
-              <span id="turnIndicatorBadge" class="ml-2 px-2 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-300 text-[10px] font-bold uppercase tracking-wider">Your Turn</span>
-              <span id="turnTimerPill" class="hidden ml-1.5 px-2 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/50 text-amber-200 text-[10px] font-black tracking-wider">⏱️ 15s</span>
+            <div class="min-w-0 flex flex-col items-start gap-0.5">
+              <span id="activePlayerName" class="text-xs sm:text-sm font-extrabold text-white leading-tight truncate max-w-[155px] sm:max-w-[220px]">You</span>
+              <div class="flex items-center gap-1.5">
+                <span id="turnIndicatorBadge" class="whitespace-nowrap px-2 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-300 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider leading-tight">Your Turn</span>
+                <span id="turnTimerPill" class="hidden whitespace-nowrap px-2 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/50 text-amber-200 text-[9px] sm:text-[10px] font-black tracking-wider leading-tight">⏱️ 15s</span>
+              </div>
             </div>
           </div>
-          <div class="flex items-center gap-2 text-xs text-slate-300 font-semibold">
-            <span id="playableCountHint" class="hidden sm:inline text-amber-300/90"></span>
-            <button id="btnSortHand" class="bg-white/10 hover:bg-white/20 active:scale-95 px-2.5 py-0.5 rounded-full border border-white/15 text-[11px] font-extrabold text-sky-200 transition" title="Sort Hand">↕️ Color</button>
-            <span id="handCardCount" class="bg-black/40 px-2.5 py-0.5 rounded-full border border-white/10">7 cards</span>
+          <div class="flex items-center gap-1.5 shrink-0 text-xs text-slate-300 font-semibold">
+            <span id="playableCountHint" class="hidden sm:inline text-amber-300/90 whitespace-nowrap"></span>
+            <button id="btnSortHand" class="whitespace-nowrap shrink-0 bg-white/10 hover:bg-white/20 active:scale-95 px-2.5 py-1 rounded-full border border-white/15 text-[11px] font-extrabold text-sky-200 transition" title="Sort Hand">↕️ Color</button>
+            <span id="handCardCount" class="whitespace-nowrap shrink-0 bg-black/40 px-2.5 py-1 rounded-full border border-white/10 text-[11px]">7 cards</span>
           </div>
         </div>
 
@@ -2587,7 +2603,7 @@
             <!-- CREATOR GIFT STORE ITEM SECTION (v28) -->
             <div id="adminGiftItemSection" class="rounded-2xl p-2.5 bg-gradient-to-br from-amber-500/10 via-fuchsia-500/5 to-transparent border border-amber-400/30 space-y-2">
               <div class="flex items-center justify-between">
-                <span class="text-[11px] font-black text-amber-200">🎁 Gift Store Item</span>
+                <span class="text-[11px] font-black text-amber-200">🎁 Gift / 🗑️ Remove Item</span>
                 <span id="adminGiftSelectedLbl" class="text-[10px] font-bold text-slate-300 truncate max-w-[160px]">Select an item</span>
               </div>
               <div class="grid grid-cols-3 gap-1">
@@ -3189,31 +3205,114 @@
     }
   }
 
-  function playDealAnimation() {
-    const deckEl = document.getElementById('drawPileBtn');
-    const handEl = document.getElementById('playerHand');
-    if (!deckEl || !handEl) return;
-    const sRect = deckEl.getBoundingClientRect();
-    const tRect = handEl.getBoundingClientRect();
-    for (let i = 0; i < 6; i++) {
-      setTimeout(() => {
-        sfx.drawCard();
-        haptic(10);
-        const card = document.createElement('div');
-        card.className = 'flying-card';
-        card.style.left = `${sRect.left}px`;
-        card.style.top = `${sRect.top}px`;
-        card.style.transform = 'scale(0.65) rotate(-12deg)';
-        card.innerHTML = '<div class="uno-card card-back"><div class="uno-card-inner"><div class="uno-oval"></div><div class="uno-back-logo">UNO</div></div></div>';
-        document.body.appendChild(card);
-        requestAnimationFrame(() => {
-          card.style.left = `${tRect.left + tRect.width * 0.25 + i * 26}px`;
-          card.style.top = `${tRect.top + 18}px`;
-          card.style.transform = `scale(0.85) rotate(${(i - 2.5) * 6}deg)`;
-        });
-        setTimeout(() => card.remove(), 360);
-      }, i * 55);
+  let dealAnimActive = false;
+  let dealVisibleMyCards = -1;
+  let dealVisibleOppCounts = null;
+  let dealAnimTimers = [];
+
+  function cancelDealAnimation() {
+    dealAnimTimers.forEach(tId => clearTimeout(tId));
+    dealAnimTimers = [];
+    dealAnimActive = false;
+    dealVisibleMyCards = -1;
+    dealVisibleOppCounts = null;
+  }
+
+  function playDealAnimation(onDone) {
+    cancelDealAnimation();
+    if (!G || !Array.isArray(G.players) || G.players.length === 0) {
+      if (typeof onDone === 'function') onDone();
+      return;
     }
+    const viewer = G.players[G.viewingPlayer] || G.players[0];
+    const others = G.players.filter(p => p.id !== G.viewingPlayer);
+    const totalMy = viewer ? viewer.hand.length : 0;
+    const maxPerPlayer = Math.max(totalMy, ...others.map(p => p.hand.length), 1);
+
+    dealAnimActive = true;
+    dealVisibleMyCards = 0;
+    dealVisibleOppCounts = {};
+    others.forEach(p => { dealVisibleOppCounts[p.id] = 0; });
+
+    // Render empty table first so user clearly sees cards being dealt from the Deck!
+    renderAll();
+
+    // Build alternating round-robin sequence (opponent(s) & viewer)
+    const steps = [];
+    for (let r = 0; r < maxPerPlayer; r++) {
+      if (r < totalMy) steps.push({ type: 'me', idx: r });
+      others.forEach(p => {
+        if (r < p.hand.length) steps.push({ type: 'opp', id: p.id, idx: r });
+      });
+    }
+
+    // Keep total dealing sequence snappy (~1.0s - 1.35s) regardless of player/card count
+    const stepDelay = Math.max(38, Math.min(78, Math.floor(1150 / Math.max(steps.length, 1))));
+
+    const flyDealCard = (targetRect, toMe) => {
+      const deckEl = document.getElementById('drawPileBtn');
+      if (!deckEl || !targetRect) return;
+      const sRect = deckEl.getBoundingClientRect();
+      if (!sRect.width) return;
+      const card = document.createElement('div');
+      card.className = 'flying-card';
+      card.style.left = `${sRect.left}px`;
+      card.style.top = `${sRect.top}px`;
+      card.style.transform = 'scale(0.62) rotate(-10deg)';
+      card.innerHTML = '<div class="uno-card card-back"><div class="uno-card-inner"><div class="uno-oval"></div><div class="uno-back-logo">UNO</div></div></div>';
+      document.body.appendChild(card);
+      requestAnimationFrame(() => {
+        card.style.left = `${targetRect.x}px`;
+        card.style.top = `${targetRect.y}px`;
+        card.style.transform = toMe ? 'scale(0.86) rotate(4deg)' : 'scale(0.45) rotate(-8deg)';
+      });
+      setTimeout(() => card.remove(), 260);
+    };
+
+    steps.forEach((st, i) => {
+      const tId = setTimeout(() => {
+        if (!dealAnimActive || !G) return;
+        if (i % 2 === 0 || steps.length <= 16) sfx.drawCard();
+        if (st.type === 'me') {
+          const handEl = document.getElementById('playerHand');
+          if (handEl) {
+            const hRect = handEl.getBoundingClientRect();
+            const frac = totalMy > 1 ? (st.idx / (totalMy - 1)) : 0.5;
+            flyDealCard({ x: hRect.left + 20 + frac * Math.max(40, hRect.width - 110), y: hRect.top + 18 }, true);
+          }
+          const landId = setTimeout(() => {
+            if (!dealAnimActive || !G) return;
+            dealVisibleMyCards = Math.min(totalMy, dealVisibleMyCards + 1);
+            renderPlayerHand();
+          }, 130);
+          dealAnimTimers.push(landId);
+        } else {
+          const seatEl = document.getElementById(`seat-${st.id}`);
+          if (seatEl) {
+            const oRect = seatEl.getBoundingClientRect();
+            flyDealCard({ x: oRect.left + oRect.width * 0.35, y: oRect.top }, false);
+          }
+          const landId = setTimeout(() => {
+            if (!dealAnimActive || !G) return;
+            dealVisibleOppCounts[st.id] = (dealVisibleOppCounts[st.id] || 0) + 1;
+            renderOpponents();
+          }, 130);
+          dealAnimTimers.push(landId);
+        }
+      }, 90 + i * stepDelay);
+      dealAnimTimers.push(tId);
+    });
+
+    const finishDelay = 90 + steps.length * stepDelay + 240;
+    const endId = setTimeout(() => {
+      dealAnimActive = false;
+      dealVisibleMyCards = -1;
+      dealVisibleOppCounts = null;
+      dealAnimTimers = [];
+      if (G) renderAll();
+      if (typeof onDone === 'function') onDone();
+    }, finishDelay);
+    dealAnimTimers.push(endId);
   }
 
   function getTodayKey() {
@@ -5016,9 +5115,28 @@
           if (typeof srvAcc.coins === 'number') profile.coins = srvAcc.coins;
           if (typeof srvAcc.isVip === 'boolean') profile.isVip = srvAcc.isVip;
           profile.lastAdminAppliedAt = srvAdminTs;
-          profile.ownedThemes = mergedThemes;
-          profile.ownedFrames = mergedFrames;
+          if (Array.isArray(srvAcc.ownedThemes)) {
+            mergedThemes = [...srvAcc.ownedThemes];
+            profile.ownedThemes = mergedThemes;
+            if (!isMeCreator()) {
+              if (config.theme && !['emerald', 'midnight', 'crimson'].includes(config.theme) && !mergedThemes.includes(config.theme)) {
+                config.theme = 'emerald';
+                if (typeof updateTableTheme === 'function') updateTableTheme();
+              }
+              if (profile.cardSkin && profile.cardSkin !== 'classic' && !mergedThemes.includes('skin_' + profile.cardSkin)) {
+                profile.cardSkin = 'classic';
+              }
+            }
+          }
+          if (Array.isArray(srvAcc.ownedFrames)) {
+            mergedFrames = [...srvAcc.ownedFrames];
+            profile.ownedFrames = mergedFrames;
+            if (!isMeCreator() && profile.activeFrame && profile.activeFrame !== 'none' && !mergedFrames.includes(profile.activeFrame)) {
+              profile.activeFrame = 'none';
+            }
+          }
           persistAll();
+          updateProfileUI();
           updateDailyAndCoinPills();
           if (Array.isArray(srvAcc.pendingGifts) && srvAcc.pendingGifts.length > 0 && typeof showPendingGiftsModal === 'function') {
             showPendingGiftsModal(String(profile.username).toLowerCase(), srvAcc.pendingGifts);
@@ -6541,8 +6659,12 @@
       }
       config.stacking = Boolean(roomDoc.stacking);
 
+      const wasInLobby = !document.getElementById('lobbyView').classList.contains('hidden');
       document.getElementById('lobbyView').classList.add('hidden');
       document.getElementById('gameView').classList.remove('hidden');
+      if (wasInLobby && G && G.players && G.players.length > 1) {
+        setTimeout(() => playDealAnimation(), 30);
+      }
       document.getElementById('btnLobby').classList.remove('hidden');
       updateLeaveBtnLabel();
       document.getElementById('btnProfile').classList.add('hidden');
@@ -7182,15 +7304,18 @@
     setCoach('🎴', openingNote, 'border-emerald-400');
     sfx.reverse();
     updateTableTheme();
-    playDealAnimation();
-
     if (isOnlineStart) {
       pushOnlineGameState('reverse');
-      renderAll();
-      if (G.players[G.currentPlayer].isAI) scheduleBotMove();
-    } else {
-      beginTurn(hasMultipleHumans() && config.pinLockEnabled);
     }
+    playDealAnimation(() => {
+      if (!G) return;
+      if (isOnlineStart) {
+        renderAll();
+        if (G.players[G.currentPlayer].isAI) scheduleBotMove();
+      } else {
+        beginTurn(hasMultipleHumans() && config.pinLockEnabled);
+      }
+    });
   }
 
   function hasMultipleHumans() {
@@ -7948,9 +8073,12 @@
     const compact = others.length >= 6;
 
     zone.innerHTML = others.map(p => {
-      const isTurn = G.currentPlayer === p.id;
-      const isUno = p.hand.length === 1;
-      const miniCount = Math.min(p.hand.length, 5);
+      const isTurn = !dealAnimActive && G.currentPlayer === p.id;
+      const dispCount = (dealAnimActive && dealVisibleOppCounts && typeof dealVisibleOppCounts[p.id] === 'number')
+        ? dealVisibleOppCounts[p.id]
+        : p.hand.length;
+      const isUno = !dealAnimActive && dispCount === 1;
+      const miniCount = Math.min(dispCount, 5);
       const pSkin = p.cardSkin || 'classic';
       const pSkinDef = CARD_SKINS.find(s => s.id === pSkin) || CARD_SKINS[0];
       const miniCls = pSkinDef.animated ? `mini-skin-${pSkinDef.id} bg-cover bg-center` : `mini-skin-${pSkinDef.id}`;
@@ -7980,7 +8108,7 @@
         : (rankBadge || (isUno ? `<span class="px-1 py-0.2 rounded bg-red-500 text-[9px] font-black text-white animate-pulse">UNO</span>` : netTag));
 
       return `
-        <div id="seat-${p.id}" data-seat-inspect="${p.id}" class="cursor-pointer glass-soft rounded-2xl ${compact ? 'px-2.5 py-1.5 min-w-[92px]' : 'px-3 py-2 min-w-[112px]'} flex items-center gap-2 transition-all duration-300 ${isLeft ? 'seat-left-offline' : isTurn ? 'seat-active scale-105' : 'opacity-85'} ${isCr ? 'creator-seat-frame' : ''} ${frameCls}">
+        <div id="seat-${p.id}" data-seat-inspect="${p.id}" class="cursor-pointer glass-soft rounded-2xl ${compact ? 'px-2.5 py-1.5 min-w-[92px]' : 'px-3 py-2 min-w-[112px]'} flex items-center gap-2 transition-all duration-300 ${isLeft ? 'seat-left-offline' : isTurn ? 'seat-active scale-105' : 'opacity-85'} ${(isCr && !frameCls) ? 'creator-seat-frame' : ''} ${frameCls}">
           <div class="relative shrink-0">
             <div class="w-7 h-7 rounded-full overflow-hidden bg-gradient-to-br ${p.avatarBg} text-slate-950 font-black text-xs flex items-center justify-center shadow ${avRing}">
               ${renderAvatarHTML(p.avatarEmoji, getInitials(p.name), p.isCreator)}
@@ -7995,7 +8123,7 @@
             </div>
             <div class="flex items-center gap-1.5 mt-0.5">
               <div class="flex items-center">${miniCards}</div>
-              <span class="text-[10px] font-extrabold ${isUno ? 'text-amber-300' : 'text-slate-300'}">${isLeft ? 'Left' : p.hand.length}</span>
+              <span class="text-[10px] font-extrabold ${isUno ? 'text-amber-300' : 'text-slate-300'}">${isLeft ? 'Left' : dispCount}</span>
             </div>
           </div>
         </div>
@@ -8043,7 +8171,7 @@
   function renderPlayerHand() {
     const viewer = G.players[G.viewingPlayer];
     if (!viewer) return;
-    const isMyTurn = G.currentPlayer === G.viewingPlayer && !viewer.isAI && !G.awaitingPassCurtain && !G.pendingChallenge;
+    const isMyTurn = !dealAnimActive && G.currentPlayer === G.viewingPlayer && !viewer.isAI && !G.awaitingPassCurtain && !G.pendingChallenge;
     const handEl = document.getElementById('playerHand');
 
     const isViewerCr = isCreatorUsername(viewer.username);
@@ -8052,7 +8180,8 @@
     const nameElBottom = document.getElementById('activePlayerName');
     nameElBottom.textContent = isViewerCr ? `👑 ${viewer.name}` : viewer.name;
     nameElBottom.className = `text-xs sm:text-sm font-extrabold ${isViewerCr ? 'creator-gold-name' : 'text-white'}`;
-    document.getElementById('handCardCount').textContent = viewer.finishedRank ? `🏅 #${viewer.finishedRank}` : t('cardsText', viewer.hand.length);
+    const shownHandLen = (dealAnimActive && dealVisibleMyCards >= 0) ? Math.min(viewer.hand.length, dealVisibleMyCards) : viewer.hand.length;
+    document.getElementById('handCardCount').textContent = viewer.finishedRank ? `🏅 #${viewer.finishedRank}` : t('cardsText', shownHandLen);
 
     if (viewer.finishedRank) {
       const medal = viewer.finishedRank === 1 ? '🥇 1st' : viewer.finishedRank === 2 ? '🥈 2nd' : viewer.finishedRank === 3 ? '🥉 3rd' : `#${viewer.finishedRank}`;
@@ -8061,13 +8190,16 @@
     }
 
     const turnBadge = document.getElementById('turnIndicatorBadge');
-    if (isMyTurn) {
+    if (dealAnimActive) {
+      turnBadge.textContent = 'Dealing cards...';
+      turnBadge.className = 'whitespace-nowrap px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider leading-tight';
+    } else if (isMyTurn) {
       turnBadge.textContent = t('yourTurn');
-      turnBadge.className = 'ml-2 px-2 py-0.5 rounded-full theme-accent-pill border text-[10px] font-bold uppercase tracking-wider';
+      turnBadge.className = 'whitespace-nowrap px-2 py-0.5 rounded-full theme-accent-pill border text-[9px] sm:text-[10px] font-bold uppercase tracking-wider leading-tight';
     } else {
       const activeP = G.players[G.currentPlayer] || viewer;
       turnBadge.textContent = `${activeP.name} • ${t('botThinking')}`;
-      turnBadge.className = 'ml-2 px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-slate-300 text-[10px] font-bold uppercase tracking-wider';
+      turnBadge.className = 'whitespace-nowrap px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-slate-300 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider leading-tight';
     }
 
     // Smart phone-width responsive card overlap so 7-10+ cards fit cleanly
@@ -8089,7 +8221,8 @@
     }
 
     let playableCount = 0;
-    const sortedHand = viewer.hand.slice().sort((a, b) => {
+    const baseHand = (dealAnimActive && dealVisibleMyCards >= 0) ? viewer.hand.slice(0, dealVisibleMyCards) : viewer.hand.slice();
+    const sortedHand = baseHand.sort((a, b) => {
       if (handSortMode === 'playable' && isMyTurn) {
         const pa = isCardPlayable(a) ? 0 : 1;
         const pb = isCardPlayable(b) ? 0 : 1;
@@ -9260,11 +9393,25 @@
           };
         });
       }
-      if (adminGiftSelectedItem && !items.some(x => x.id === adminGiftSelectedItem.id && !x.owned)) {
-        adminGiftSelectedItem = null;
+      const matchedSel = adminGiftSelectedItem ? items.find(x => x.id === adminGiftSelectedItem.id) : null;
+      adminGiftSelectedItem = matchedSel || null;
+      const isRemoveMode = Boolean(adminGiftSelectedItem && adminGiftSelectedItem.owned);
+
+      if (lblEl) {
+        lblEl.textContent = adminGiftSelectedItem
+          ? (isRemoveMode ? `Remove: ${adminGiftSelectedItem.label}` : `Gift: ${adminGiftSelectedItem.label}`)
+          : 'Tap item to Gift or Remove';
       }
-      if (lblEl) lblEl.textContent = adminGiftSelectedItem ? adminGiftSelectedItem.label : 'Select an item';
-      if (sendBtn) sendBtn.disabled = !adminGiftSelectedItem || !acc;
+      if (sendBtn) {
+        sendBtn.disabled = !adminGiftSelectedItem || !acc;
+        if (isRemoveMode) {
+          sendBtn.textContent = `🗑️ Remove "${adminGiftSelectedItem.label}"`;
+          sendBtn.className = 'w-full py-2 rounded-xl bg-gradient-to-r from-rose-500 to-red-600 disabled:opacity-40 hover:brightness-110 text-white font-black text-[11px] shadow transition';
+        } else {
+          sendBtn.textContent = adminGiftSelectedItem ? `🎁 Gift "${adminGiftSelectedItem.label}"` : '🎁 Send Store Gift';
+          sendBtn.className = 'w-full py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 disabled:opacity-40 hover:brightness-110 text-slate-950 font-black text-[11px] shadow transition';
+        }
+      }
 
       document.querySelectorAll('.admin-gift-cat-btn').forEach(b => {
         const active = b.getAttribute('data-gift-cat') === adminGiftCategory;
@@ -9275,9 +9422,12 @@
 
       listEl.innerHTML = items.map(it => {
         const isSel = adminGiftSelectedItem && adminGiftSelectedItem.id === it.id;
-        return `<button type="button" data-gift-pick="${escapeHtml(it.id)}" ${it.owned ? 'disabled' : ''} class="px-2 py-1.5 rounded-xl border text-left transition flex items-center justify-between gap-1.5 ${it.owned ? 'bg-emerald-500/10 border-emerald-400/25 opacity-60 cursor-not-allowed' : isSel ? 'bg-amber-400/25 border-amber-400 text-white shadow' : 'bg-black/40 border-white/10 text-slate-200 hover:bg-white/10'}">
+        const cardCls = isSel
+          ? (it.owned ? 'bg-rose-500/25 border-rose-400 text-white shadow' : 'bg-amber-400/25 border-amber-400 text-white shadow')
+          : (it.owned ? 'bg-emerald-500/10 border-emerald-400/35 text-slate-100 hover:bg-rose-500/15 hover:border-rose-400/45' : 'bg-black/40 border-white/10 text-slate-200 hover:bg-white/10');
+        return `<button type="button" data-gift-pick="${escapeHtml(it.id)}" class="px-2 py-1.5 rounded-xl border text-left transition flex items-center justify-between gap-1.5 ${cardCls}">
           <span class="flex items-center gap-1.5 min-w-0">${it.thumbHtml}<span class="text-[10px] font-bold truncate">${escapeHtml(it.label)}</span></span>
-          <span class="shrink-0 ${it.owned ? 'px-1.5 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 text-[8px] font-black tracking-wider' : 'text-[10px] font-black text-amber-300'}">${it.owned ? 'OWNED' : '+'}</span>
+          <span class="shrink-0 ${it.owned ? (isSel ? 'px-1.5 py-0.5 rounded-md bg-rose-500/40 border border-rose-300/60 text-rose-100 text-[8px] font-black tracking-wider' : 'px-1.5 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 text-[8px] font-black tracking-wider') : 'text-[10px] font-black text-amber-300'}">${it.owned ? (isSel ? 'REMOVE' : 'OWNED') : '+'}</span>
         </button>`;
       }).join('');
 
@@ -9285,7 +9435,8 @@
         btn.addEventListener('click', () => {
           sfx.tap();
           const pid = btn.getAttribute('data-gift-pick');
-          adminGiftSelectedItem = items.find(x => x.id === pid && !x.owned) || null;
+          const picked = items.find(x => x.id === pid) || null;
+          adminGiftSelectedItem = (adminGiftSelectedItem && picked && adminGiftSelectedItem.id === picked.id) ? null : picked;
           renderAdminGiftItems();
         });
       });
@@ -9306,12 +9457,46 @@
       const acc = adminCacheAccounts[adminSelectedUserKey];
       const item = adminGiftSelectedItem;
       const cat = adminGiftCategory;
-      const nextThemes = Array.isArray(acc.ownedThemes) ? [...acc.ownedThemes] : ['emerald', 'midnight', 'crimson'];
-      const nextFrames = Array.isArray(acc.ownedFrames) ? [...acc.ownedFrames] : ['none'];
+      const liveAcc = await fbRequest(`accounts/${adminSelectedUserKey}`, 'GET', null, false, 3500).catch(() => null);
+      const srcAcc = (liveAcc && typeof liveAcc === 'object') ? liveAcc : acc;
+      let nextThemes = Array.isArray(srcAcc.ownedThemes) ? [...srcAcc.ownedThemes] : ['emerald', 'midnight', 'crimson'];
+      let nextFrames = Array.isArray(srcAcc.ownedFrames) ? [...srcAcc.ownedFrames] : ['none'];
+
+      if (item.owned) {
+        // SERVER-AUTHORITATIVE ITEM REMOVE / REVOKE
+        const patchPayload = {
+          adminUpdatedAt: Date.now(),
+          updatedAt: Date.now()
+        };
+        if (cat === 'theme') {
+          nextThemes = nextThemes.filter(x => x !== item.id);
+          if (srcAcc.theme === item.id) patchPayload.theme = 'emerald';
+        } else if (cat === 'skin') {
+          nextThemes = nextThemes.filter(x => x !== ('skin_' + item.id));
+          if (srcAcc.cardSkin === item.id) patchPayload.cardSkin = 'classic';
+        } else if (cat === 'frame') {
+          nextFrames = nextFrames.filter(x => x !== item.id);
+          if (srcAcc.activeFrame === item.id) patchPayload.activeFrame = 'none';
+        }
+        patchPayload.ownedThemes = nextThemes;
+        patchPayload.ownedFrames = nextFrames;
+        await fbRequest(`accounts/${adminSelectedUserKey}`, 'PATCH', patchPayload).catch(() => {});
+        acc.ownedThemes = nextThemes;
+        acc.ownedFrames = nextFrames;
+        if (patchPayload.theme) acc.theme = patchPayload.theme;
+        if (patchPayload.cardSkin) acc.cardSkin = patchPayload.cardSkin;
+        if (patchPayload.activeFrame) acc.activeFrame = patchPayload.activeFrame;
+        adminGiftSelectedItem = null;
+        renderAdminGiftItems();
+        showToast('🗑️', `Removed ${item.label} from @${acc.username}!`);
+        refreshCreatorAdminData();
+        return;
+      }
+
       if (cat === 'theme' && !nextThemes.includes(item.id)) nextThemes.push(item.id);
       if (cat === 'skin' && !nextThemes.includes('skin_' + item.id)) nextThemes.push('skin_' + item.id);
       if (cat === 'frame' && !nextFrames.includes(item.id)) nextFrames.push(item.id);
-      const nextGifts = Array.isArray(acc.pendingGifts) ? [...acc.pendingGifts] : [];
+      const nextGifts = Array.isArray(srcAcc.pendingGifts) ? [...srcAcc.pendingGifts] : [];
       nextGifts.push({
         id: 'gift_' + Date.now(),
         category: cat,
@@ -10908,13 +11093,25 @@
             if (typeof acc.xp === 'number' && acc.xp !== (profile.xp || 0)) { profile.xp = acc.xp; changed = true; }
             if (typeof acc.streak === 'number' && acc.streak !== (profile.streak || 0)) { profile.streak = acc.streak; changed = true; }
             if (typeof acc.bestStreak === 'number' && acc.bestStreak !== (profile.bestStreak || 0)) { profile.bestStreak = acc.bestStreak; changed = true; }
-            if (Array.isArray(acc.ownedThemes) && acc.ownedThemes.length) {
-              const mergedT = Array.from(new Set([...(profile.ownedThemes || []), ...acc.ownedThemes]));
-              if (mergedT.length !== (profile.ownedThemes || []).length) { profile.ownedThemes = mergedT; changed = true; }
+            if (Array.isArray(acc.ownedThemes)) {
+              const nextT = [...acc.ownedThemes];
+              if (JSON.stringify(nextT) !== JSON.stringify(profile.ownedThemes || [])) { profile.ownedThemes = nextT; changed = true; }
+              if (!isMeCreator()) {
+                if (config.theme && !['emerald', 'midnight', 'crimson'].includes(config.theme) && !nextT.includes(config.theme)) {
+                  config.theme = 'emerald'; changed = true;
+                  if (typeof updateTableTheme === 'function') updateTableTheme();
+                }
+                if (profile.cardSkin && profile.cardSkin !== 'classic' && !nextT.includes('skin_' + profile.cardSkin)) {
+                  profile.cardSkin = 'classic'; changed = true;
+                }
+              }
             }
-            if (Array.isArray(acc.ownedFrames) && acc.ownedFrames.length) {
-              const mergedF = Array.from(new Set([...(profile.ownedFrames || []), ...acc.ownedFrames]));
-              if (mergedF.length !== (profile.ownedFrames || []).length) { profile.ownedFrames = mergedF; changed = true; }
+            if (Array.isArray(acc.ownedFrames)) {
+              const nextF = [...acc.ownedFrames];
+              if (JSON.stringify(nextF) !== JSON.stringify(profile.ownedFrames || [])) { profile.ownedFrames = nextF; changed = true; }
+              if (!isMeCreator() && profile.activeFrame && profile.activeFrame !== 'none' && !nextF.includes(profile.activeFrame)) {
+                profile.activeFrame = 'none'; changed = true;
+              }
             }
             if (srvAdminTs > localAdminTs) {
               profile.lastAdminAppliedAt = srvAdminTs;

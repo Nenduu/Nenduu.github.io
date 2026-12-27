@@ -846,6 +846,39 @@
       height: 0 !important;
       background: transparent !important;
     }
+
+    .hand-wild-highlight {
+      position: relative;
+      z-index: 55 !important;
+      border-radius: 20px;
+      background: radial-gradient(ellipse at center, rgba(251,191,36,0.16) 0%, rgba(15,23,42,0.75) 80%);
+      box-shadow: 0 0 0 2px rgba(251,191,36,0.65), 0 0 28px rgba(251,191,36,0.28);
+      transition: box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .hand-card.peek-lift {
+      transform: translateY(-30px) scale(1.13) !important;
+      z-index: 65 !important;
+      filter: brightness(1.12) drop-shadow(0 14px 20px rgba(0,0,0,0.65));
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.14s ease !important;
+    }
+    .hand-card.peek-lift.playable {
+      box-shadow: 0 0 0 2.5px rgba(250, 204, 21, 0.9), 0 12px 24px rgba(250, 204, 21, 0.35);
+    }
+    .hand-card.peek-ready-play {
+      transform: translateY(-54px) scale(1.18) !important;
+      z-index: 70 !important;
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.95), 0 18px 30px rgba(16, 185, 129, 0.45) !important;
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    #reactionTray {
+      transform-origin: top left;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    #reactionTray.tray-closing {
+      opacity: 0;
+      transform: scale(0.88) translateY(-6px);
+      pointer-events: none;
+    }
 </style>
 </head>
 <body>
@@ -1762,16 +1795,17 @@
     </div>
   </div>
 
-  <!-- COLOR PICKER MODAL -->
-  <div id="colorModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass rounded-3xl p-6 max-w-sm w-full text-center">
-      <h3 id="colorModalTitle" class="text-xl font-black text-white mb-1" style="font-family:'Outfit',sans-serif;">Choose Wild Color</h3>
-      <p id="colorModalDesc" class="text-xs text-slate-300 mb-5">Next player must match the color you pick.</p>
-      <div class="grid grid-cols-2 gap-3">
-        <button data-color="red" class="color-pick-btn h-20 rounded-2xl bg-gradient-to-br from-[#ff4757] to-[#c81e30] border-2 border-white/40 hover:scale-105 active:scale-95 transition font-black text-white text-lg shadow-lg">RED</button>
-        <button data-color="blue" class="color-pick-btn h-20 rounded-2xl bg-gradient-to-br from-[#2e86ff] to-[#1248b8] border-2 border-white/40 hover:scale-105 active:scale-95 transition font-black text-white text-lg shadow-lg">BLUE</button>
-        <button data-color="green" class="color-pick-btn h-20 rounded-2xl bg-gradient-to-br from-[#2ed573] to-[#118a43] border-2 border-white/40 hover:scale-105 active:scale-95 transition font-black text-white text-lg shadow-lg">GREEN</button>
-        <button data-color="yellow" class="color-pick-btn h-20 rounded-2xl bg-gradient-to-br from-[#ffd32a] to-[#d69300] border-2 border-white/40 hover:scale-105 active:scale-95 transition font-black text-slate-950 text-lg shadow-lg">YELLOW</button>
+  <!-- COLOR PICKER MODAL (Upper-Center so Player Hand stays clear & highlighted below!) -->
+  <div id="colorModal" class="hidden fixed inset-x-0 top-0 bottom-[188px] sm:bottom-[215px] z-50 bg-black/55 flex items-center justify-center p-4">
+    <div class="glass relative rounded-3xl p-5 max-w-xs sm:max-w-sm w-full text-center border border-amber-400/45 shadow-2xl">
+      <button id="btnCancelColorModal" type="button" aria-label="Cancel Wild" class="absolute top-3 right-3 w-8 h-8 rounded-xl bg-white/10 hover:bg-rose-500/35 border border-white/15 text-white font-black text-sm flex items-center justify-center transition">✕</button>
+      <h3 id="colorModalTitle" class="text-lg sm:text-xl font-black text-white mb-0.5 pr-6" style="font-family:'Outfit',sans-serif;">Choose Wild Color</h3>
+      <p id="colorModalDesc" class="text-[11px] text-slate-300 mb-3.5">Check your highlighted cards below &amp; pick a color (or tap ✕ to cancel).</p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button data-color="red" class="color-pick-btn h-16 sm:h-20 rounded-2xl bg-gradient-to-br from-[#ff4757] to-[#c81e30] border-2 border-white/40 hover:scale-105 active:scale-95 transition font-black text-white text-base sm:text-lg shadow-lg">RED</button>
+        <button data-color="blue" class="color-pick-btn h-16 sm:h-20 rounded-2xl bg-gradient-to-br from-[#2e86ff] to-[#1248b8] border-2 border-white/40 hover:scale-105 active:scale-95 transition font-black text-white text-base sm:text-lg shadow-lg">BLUE</button>
+        <button data-color="green" class="color-pick-btn h-16 sm:h-20 rounded-2xl bg-gradient-to-br from-[#2ed573] to-[#118a43] border-2 border-white/40 hover:scale-105 active:scale-95 transition font-black text-white text-base sm:text-lg shadow-lg">GREEN</button>
+        <button data-color="yellow" class="color-pick-btn h-16 sm:h-20 rounded-2xl bg-gradient-to-br from-[#ffd32a] to-[#d69300] border-2 border-white/40 hover:scale-105 active:scale-95 transition font-black text-slate-950 text-base sm:text-lg shadow-lg">YELLOW</button>
       </div>
     </div>
   </div>
@@ -1907,8 +1941,10 @@
               </div>
               <button id="btnToggleMaint" type="button" class="px-3.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-black text-slate-200 transition">OFF</button>
             </div>
-            <input id="adminMaintMessage" type="text" maxlength="100" placeholder="Custom message (e.g. Updating UNO — back in 5 mins!)" class="w-full bg-black/45 border border-white/15 rounded-xl px-3 py-2 text-xs font-semibold text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400" />
-            <button id="btnSaveMaint" type="button" class="w-full py-2 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/50 text-amber-200 font-black text-xs transition">💾 Save Maintenance Settings</button>
+            <div class="flex items-center gap-1.5">
+              <input id="adminMaintMessage" type="text" maxlength="100" placeholder="Custom message (e.g. Updating UNO — back in 5 mins!)" class="flex-1 min-w-0 bg-black/45 border border-white/15 rounded-xl px-3 py-2 text-xs font-semibold text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400" />
+              <button id="btnSaveMaint" type="button" title="Update Message" class="px-3 py-2 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/50 text-amber-200 font-black text-xs shrink-0 transition">✓</button>
+            </div>
           </div>
 
           <div class="glass-soft rounded-2xl p-3.5 space-y-2 border border-white/10">
@@ -3828,6 +3864,36 @@
     document.getElementById('authModal').classList.add('hidden');
   }
 
+  function resetLocalProfileToFresh() {
+    profile.authMode = null;
+    profile.username = null;
+    profile.displayUsername = null;
+    profile.name = 'You';
+    profile.avatar = '😎';
+    profile.games = 0;
+    profile.wins = 0;
+    profile.points = 0;
+    profile.xp = 0;
+    profile.streak = 0;
+    profile.bestStreak = 0;
+    profile.unoCatches = 0;
+    profile.achievements = [];
+    profile.matchHistory = [];
+    profile.cardSkin = 'classic';
+    profile.coins = 0;
+    profile.isVip = false;
+    profile.activeFrame = 'none';
+    profile.ownedThemes = ['emerald', 'midnight', 'crimson'];
+    profile.ownedFrames = ['none'];
+    profile.dailyStreak = 0;
+    profile.lastDailyDate = null;
+    profile.lastUsernameChangeAt = 0;
+    profile.lastAdminAppliedAt = 0;
+    profile.sessionRegistered = false;
+    profile.sessionCreatedAt = 0;
+    config.theme = 'emerald';
+  }
+
   async function syncAccountToCloud() {
     if (profile.authMode !== 'account' || !profile.username || isDeviceOffline()) return;
     try {
@@ -3854,9 +3920,15 @@
         streak: profile.streak || 0,
         bestStreak: profile.bestStreak || 0,
         achievements: profile.achievements || [],
+        matchHistory: Array.isArray(profile.matchHistory) ? profile.matchHistory.slice(0, 5) : [],
         cardSkin: profile.cardSkin || 'classic',
         coins: profile.coins || 0,
         activeFrame: profile.activeFrame || 'none',
+        ownedThemes: Array.isArray(profile.ownedThemes) ? profile.ownedThemes : ['emerald', 'midnight', 'crimson'],
+        ownedFrames: Array.isArray(profile.ownedFrames) ? profile.ownedFrames : ['none'],
+        dailyStreak: profile.dailyStreak || 0,
+        lastDailyDate: profile.lastDailyDate || null,
+        theme: config.theme || 'emerald',
         updatedAt: Date.now()
       }, false, 6000);
     } catch (_) {}
@@ -3993,11 +4065,12 @@
         }
       }
 
+      resetLocalProfileToFresh();
       const accData = {
         username: rawUser,
         usernameKey: unameKey,
         displayName: rawUser,
-        avatar: profile.avatar || '😎',
+        avatar: isCreatorUsername(unameKey) ? CREATOR_AVATAR : '😎',
         passHash: hashAccountPassword(unameKey, pass),
         secQuestion: secQ,
         secAnswerHash: hashSecurityAnswer(unameKey, secA),
@@ -4110,14 +4183,16 @@
         wasRestored = true;
       }
 
+      resetLocalProfileToFresh();
       profile.authMode = 'account';
       profile.username = unameKey;
       profile.displayUsername = acc.username || rawUser;
       profile.name = acc.username || rawUser;
       profile.lastUsernameChangeAt = Number(acc.lastUsernameChangeAt) || 0;
+      profile.lastAdminAppliedAt = Number(acc.adminUpdatedAt) || 0;
       profile.isVip = Boolean(acc.isVip);
-      if (typeof acc.coins === 'number') profile.coins = acc.coins;
-      profile.avatar = acc.avatar || '😎';
+      profile.coins = typeof acc.coins === 'number' ? acc.coins : 0;
+      profile.avatar = acc.avatar || (isCreatorUsername(unameKey) ? CREATOR_AVATAR : '😎');
       profile.games = Number(acc.games) || 0;
       profile.wins = Number(acc.wins) || 0;
       profile.points = Number(acc.points) || 0;
@@ -4125,7 +4200,15 @@
       profile.streak = Number(acc.streak) || 0;
       profile.bestStreak = Number(acc.bestStreak) || 0;
       profile.achievements = Array.isArray(acc.achievements) ? acc.achievements : [];
+      profile.matchHistory = Array.isArray(acc.matchHistory) ? acc.matchHistory.slice(0, 5) : [];
       profile.cardSkin = acc.cardSkin || (isCreatorUsername(unameKey) ? 'royal_gold' : 'classic');
+      profile.activeFrame = acc.activeFrame || 'none';
+      profile.ownedThemes = Array.isArray(acc.ownedThemes) && acc.ownedThemes.length ? acc.ownedThemes : ['emerald', 'midnight', 'crimson'];
+      profile.ownedFrames = Array.isArray(acc.ownedFrames) && acc.ownedFrames.length ? acc.ownedFrames : ['none'];
+      profile.dailyStreak = Number(acc.dailyStreak) || 0;
+      profile.lastDailyDate = acc.lastDailyDate || null;
+      config.theme = acc.theme || 'emerald';
+      if (typeof updateSettingsUI === 'function') updateSettingsUI();
       persistAll();
       updateProfileUI();
       closeAuthModal();
@@ -4157,19 +4240,8 @@
     }
     profile.sessionRegistered = false;
     if (online.active) leaveOnlineRoom();
-    profile.authMode = null;
-    profile.username = null;
-    profile.displayUsername = null;
-    profile.name = 'You';
-    profile.avatar = '😎';
-    profile.games = 0;
-    profile.wins = 0;
-    profile.points = 0;
-    profile.xp = 0;
-    profile.streak = 0;
-    profile.bestStreak = 0;
-    profile.achievements = [];
-    profile.cardSkin = 'classic';
+    resetLocalProfileToFresh();
+    if (typeof updateSettingsUI === 'function') updateSettingsUI();
     persistAll();
     updateProfileUI();
     const _jcOut = document.getElementById('joinCodeInput');
@@ -4763,8 +4835,12 @@
         if (fresh) {
           data = {
             username: fresh.username || info.username,
+            usernameKey: fresh.usernameKey || String(info.username).toLowerCase(),
             name: fresh.displayName || fresh.username,
             avatar: fresh.avatar || '😎',
+            cardSkin: fresh.cardSkin || 'classic',
+            isVip: Boolean(fresh.isVip),
+            activeFrame: fresh.activeFrame || 'none',
             games: Number(fresh.games) || 0,
             wins: Number(fresh.wins) || 0,
             points: Number(fresh.points) || 0,
@@ -5276,6 +5352,7 @@
 
     if (roomDoc.game) {
       const prevWinner = G ? G.winner : null;
+      const prevTopCardId = (G && G.discardPile && G.discardPile.length) ? G.discardPile[G.discardPile.length - 1].id : null;
       G = roomDoc.game;
       // Ensure Firebase JSON normalization (Firebase strips null & empty arrays!)
       G.drawPile = G.drawPile || [];
@@ -5293,6 +5370,13 @@
       G.pendingDraw = G.pendingDraw || 0;
       G.viewingPlayer = online.mySeatIdx >= 0 ? online.mySeatIdx : 0;
       G.awaitingPassCurtain = false;
+      const newTopCard = G.discardPile.length ? G.discardPile[G.discardPile.length - 1] : null;
+      if (newTopCard && prevTopCardId !== null && newTopCard.id !== prevTopCardId && G.lastPlayedBy !== online.mySeatIdx) {
+        const oppEl = document.getElementById(`seat-${G.lastPlayedBy}`);
+        requestAnimationFrame(() => {
+          animateCardFlight(oppEl || document.getElementById('opponentsZone'), document.getElementById('discardPileSlot'), newTopCard);
+        });
+      }
       config.stacking = Boolean(roomDoc.stacking);
 
       document.getElementById('lobbyView').classList.add('hidden');
@@ -6042,6 +6126,7 @@
       sfx.tap();
       G.pendingWildCard = { card, sourceEl: cardEl };
       document.getElementById('colorModal').classList.remove('hidden');
+      document.getElementById('playerHandWrap')?.classList.add('hand-wild-highlight');
       return;
     }
 
@@ -6063,8 +6148,11 @@
       G.unoVulnerablePlayer = null;
     }
 
-    animateCardFlight(sourceEl, document.getElementById('discardPileSlot'), card);
+    const flightSrc = sourceEl || document.getElementById(`seat-${playerIdx}`);
+    animateCardFlight(flightSrc, document.getElementById('discardPileSlot'), card);
 
+    G.lastPlayedBy = playerIdx;
+    G.lastPlayedCardId = card.id;
     G.discardPile.push(card);
     G.activeColor = card.color === 'wild' ? chosenColor : card.color;
     updateTableTheme();
@@ -6842,43 +6930,96 @@
     document.getElementById('playableCountHint').textContent = isMyTurn ? t('playableHint', playableCount) : '';
     requestAnimationFrame(updateHandScrollIndicators);
 
+    let suppressCardClickUntil = 0;
+    let holdPeekTimer = null;
+    let isPeekingHand = false;
+    let activePeekEl = null;
+    let peekStartX = 0;
+    let peekStartY = 0;
+    let peekDragUpReady = false;
+
+    const clearPeekState = () => {
+      if (holdPeekTimer) { clearTimeout(holdPeekTimer); holdPeekTimer = null; }
+      if (activePeekEl) {
+        activePeekEl.classList.remove('peek-lift', 'peek-ready-play');
+        activePeekEl = null;
+      }
+      isPeekingHand = false;
+      peekDragUpReady = false;
+    };
+
+    const setActivePeekCard = (cardEl, readyPlay = false) => {
+      if (activePeekEl && activePeekEl !== cardEl) {
+        activePeekEl.classList.remove('peek-lift', 'peek-ready-play');
+      }
+      activePeekEl = cardEl || null;
+      if (activePeekEl) {
+        activePeekEl.classList.add('peek-lift');
+        activePeekEl.classList.toggle('peek-ready-play', Boolean(readyPlay && activePeekEl.classList.contains('playable')));
+      }
+    };
+
     handEl.querySelectorAll('.hand-card').forEach(el => {
       el.addEventListener('click', () => {
+        if (Date.now() < suppressCardClickUntil) return;
         sfx.init();
         haptic(16);
         const cid = Number(el.getAttribute('data-card-id'));
         attemptHumanPlay(cid, el);
       });
-      // Safe Swipe-Up to Play Gesture (strict vertical threshold so horizontal scroll never triggers play!)
-      let sx = 0, sy = 0, swiping = false;
+
       el.addEventListener('touchstart', (e) => {
         if (!e.touches || !e.touches[0]) return;
-        sx = e.touches[0].clientX;
-        sy = e.touches[0].clientY;
-        swiping = true;
+        clearPeekState();
+        peekStartX = e.touches[0].clientX;
+        peekStartY = e.touches[0].clientY;
+        holdPeekTimer = setTimeout(() => {
+          isPeekingHand = true;
+          haptic(14);
+          setActivePeekCard(el, false);
+        }, 210);
       }, { passive: true });
+
       el.addEventListener('touchmove', (e) => {
-        if (!swiping || !e.touches || !e.touches[0]) return;
-        const dy = sy - e.touches[0].clientY;
-        const dx = Math.abs(e.touches[0].clientX - sx);
-        if (dy > 18 && dy > dx * 1.4) {
-          el.style.transform = `translateY(${-Math.min(dy * 0.55, 65)}px) scale(1.06)`;
+        if (!e.touches || !e.touches[0]) return;
+        const tx = e.touches[0].clientX;
+        const ty = e.touches[0].clientY;
+        const dx = Math.abs(tx - peekStartX);
+        const dy = peekStartY - ty;
+
+        if (!isPeekingHand) {
+          // Horizontal swipe before hold threshold -> normal hand scroll
+          if (dx > 10 || Math.abs(dy) > 14) {
+            if (holdPeekTimer) { clearTimeout(holdPeekTimer); holdPeekTimer = null; }
+          }
+          return;
+        }
+        // In Hold & Slide-to-Peek mode: sweep across cards & check drag-up to play
+        if (e.cancelable) e.preventDefault();
+        const under = document.elementFromPoint(tx, Math.max(ty, peekStartY - 12));
+        const targetCard = under ? under.closest('.hand-card') : activePeekEl;
+        const cardToLift = targetCard || activePeekEl;
+        peekDragUpReady = Boolean(dy > 52 && cardToLift && cardToLift.classList.contains('playable'));
+        if (cardToLift && cardToLift !== activePeekEl) haptic(8);
+        setActivePeekCard(cardToLift, peekDragUpReady);
+      }, { passive: false });
+
+      el.addEventListener('touchend', () => {
+        if (holdPeekTimer) { clearTimeout(holdPeekTimer); holdPeekTimer = null; }
+        if (isPeekingHand) {
+          suppressCardClickUntil = Date.now() + 360;
+          const cardToPlay = (peekDragUpReady && activePeekEl && activePeekEl.classList.contains('playable')) ? activePeekEl : null;
+          clearPeekState();
+          if (cardToPlay) {
+            sfx.init();
+            haptic(22);
+            const cid = Number(cardToPlay.getAttribute('data-card-id'));
+            attemptHumanPlay(cid, cardToPlay);
+          }
         }
       }, { passive: true });
-      el.addEventListener('touchend', (e) => {
-        if (!swiping || !e.changedTouches || !e.changedTouches[0]) return;
-        swiping = false;
-        const dy = sy - e.changedTouches[0].clientY;
-        const dx = Math.abs(e.changedTouches[0].clientX - sx);
-        if (dy > 58 && dy > dx * 1.4 && el.classList.contains('playable')) {
-          sfx.init();
-          haptic(22);
-          const cid = Number(el.getAttribute('data-card-id'));
-          attemptHumanPlay(cid, el);
-        } else {
-          el.style.transform = '';
-        }
-      }, { passive: true });
+
+      el.addEventListener('touchcancel', clearPeekState, { passive: true });
     });
   }
 
@@ -8019,6 +8160,12 @@
       sfx.tap();
       startNewGame(false);
     });
+    document.getElementById('btnCancelColorModal')?.addEventListener('click', () => {
+      sfx.tap();
+      if (G) G.pendingWildCard = null;
+      document.getElementById('colorModal')?.classList.add('hidden');
+      document.getElementById('playerHandWrap')?.classList.remove('hand-wild-highlight');
+    });
     document.getElementById('btnLobby').addEventListener('click', () => {
       sfx.tap();
       if (G && G.winner === null) {
@@ -8093,6 +8240,7 @@
         sfx.tap();
         const col = btn.getAttribute('data-color');
         document.getElementById('colorModal').classList.add('hidden');
+        document.getElementById('playerHandWrap')?.classList.remove('hand-wild-highlight');
         if (G && G.pendingWildCard) {
           const { card, sourceEl } = G.pendingWildCard;
           G.pendingWildCard = null;
@@ -8225,6 +8373,7 @@
     document.getElementById('gameView').classList.add('hidden');
     document.getElementById('winnerModal').classList.add('hidden');
     document.getElementById('colorModal').classList.add('hidden');
+    document.getElementById('playerHandWrap')?.classList.remove('hand-wild-highlight');
     document.getElementById('challengeModal').classList.add('hidden');
     document.getElementById('passCurtain').classList.add('hidden');
     document.getElementById('btnLobby').classList.add('hidden');
@@ -9413,6 +9562,24 @@
   window.addEventListener('resize', () => {
     if (G && typeof renderPlayerHand === 'function') renderPlayerHand();
   });
+
+  function closeReactionTraySmooth() {
+    const tray = document.getElementById('reactionTray');
+    if (!tray || tray.classList.contains('hidden')) return;
+    tray.classList.add('tray-closing');
+    setTimeout(() => {
+      tray.classList.add('hidden');
+      tray.classList.remove('tray-closing');
+    }, 170);
+  }
+
+  document.addEventListener('pointerdown', (e) => {
+    const tray = document.getElementById('reactionTray');
+    const dock = document.getElementById('onlineReactDock');
+    if (tray && !tray.classList.contains('hidden') && dock && !dock.contains(e.target)) {
+      closeReactionTraySmooth();
+    }
+  }, true);
 
   window.onload = () => {
     wireEvents();
